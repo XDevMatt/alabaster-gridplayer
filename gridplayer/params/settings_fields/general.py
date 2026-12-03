@@ -8,6 +8,7 @@ from gridplayer.params.settings_fields.kinds import (
     KeymapField,
     LanguageField,
     PathField,
+    PathListField,
     SettingField,
     SpinField,
     TextField,
@@ -62,6 +63,11 @@ GENERAL_FIELDS: tuple[SettingField, ...] = (
     CheckboxField(
         settings_key="player/one_instance",
         label=translate("SettingsDialog", "Allow only one instance"),
+        tooltip=translate(
+            "SettingsDialog",
+            "Files opened while the player is running go to the open window"
+            " instead of starting another one.",
+        ),
     ),
     CheckboxField(
         settings_key="player/stay_on_top",
@@ -187,9 +193,22 @@ GENERAL_FIELDS: tuple[SettingField, ...] = (
         settings_key="player/reopen_last_playlist",
         label=translate("SettingsDialog", "Reopen last playlist on startup"),
     ),
+    # Alabaster: the player's own, not a playlist's; see settings_pages
+    PathListField(
+        settings_key="subtitles/search_folders",
+        label=translate("SettingsDialog", "Subtitle search folders"),
+        browse_title=translate("SettingsDialog", "Add subtitle search folder"),
+        tooltip=translate(
+            "SettingsDialog",
+            "Folders to search for subtitle files when a video loads, after the"
+            " video's own folder. The first is your Downloads folder. Each"
+            " folder is scanned, plus one level of subfolders. Auto-attach only"
+            " happens for a clear match.",
+        ),
+    ),
     SpinField(
         settings_key="player/video_init_timeout",
-        label=translate("SettingsDialog", "Video initialization timeout"),
+        label=translate("SettingsDialog", "Give up opening a video after"),
         minimum=1,
         maximum=1000,
         suffix=translate("SettingsDialog", "(sec)"),
@@ -201,11 +220,11 @@ GENERAL_FIELDS: tuple[SettingField, ...] = (
     ),
     CheckboxField(
         settings_key="misc/mouse_hide",
-        label=translate("SettingsDialog", "Hide mouse after timeout"),
+        label=translate("SettingsDialog", "Hide the mouse pointer when it stops"),
     ),
     SpinField(
         settings_key="misc/mouse_hide_timeout",
-        label=translate("SettingsDialog", "Timeout"),
+        label=translate("SettingsDialog", "After"),
         minimum=1,
         maximum=60,
         suffix=translate("SettingsDialog", "(sec)"),

@@ -17,6 +17,10 @@ DEFAULT_CHANGES = [
     "Search extra subtitle folders (default: Downloads), including one subfolder level.",
     "Optional rename of a manually added subtitle so its name matches the video.",
     "UTF-8 / BOM check when opening a subtitle file, falling back to the chosen encoding.",
+    "12-03: no more crash when a video is switched or closed while it is still opening (SP decoders).",
+    "12-03: no more crash when a list changes after one of its cells was closed.",
+    "12-03: a hang now leaves hang.log, a crash inside VLC or Qt leaves crash-native.log (next to gridplayer.log).",
+    "12-03: clearer settings: Subtitle search folders moved to Player, Timeouts split, clearer labels and tooltips.",
 ]
 
 

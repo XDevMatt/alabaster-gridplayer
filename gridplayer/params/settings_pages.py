@@ -119,7 +119,6 @@ VIDEO_PAGE = (
         Indented("video_defaults/subtitle_languages"),
         "video_defaults/subtitle_encoding",
         "video_defaults/external_subtitle_autodiscover",
-        "subtitles/search_folders",
     ),
     Section(
         translate("SettingsDialog", "Video"),
@@ -239,9 +238,20 @@ PAGES = (
                 Indented("player/recent_list_max_size"),
                 "player/reopen_last_playlist",
             ),
+            # Alabaster: the subtitle folders are the player's, the same for
+            # every playlist; on New Videos a playlist's window showed them as
+            # its own, and saved them in the playlist for nothing
             Section(
-                translate("SettingsDialog", "Timeouts"),
+                translate("SettingsDialog", "Subtitle files"),
+                "subtitles/search_folders",
+            ),
+            # Alabaster: was one "Timeouts" section for both
+            Section(
+                translate("SettingsDialog", "Opening videos"),
                 "player/video_init_timeout",
+            ),
+            Section(
+                translate("SettingsDialog", "Mouse pointer"),
                 "misc/mouse_hide",
                 Indented("misc/mouse_hide_timeout"),
             ),

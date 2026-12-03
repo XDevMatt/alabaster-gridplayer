@@ -1,6 +1,5 @@
 from gridplayer.params.settings_fields import choices
 from gridplayer.params.settings_fields.kinds import (
-    PathListField,
     CheckboxField,
     ColorField,
     ComboField,
@@ -135,18 +134,6 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
             " loads.",
         ),
     ),
-    PathListField(
-        settings_key="subtitles/search_folders",
-        label=translate("SettingsDialog", "Subtitle search folders"),
-        browse_title=translate("SettingsDialog", "Add subtitle search folder"),
-        tooltip=translate(
-            "SettingsDialog",
-            "Folders to search for subtitle files when a video loads, after the"
-            " video's own folder. The first is your Downloads folder. Each"
-            " folder is scanned, plus one level of subfolders. Auto-attach only"
-            " happens for a clear match.",
-        ),
-    ),
     FloatSpinField(
         settings_key="video_defaults/scale",
         label=translate("SettingsDialog", "Zoom"),
@@ -255,6 +242,11 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         settings_key="video_defaults/end_action",
         label=translate("SettingsDialog", "When finished"),
         choices=choices.end_actions,
+        tooltip=translate(
+            "SettingsDialog",
+            "What a cell does when its file plays to the end. Next, previous"
+            " and random go through the file's folder, or its list.",
+        ),
     ),
     CheckboxField(
         settings_key="video_defaults/dir_recursive",
@@ -332,10 +324,19 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
     CheckboxField(
         settings_key="video_defaults/random_loop",
         label=translate("SettingsDialog", "Start at random position"),
+        tooltip=translate(
+            "SettingsDialog",
+            "A video opened from its start jumps to a random time instead."
+            " Not for live streams.",
+        ),
     ),
     ComboField(
         settings_key="video_defaults/initial_state",
         label=translate("SettingsDialog", "Initial state"),
+        tooltip=translate(
+            "SettingsDialog",
+            "Whether a video plays, waits paused, or waits stopped once it opens.",
+        ),
         choices=choices.initial_states,
         buttons=True,
     ),
