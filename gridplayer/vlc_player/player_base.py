@@ -1,5 +1,6 @@
 import ctypes
 import dataclasses
+import functools
 import logging
 import tempfile
 import threading
@@ -202,6 +203,39 @@ def translate(context, text):
     actual translation takes place in Qt app
     """
     return text
+
+
+def only_unreleased_load_step(func):
+    """A step of loading a video, left undone once the player is released.
+
+    The steps come back through a queue or a queued Qt signal, so one can
+    arrive after cleanup has let go of the libVLC players. With the
+    single-process drivers (vlc_hw_sp, vlc_sw_sp) cleanup runs on the
+    player's own thread while the step runs on the GUI thread, so the
+    players can also go while the step is half way: whatever that breaks
+    is the release's doing, not an error to show, and an unhandled one
+    closes the whole app. Seen 3 times on 12-02-2026 as
+    "'NoneType' object has no attribute 'video_get_size'".
+    """
+
+    @functools.wraps(func)
+    def wrapper(self, *args, **kwargs):
+        if self._is_released or self._media_player is None:
+            self._log.debug("Skipped %s: player already released", func.__name__)
+            return None
+
+        try:
+            return func(self, *args, **kwargs)
+        except Exception:
+            if not (self._is_released or self._media_player is None):
+                raise
+
+            self._log.debug(
+                "%s stopped by the player release", func.__name__, exc_info=True
+            )
+            return None
+
+    return wrapper
 
 
 def only_initialized_player(func):
@@ -1340,6 +1374,7 @@ class VlcPlayerBase(ABC):
 
         return SOFTWARE_DECODERS.get(self.media_input.video_codec)
 
+    @only_unreleased_load_step
     def load_video_st2_set_media(self):
         """Step 2. Start video player with parsed file"""
 
@@ -1370,6 +1405,7 @@ class VlcPlayerBase(ABC):
 
         self._playlist_player.play_item_at_index(0)
 
+    @only_unreleased_load_step
     def load_video_st3_extract_media_track(self):
         """Step 3. Extract media track"""
 
@@ -1401,6 +1437,7 @@ class VlcPlayerBase(ABC):
 
         self.loopback_load_video_st4_loaded()
 
+    @only_unreleased_load_step
     def load_video_st4_loaded(self):
         """Step 4. Setting initial video params"""
 
