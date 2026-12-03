@@ -105,7 +105,7 @@ layout the maintainer uses, open the Shortcuts editor and assign:
 | `Shift` held while dropping | Do the other drop action (Add/Replace, Move/Replace) |
 | Middle-drag | Move the picture inside its cell |
 | `Ctrl` + drag | Zoom into the dragged area (Zoom to Selection) |
-| Back / Forward side buttons | No default. Assign them as `Back-Click` / `Forward-Click`. They keep working when **Disable mouse click events** is on. |
+| Back / Forward side buttons | Play Previous File / Play Next File (`Back-Click` / `Forward-Click`). They keep working when **Disable mouse click events** is on. |
 
 A touchpad or smooth-scrolling wheel is counted in whole notches, so one swipe
 does not fire a shortcut many times.
@@ -127,8 +127,8 @@ internal name, useful when searching the Shortcuts editor or reading
 | Enter Single Mode / Leave Single Mode | `Double Click` | Cell menu | `Single Mode ON / OFF` |
 | Previous Video | `Media Previous` | Cell menu | `Previous Video` |
 | Next Video | `Media Next` | Cell menu | `Next Video` |
-| Play Previous File | `PgUp`, `B` | Cell menu > Playback | `Play Previous File` |
-| Play Next File | `PgDown`, `N` | Cell menu > Playback | `Play Next File` |
+| Play Previous File | `PgUp`, `B`, `Back-Click` | Cell menu > Playback | `Play Previous File` |
+| Play Next File | `PgDown`, `N`, `Forward-Click` | Cell menu > Playback | `Play Next File` |
 | Play Random File | `Shift+N`, `Shift+PgDown` | Cell menu > Playback | `Play Random File` |
 | Back to Previous Random File | `Shift+B`, `Shift+PgUp` | Cell menu > Playback | `Back From Random File` |
 | 0% | `0` | Cell menu > Playback > Jump (to) > Percent | `0%` |

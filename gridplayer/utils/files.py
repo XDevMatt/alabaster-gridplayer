@@ -187,6 +187,57 @@ def is_subtitle_file_name(name: str) -> bool:
     return bool(dot) and extension.lower() in SUPPORTED_SUBTITLE_EXT
 
 
+def path_of_uri(uri: str | Path) -> Path | None:
+    """A local path for a dropped or opened file, including a file:// link.
+
+    None for a remote URL, or for a file: link that is not a local file.
+    """
+
+    if isinstance(uri, Path):
+        return uri
+
+    if not uri:
+        return None
+
+    if str(uri).lower().startswith("file:"):
+        local = _local_path_of(str(uri))
+        return Path(local) if local else None
+
+    if "://" in str(uri):
+        return None
+
+    return Path(uri)
+
+
+def is_subtitle_uri(uri: str | Path) -> bool:
+    """A subtitle file, as a path or a file:// link, never as a video."""
+
+    path = path_of_uri(uri)
+    return path is not None and is_subtitle_file_name(path.name)
+
+
+def split_media_and_subtitle_paths(uris) -> tuple[list[str], list[Path]]:
+    """The videos, folders and lists in a drop, and the subtitle files."""
+
+    media: list[str] = []
+    subtitles: list[Path] = []
+
+    for uri in uris:
+        if is_subtitle_uri(uri):
+            path = path_of_uri(uri)
+            if path is None:
+                continue
+            try:
+                path = path.resolve()
+            except OSError:
+                pass
+            subtitles.append(path)
+        else:
+            media.append(str(uri))
+
+    return media, subtitles
+
+
 def _is_known_file_name(name: str) -> bool:
     """A media file, a list file or a playlist, by its extension."""
 

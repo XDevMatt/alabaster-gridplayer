@@ -453,3 +453,16 @@ def test_a_disc_image_is_not_a_video(tmp_path):
     folder = folder_list(tmp_path, RULES)
 
     assert [item.uri.name for item in folder.items] == ["c.mp4"]
+
+
+
+def test_a_subtitle_file_is_not_expanded_as_a_video(tmp_path):
+    srt = tmp_path / "clip.srt"
+    srt.write_text("1\n")
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"")
+
+    expanded = _expand([video, srt])
+
+    assert [group.uri for group in expanded.groups] == [video]
+    assert expanded.failed == ()

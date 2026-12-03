@@ -23,7 +23,11 @@ from gridplayer.params.menu import SECTIONS
 from gridplayer.params.settings_bindings import VIDEO_DEFAULT_ATTRS
 from gridplayer.params.settings_fields.choices import subtitle_encodings
 from gridplayer.params.settings_fields.video import VIDEO_FIELDS
-from gridplayer.params.subtitle_encodings import DEFAULT_ENCODING, SUBTITLE_ENCODINGS
+from gridplayer.params.subtitle_encodings import (
+    DEFAULT_ENCODING,
+    SUBTITLE_ENCODINGS,
+    VLC_DEFAULT_ENCODING,
+)
 from gridplayer.player.managers.active_block import (
     LOADING_COMMANDS,
     _subtitle_encoding_menu_item,
@@ -184,7 +188,10 @@ class TestWhatIsOffered:
     def test_leaving_it_alone_is_the_first_way_out(self):
         offered = list(subtitle_encodings())
 
-        assert offered[0] == DEFAULT_ENCODING
+        assert offered[0] == VLC_DEFAULT_ENCODING
+        assert DEFAULT_ENCODING == "UTF-8"
+        assert "UTF-8" in offered
+        assert "Shift_JIS" in offered
 
     def test_the_locales_own_set_is_not_among_them(self):
         """VLC offers a "system" entry; it is deliberately left out.
@@ -229,6 +236,11 @@ class TestWhatIsOffered:
         # it has to apply to a track picked from the menu too, not only to
         # one a video opens with, so nothing gates it
         assert spec.enabled_when is None
+
+    def test_new_videos_start_on_utf8(self):
+        assert Settings().get(SETTING) == "UTF-8"
+        assert Video(uri=URI).subtitle_encoding == "UTF-8"
+        assert ":subsdec-encoding=UTF-8" in _options_for("UTF-8")
 
 
 class TestTakingHold:
@@ -354,7 +366,9 @@ class TestTheBox:
         dialog = SetSubtitleEncodingDialog()
 
         assert dialog.combo.count() == len(SUBTITLE_ENCODINGS) + 1
-        assert dialog.combo.itemData(0) == DEFAULT_ENCODING
+        assert dialog.combo.itemData(0) == VLC_DEFAULT_ENCODING
+        assert dialog.combo.findData("UTF-8") > 0
+        assert dialog.combo.findData("Shift_JIS") > 0
 
     def test_it_opens_on_the_one_the_video_is_reading_by(self):
         dialog = SetSubtitleEncodingDialog(encoding="Shift_JIS")
@@ -364,7 +378,7 @@ class TestTheBox:
     def test_a_set_the_video_carries_that_is_not_offered_falls_to_default(self):
         dialog = SetSubtitleEncodingDialog(encoding="ISO-2022-TW")
 
-        assert dialog.combo.currentData() == DEFAULT_ENCODING
+        assert dialog.combo.currentData() == VLC_DEFAULT_ENCODING
 
     def test_dismissing_it_leaves_the_video_alone(self, monkeypatch):
         monkeypatch.setattr(SetSubtitleEncodingDialog, "exec_", lambda self: 0)

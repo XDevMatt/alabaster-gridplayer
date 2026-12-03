@@ -315,8 +315,8 @@ folder.
 
 | Command | Keys |
 | --- | --- |
-| Play Next File | `N` or `PgDown` |
-| Play Previous File | `B` or `PgUp` |
+| Play Next File | `N` or `PgDown` or `Forward-Click` |
+| Play Previous File | `B` or `PgUp` or `Back-Click` |
 | Play Random File | `Shift+N` or `Shift+PgDown` |
 | Back to Previous Random File | `Shift+B` or `Shift+PgUp` |
 
@@ -953,9 +953,10 @@ Open it from the right-click menu, **Shortcuts**, or Settings (`F6`), page
 ### Mouse side buttons
 
 The mouse **Back** and **Forward** buttons (and extra buttons) can be assigned
-like keys (`Back-Click`, `Forward-Click`, `Click-4`, `Click-5`). They have no
-default command. Side buttons keep working when **Disable mouse click
-events** is on, because they act as keys, not clicks on the picture.
+like keys (`Back-Click`, `Forward-Click`, `Click-4`, `Click-5`). By default,
+`Back-Click` plays the previous file and `Forward-Click` plays the next file.
+Side buttons keep working when **Disable mouse click events** is on, because
+they act as keys, not clicks on the picture.
 
 ---
 

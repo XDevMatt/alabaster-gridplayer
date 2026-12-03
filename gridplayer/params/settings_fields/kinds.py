@@ -72,6 +72,13 @@ class PathField(TextField):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PathListField(SettingField):
+    """A list of folders, each picked or removed."""
+
+    browse_title: str
+
+
+@dataclass(frozen=True, kw_only=True)
 class _NumberField(SettingField):
     # shown in place of the lowest value, for when that one means something else
     special_text: str | None = None

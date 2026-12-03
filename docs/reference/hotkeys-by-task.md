@@ -122,7 +122,7 @@ shows the lengths you set.
 | Middle-drag | Move the picture within its cell |
 | `Ctrl`+drag | Zoom into the area drawn |
 | Hold `Shift` while dropping | The other drop action |
-| Side buttons | Nothing by default; assign them on the Shortcuts page. They keep working with mouse clicks disabled. |
+| Side buttons | Play Previous File / Play Next File (`Back-Click` / `Forward-Click`). They keep working with mouse clicks disabled. |
 
 ## Changed from upstream GridPlayer
 

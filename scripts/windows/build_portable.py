@@ -120,6 +120,7 @@ def main():
     commit = run(
         "git", "rev-parse", "HEAD", stdout=subprocess.PIPE, text=True
     ).stdout.strip()
+    _write_portable_version(stage, commit)
     packages = run(
         sys.executable,
         "-m",
@@ -179,6 +180,21 @@ def main():
         f"{digest}  {archive.name}\n", encoding="ascii"
     )
     print(f"Portable: {archive}\nSHA256: {digest}")
+
+
+def _write_portable_version(stage, commit):
+    """Leave version.txt in the portable root for this commit."""
+
+    import importlib.util
+
+    module_path = ROOT / "scripts/windows/version_txt.py"
+    spec = importlib.util.spec_from_file_location("portable_version_txt", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    branch = run(
+        "git", "rev-parse", "--abbrev-ref", "HEAD", stdout=subprocess.PIPE, text=True
+    ).stdout.strip()
+    module.write_version_txt(stage, branch=branch, commit=commit)
 
 
 if __name__ == "__main__":

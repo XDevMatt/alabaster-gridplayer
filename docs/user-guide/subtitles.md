@@ -13,12 +13,31 @@ Everything here is on the right-click menu under **Subtitles**, per cell.
 
 - **Drop it on the cell.** Drag one or more subtitle files (`.srt`, `.ass`,
   `.ssa`, `.vtt`, `.sub` and the other kinds VLC reads) from Explorer onto a
-  cell. They're added to that cell, not opened as videos.
+  cell that is already playing a video. They're added to that cell and
+  shown, not opened as videos. Dropping a video with its subtitle file
+  loads the video and attaches the subtitle. A subtitle dropped on an
+  empty cell is ignored.
+- **Subtitles > Subtitle Track > Add External Subtitles...** does the same
+  thing with a file picker.
+- When a video loads, a subtitle file with the same name in the same folder
+  (or `Name.en.srt` / `Name-en.srt`) is attached and shown. English is
+  preferred when several language files are present. Names that only almost
+  match are left alone; drop the file on the cell or use **Add External
+  Subtitles...**.
+- **Subtitle search folders** (New Videos, Subtitles; your Downloads folder
+  by default): after the video's own folder, these folders are searched
+  (each folder, plus one level of subfolders) for the same kind of match.
+- If you add a subtitle whose name does not already match the video, Alabaster
+  can **Rename subtitle to match video** (a prompt after you add it, or the
+  same action on the Subtitles menu). It is never renamed unless you say so.
+  An existing file is not overwritten (`Name-2.srt`).
 - **Detect external subtitle files** (New Videos, Subtitles, off by
-  default): subtitle files next to the video with the same name are offered
-  in **Subtitle Track**. They're opened only when you pick one.
-- Files that aren't UTF-8 use **Text encoding** (New Videos, Subtitles).
-  UTF-8 is detected on its own; ASS and SSA files aren't affected.
+  default): matching subtitle files that were not auto-attached are offered
+  in **Subtitle Track**. They're opened when you pick one.
+- New videos start on **UTF-8** for **Text encoding** (New Videos,
+  Subtitles). A dropped or opened UTF-8 file (with or without a BOM) is
+  read as UTF-8 without a manual pick. Other character sets stay in the
+  menu for files that aren't UTF-8. ASS and SSA files aren't affected.
 
 ## Subtitle delay (`H` / `G`)
 

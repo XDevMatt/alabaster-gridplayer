@@ -119,6 +119,7 @@ VIDEO_PAGE = (
         Indented("video_defaults/subtitle_languages"),
         "video_defaults/subtitle_encoding",
         "video_defaults/external_subtitle_autodiscover",
+        "subtitles/search_folders",
     ),
     Section(
         translate("SettingsDialog", "Video"),

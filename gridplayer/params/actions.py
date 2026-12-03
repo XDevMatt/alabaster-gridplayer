@@ -66,14 +66,14 @@ ACTIONS = MappingProxyType(
         },
         "Play Previous File": {
             "title": translate("Actions", "Play Previous File"),
-            "keys": ["PgUp", "B"],
+            "keys": ["PgUp", "B", "Back-Click"],
             "icon": "previous-video-file",
             "func": ("active", "navigation.previous"),
             "show_if": "is_active_navigable",
         },
         "Play Next File": {
             "title": translate("Actions", "Play Next File"),
-            "keys": ["PgDown", "N"],
+            "keys": ["PgDown", "N", "Forward-Click"],
             "icon": "next-video-file",
             "func": ("active", "navigation.next"),
             "show_if": "is_active_navigable",

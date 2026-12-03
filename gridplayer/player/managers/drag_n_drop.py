@@ -4,9 +4,9 @@ from PyQt5.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QCursor, QDrag
 from PyQt5.QtWidgets import QApplication
 
+from gridplayer.dialogs.messagebox import QCustomMessageBox
 from gridplayer.models.media_list import as_path
 from gridplayer.params import env
-from gridplayer.params.extensions import SUPPORTED_SUBTITLE_EXT
 from gridplayer.player.managers.base import ManagerBase
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings
@@ -25,11 +25,11 @@ from gridplayer.utils.files import (
     extract_mime_uris,
     extract_mime_video,
     get_playlist_path,
-    is_subtitle_file_name,
     mime_has_video,
+    split_media_and_subtitle_paths,
 )
 from gridplayer.utils.keymap import drop_switch_modifier
-from gridplayer.utils.qt import is_modal_open
+from gridplayer.utils.qt import is_modal_open, translate
 
 # X11 XDND Enter is a later client message, not already queued. timer(0)
 # ends drag UI (and overlay input passthrough) before the player gets Enter.
@@ -333,35 +333,60 @@ class DragNDropManager(ManagerBase):
     def _finish_drop(self, drop_files, drop_video, drop_list, dst, zone, is_replace):
         self._end_drag_ui()
 
-        if drop_files and self._drop_subtitles(drop_files, dst):
+        media, subtitles = split_media_and_subtitle_paths(drop_files)
+
+        if media:
+            self._drop_files(
+                media, is_replace, dst=dst, zone=zone, subtitles=subtitles
+            )
             return
 
-        # subtitles dropped beside videos, or onto no cell, open nothing
-        drop_files = [f for f in drop_files if not is_subtitle_file_name(Path(f).name)]
-
-        if drop_files:
-            self._drop_files(drop_files, is_replace, dst=dst, zone=zone)
+        if subtitles:
+            self._drop_subtitles(subtitles, dst)
             return
 
         if drop_video:
             self._drop_video_block(drop_video, drop_list, dst, zone, is_replace)
 
-    def _drop_subtitles(self, drop_files, dst) -> bool:
+    def _drop_subtitles(self, subtitles, dst) -> bool:
         """Subtitle files dropped on a cell are shown with what it plays,
         rather than opened as videos of their own."""
 
-        if dst is None or not drop_files:
+        target = self._subtitle_target(dst)
+        if target is None:
+            self._notice_subtitles_need_a_video()
             return False
 
-        paths = [Path(f) for f in drop_files if "://" not in f]
-        if len(paths) != len(drop_files) or not all(
-            p.suffix.lower().lstrip(".") in SUPPORTED_SUBTITLE_EXT for p in paths
-        ):
-            return False
-
-        dst.subtitles.add_external([p.resolve() for p in paths])
+        target.subtitles.add_external(subtitles)
         self._ctx.commands.activate_window()
         return True
+
+    def _subtitle_target(self, dst):
+        """The cell a dropped subtitle file can be attached to, if any.
+
+        An empty cell has no video to show them on, and is not one.
+        """
+
+        if dst is None or getattr(dst, "is_empty_cell", False):
+            return None
+
+        if getattr(dst, "subtitles", None) is None:
+            return None
+
+        if getattr(dst, "video_params", None) is None:
+            return None
+
+        return dst
+
+    def _notice_subtitles_need_a_video(self) -> None:
+        QCustomMessageBox.information(
+            self.parent(),
+            translate("Drag and drop", "Subtitles"),
+            translate(
+                "Drag and drop",
+                "A subtitle file can only be added to a cell that is already playing a video.",
+            ),
+        )
 
     def _accept_drag(self, event):
         drag_data = event.mimeData()
@@ -398,7 +423,7 @@ class DragNDropManager(ManagerBase):
             self._ctx.commands.add_recent_videos(videos)
         self._ctx.commands.activate_window()
 
-    def _drop_files(self, drop_files, is_replace, dst=None, zone=None):
+    def _drop_files(self, drop_files, is_replace, dst=None, zone=None, subtitles=None):
         playlist = get_playlist_path(drop_files)
 
         if playlist:
@@ -407,7 +432,9 @@ class DragNDropManager(ManagerBase):
 
         # read first where it is a folder or a list, and put into cells the
         # way the playlist says, or the viewer picks
-        self._ctx.commands.add_media(drop_files, drop=(dst, zone, is_replace))
+        self._ctx.commands.add_media(
+            drop_files, drop=(dst, zone, is_replace), subtitles=subtitles or []
+        )
 
     def _drop_video_block(self, dropped_video, dropped_list, dst, zone, is_replace):
         src_video = self._ctx.video_blocks.by_id(dropped_video.id)

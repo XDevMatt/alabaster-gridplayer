@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtGui import QColor, QPainter, QPixmap
 from PyQt5.QtWidgets import (
     QComboBox,
@@ -10,8 +11,11 @@ from PyQt5.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
     QSizePolicy,
     QSpinBox,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -26,6 +30,7 @@ from gridplayer.params.settings_fields.kinds import (
     KeymapField,
     LanguageField,
     PathField,
+    PathListField,
     ResolverPatternsField,
     SettingField,
     SpinField,
@@ -475,11 +480,99 @@ class _ResolverPatternsEditor(Editor):
         return self.widget.rows_data()
 
 
+class _PathListEditor(Editor):
+    """A list of folders, with add and remove."""
+
+    spec: PathListField
+
+    grows = True
+    stacked = True
+
+    def _make_widget(self):
+        widget = _PathListWidget(self.spec.browse_title)
+        widget.setAccessibleName(self.spec.label)
+        return widget
+
+    @property
+    def changed(self):
+        return self.widget.changed
+
+    def set_value(self, value):
+        self.widget.set_folders(value or [])
+
+    def value(self):
+        return self.widget.folders()
+
+    def text_of(self, shown):
+        if isinstance(shown, list) and shown:
+            return "\n".join(str(item) for item in shown)
+        return None
+
+
+class _PathListWidget(QWidget):
+    changed = pyqtSignal()
+
+    def __init__(self, browse_title: str, parent=None):
+        super().__init__(parent)
+        self._browse_title = browse_title
+
+        self.list = QListWidget(self)
+        self.list.setMinimumHeight(72)
+        self.list.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+
+        add = icon_button("browse-folder", translate("SettingsDialog", "Add folder..."))
+        add.clicked.connect(self._add)
+        remove = icon_button("remove", translate("SettingsDialog", "Remove"))
+        remove.clicked.connect(self._remove)
+
+        buttons = QWidget(self)
+        buttons_lay = QHBoxLayout(buttons)
+        buttons_lay.setContentsMargins(0, 0, 0, 0)
+        buttons_lay.addWidget(add)
+        buttons_lay.addWidget(remove)
+        buttons_lay.addStretch(1)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.list)
+        layout.addWidget(buttons)
+
+    def set_folders(self, folders) -> None:
+        self.list.clear()
+        for folder in folders:
+            self.list.addItem(QListWidgetItem(str(folder)))
+
+    def folders(self) -> list[str]:
+        return [
+            self.list.item(index).text()
+            for index in range(self.list.count())
+            if self.list.item(index).text().strip()
+        ]
+
+    def _add(self) -> None:
+        start = self.folders()[-1] if self.folders() else ""
+        folder = QFileDialog.getExistingDirectory(self, self._browse_title, start)
+        if not folder:
+            return
+        path = str(Path(folder))
+        if path not in self.folders():
+            self.list.addItem(QListWidgetItem(path))
+            self.changed.emit()
+
+    def _remove(self) -> None:
+        row = self.list.currentRow()
+        if row < 0:
+            return
+        self.list.takeItem(row)
+        self.changed.emit()
+
+
 EDITORS: dict[type[SettingField], type[Editor]] = {
     CheckboxField: _CheckboxEditor,
     ComboField: _ComboEditor,
     TextField: _TextEditor,
     PathField: _PathEditor,
+    PathListField: _PathListEditor,
     SpinField: _SpinEditor,
     FloatSpinField: _FloatSpinEditor,
     CropField: _CropEditor,

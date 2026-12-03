@@ -1,5 +1,6 @@
 from gridplayer.params.settings_fields import choices
 from gridplayer.params.settings_fields.kinds import (
+    PathListField,
     CheckboxField,
     ColorField,
     ComboField,
@@ -128,8 +129,22 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         label=translate("SettingsDialog", "Detect external subtitle files"),
         tooltip=translate(
             "SettingsDialog",
-            "Offer subtitle files next to the video with the same name. They're"
-            " opened only when you pick one.",
+            "Offer subtitle files with the same name as the video, from the"
+            " video's folder and the subtitle search folders. They're opened"
+            " when you pick one. A clear sidecar is also attached as the video"
+            " loads.",
+        ),
+    ),
+    PathListField(
+        settings_key="subtitles/search_folders",
+        label=translate("SettingsDialog", "Subtitle search folders"),
+        browse_title=translate("SettingsDialog", "Add subtitle search folder"),
+        tooltip=translate(
+            "SettingsDialog",
+            "Folders to search for subtitle files when a video loads, after the"
+            " video's own folder. The first is your Downloads folder. Each"
+            " folder is scanned, plus one level of subfolders. Auto-attach only"
+            " happens for a clear match.",
         ),
     ),
     FloatSpinField(
