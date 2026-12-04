@@ -9,6 +9,7 @@
 Each was unhandled, and an unhandled exception closes the app.
 """
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -147,3 +148,30 @@ def test_the_list_slots_of_a_cell_are_guarded():
         StatusControl.on_waiting_progress,
     ):
         assert hasattr(method, "__wrapped__"), method.__qualname__
+
+
+def test_an_error_in_the_log_names_the_file():
+    from gridplayer.vlc_player.player_base_threaded import VlcPlayerThreaded
+
+    player = VlcPlayerThreaded(vlc_instance=None)
+    player.media_input = SimpleNamespace(uri=r"C:\videos\clip one.mp4")
+    player._log = MagicMock()
+
+    player.error("Video stopped before initialization")
+
+    player._log.error.assert_called_once_with(
+        "Video stopped before initialization: clip one.mp4"
+    )
+
+
+def test_an_error_in_the_log_leaves_a_links_query_out():
+    from gridplayer.vlc_player.player_base_threaded import VlcPlayerThreaded
+
+    player = VlcPlayerThreaded(vlc_instance=None)
+    player.media_input = SimpleNamespace(uri="https://host/v/a.mp4?token=secret")
+    player._log = MagicMock()
+
+    player.error("Player error")
+
+    assert "secret" not in player._log.error.call_args[0][0]
+    assert "a.mp4" in player._log.error.call_args[0][0]

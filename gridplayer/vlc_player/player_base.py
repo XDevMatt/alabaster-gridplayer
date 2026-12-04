@@ -718,8 +718,26 @@ class VlcPlayerBase(ABC):
 
             self._log.debug("Player released")
 
+    def _media_name(self) -> str:
+        """Which video an error is about, for the log: a file's name, or a
+        link without its query, which can hold a token."""
+
+        media_input = self.media_input
+
+        if media_input is None or not media_input.uri:
+            return ""
+
+        uri = str(media_input.uri)
+
+        if is_url(uri):
+            return uri.split("?", 1)[0]
+
+        return uri.replace("\\", "/").rsplit("/", 1)[-1]
+
     def error(self, message):
-        self._log.error(message)
+        name = self._media_name()
+
+        self._log.error(f"{message}: {name}" if name else message)
 
         self.notify_error(message, tuple(self._vlc_said()))
 
