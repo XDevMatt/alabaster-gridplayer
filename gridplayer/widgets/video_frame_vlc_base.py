@@ -59,6 +59,7 @@ from gridplayer.utils.win32_vlc_vout import (
     fit_vlc_vout_windows,
     vlc_picture,
 )
+from gridplayer.vlc_player.async_release import release_async
 from gridplayer.vlc_player.static import Media, MediaInput
 from gridplayer.vlc_player.video_driver_base import VLCVideoDriver
 from gridplayer.widgets.video_status import VideoStatus
@@ -868,7 +869,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         self.crash.emit(exception_txt)
 
     def error_emit(self, error: str, vlc_lines: tuple[str, ...]) -> None:
-        self.cleanup()
+        self.cleanup_async()
 
         self.error.emit(error, vlc_lines)
 
@@ -896,6 +897,14 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         self.cleanup_start()
 
         self.video_driver.cleanup_wait()
+
+    def cleanup_async(self, on_done=None) -> None:
+        """cleanup() without the wait: on_done() is called once the driver
+        has been released; see async_release."""
+
+        self.cleanup_start()
+
+        release_async(self.video_driver, on_done)
 
     def adjust_view(self) -> bool | None:
         if self._is_cleanup_requested:

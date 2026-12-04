@@ -12,6 +12,7 @@ from gridplayer.params.static import (
 )
 from gridplayer.settings import Settings
 from gridplayer.utils.qt import MILLISECONDS, QABC, qt_connect
+from gridplayer.vlc_player.async_release import wait_ready
 from gridplayer.widgets.video_frame_vlc_base import (
     NATIVE_VIEW_RESIZE_INTERVAL_MS,
     VideoFrameVLC,
@@ -222,7 +223,7 @@ class PlayerProcessSingleVLCHWSP(QThread, VlcPlayerBase, metaclass=QABC):
         self._instance.set_log_level_vlc(log_level)
 
     def wait_for_init(self):
-        self._instance_ready_event.wait()
+        wait_ready(self._instance_ready_event, self.isRunning)
 
 
 class VideoDriverVLCHWSP(VLCVideoDriver):
@@ -303,6 +304,12 @@ class VideoDriverVLCHWSP(VLCVideoDriver):
 
     def cleanup_wait(self):
         self.player.wait()
+
+    def cleanup_is_done(self):
+        return not self.player.isRunning()
+
+    # the player thread must end first: its object is not to go under it
+    cleanup_can_abandon = False
 
     def load_video(self, media_input: MediaInput):
         self.cmd_load_video.emit(media_input)

@@ -64,6 +64,7 @@ from gridplayer.utils.step_sizes import seek_step_ms
 from gridplayer.utils.url_resolve.static import ResolvedVideo
 from gridplayer.utils.url_resolve.url_resolve import VideoURLResolver
 from gridplayer.utils.volume import mute_as_zero
+from gridplayer.vlc_player.async_release import delete_later
 from gridplayer.vlc_player.static import (
     DISABLED_TRACK,
     SEEK_ARRIVAL_MS,
@@ -414,8 +415,9 @@ class VideoBlock(QWidget):
             self.setAutoFillBackground(True)
             self._repaint_released_cell()
 
-        old_driver.cleanup()
-        old_driver.deleteLater()
+        # not waited for: the release can need this thread to answer the
+        # window messages sent it meanwhile; see async_release
+        old_driver.cleanup_async(lambda: delete_later(old_driver))
 
     def _repaint_released_cell(self):
         self.repaint()

@@ -55,7 +55,22 @@ class VLCVideoDriver(QObject, metaclass=QABC):
         """Block until the release started by cleanup_start has finished.
 
         Called once per cleanup_start, and safe to call again after that.
+        Only for where nothing can be kept responsive anyway; see
+        async_release for the rest.
         """
+
+    # what async_release asks of a driver, in place of cleanup_wait:
+    # has the release started by cleanup_start ended,
+    def cleanup_is_done(self) -> bool:
+        return True
+
+    # what cleanup_wait did after the wait, once it has,
+    def cleanup_finish(self) -> None:
+        pass
+
+    # and may it be given up on after the timeout. Not where a thread must
+    # end first, its object being destroyed under it otherwise.
+    cleanup_can_abandon = True
 
     def time_changed_emit(self, new_time):
         self.time_changed.emit(new_time)

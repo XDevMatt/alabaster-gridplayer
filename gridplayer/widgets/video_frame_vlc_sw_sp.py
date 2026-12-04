@@ -10,6 +10,7 @@ from gridplayer.params.static import (
 from gridplayer.settings import Settings
 from gridplayer.utils.qt import MILLISECONDS, QABC, qt_connect
 from gridplayer.utils.screenshots import ScreenshotView
+from gridplayer.vlc_player.async_release import wait_ready
 from gridplayer.vlc_player.image_decoder import ImageDecoder
 from gridplayer.vlc_player.instance import InstanceVLC
 from gridplayer.vlc_player.player_base import VlcPlayerBase
@@ -268,7 +269,7 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
         self._instance.set_log_level_vlc(log_level)
 
     def wait_for_init(self):
-        self._instance_ready_event.wait()
+        wait_ready(self._instance_ready_event, self.isRunning)
 
 
 class VideoDriverVLCSWSP(VLCVideoDriver):
@@ -372,6 +373,15 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
     def cleanup_wait(self):
         self.player.wait()
 
+        self.cleanup_finish()
+
+    def cleanup_is_done(self):
+        return not self.player.isRunning()
+
+    # the player thread must end first: its object is not to go under it
+    cleanup_can_abandon = False
+
+    def cleanup_finish(self):
         shared = self._shared_memory_closing
         self._shared_memory_closing = None
         if shared is not None:
