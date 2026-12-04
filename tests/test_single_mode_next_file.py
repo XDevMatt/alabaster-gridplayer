@@ -77,6 +77,9 @@ class _Surface(QWidget):
     def load_video(self, media):
         return None
 
+    def cleanup_async(self, on_done=None):
+        self.cleanup()
+
     def cleanup(self):
         cell = self.parent()
         window = cell.window()
