@@ -19,6 +19,7 @@ from gridplayer.settings import Settings
 from gridplayer.utils.network import vlc_user_agent
 from gridplayer.utils.win32_com import keep_mta_alive
 from gridplayer.vlc_player.libvlc import vlc
+from gridplayer.vlc_player.log_limit import RepeatLimiter
 from gridplayer.vlc_player.vlc_errors import (
     http_refusal,
     is_http_answer,
@@ -124,6 +125,7 @@ class InstanceVLC:
 
         self._logger = None
         self._logger_cb = None
+        self._repeats = RepeatLimiter()
         self._logger_buf_len = 1024
 
     @property
@@ -256,6 +258,11 @@ class InstanceVLC:
                     keep_vlc_error(refusal, vlc_object)
 
             if not is_logged:
+                return
+
+            log_msg = self._repeats.filter(log_msg)
+
+            if log_msg is None:
                 return
 
             if self._logger.level == logging.DEBUG:
