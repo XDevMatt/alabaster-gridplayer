@@ -2842,6 +2842,12 @@ ACTIONS = MappingProxyType(
             "func": ("load_snapshot", 9),
             "show_if": ("is_snapshot_exists", 9),
         },
+        "Cell Settings": {
+            "title": translate("Actions", "Cell Settings…"),
+            "icon": "settings",
+            "func": "cell_settings",
+            "show_if": "is_any_videos_initialized",
+        },
         "Edit Playlist Settings": {
             "title": translate("Actions", "Edit Playlist Settings…"),
             "icon": "settings",

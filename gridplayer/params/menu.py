@@ -659,6 +659,7 @@ SECTIONS = MappingProxyType(
                 "---",
                 "Copy Paths and URLs [ALL]",
             ),
+            "Cell Settings",
             (
                 "Snapshots",
                 (
