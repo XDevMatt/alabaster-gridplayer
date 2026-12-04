@@ -337,7 +337,8 @@ class _SpinEditor(Editor):
     def _make_widget(self):
         widget = self._spin_box()
         widget.setMinimumWidth(SPIN_MIN_WIDTH)
-        widget.setRange(self.spec.minimum, self.spec.maximum)
+        scale = self.spec.display_scale
+        widget.setRange(self.spec.minimum * scale, self.spec.maximum * scale)
         if self.spec.special_text is not None:
             widget.setSpecialValueText(self.spec.special_text)
         return widget
@@ -349,16 +350,29 @@ class _SpinEditor(Editor):
     def changed(self):
         return self.widget.valueChanged
 
+    def _shown(self, value):
+        scale = self.spec.display_scale
+
+        if scale == 1:
+            return self._number(value)
+
+        return self._number(round(value * scale, 6))
+
     def set_value(self, value):
-        self.widget.setValue(self._number(value))
+        self.widget.setValue(self._shown(value))
 
     def value(self):
-        return self.widget.value()
+        scale = self.spec.display_scale
+
+        if scale == 1:
+            return self.widget.value()
+
+        return round(self.widget.value() / scale, 6)
 
     def text_of(self, shown):
         if self.spec.special_text is not None and shown == self.spec.minimum:
             return self.spec.special_text
-        number = self.widget.textFromValue(self._number(shown))
+        number = self.widget.textFromValue(self._shown(shown))
         return number if self.spec.suffix is None else f"{number} {self.spec.suffix}"
 
 

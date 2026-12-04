@@ -73,11 +73,13 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         label=translate("SettingsDialog", "Volume"),
         minimum=0,
         maximum=1,
-        decimals=2,
-        step=0.05,
+        decimals=0,
+        step=5,
+        suffix="%",
+        display_scale=100,
         tooltip=translate(
             "SettingsDialog",
-            "1.00 is full volume (100%). While Muted is on, new videos start at 0%"
+            "100% is full volume. While Muted is on, new videos start at 0%"
             " and this has no effect.",
         ),
     ),
