@@ -57,10 +57,9 @@ from gridplayer.params.static import (
     VideoTransform,
 )
 from gridplayer.params.subtitle_encodings import DEFAULT_ENCODING
-from gridplayer.utils.subtitle_folders import default_subtitle_search_folders
 from gridplayer.params.subtitle_style import SUBTITLE_STYLE_DEFAULTS
 from gridplayer.utils.app_dir import get_app_data_dir
-from gridplayer.utils.log_config import DISABLED
+from gridplayer.utils.subtitle_folders import default_subtitle_search_folders
 
 SETTINGS = None
 
@@ -204,11 +203,14 @@ _default_settings = {
     "misc/mouse_hide": True,
     "misc/mouse_hide_timeout": 5,
     "misc/vlc_options": "",
-    "logging/log_level": logging.WARNING,
-    "logging/log_level_vlc": DISABLED,
-    "logging/log_limit": False,
-    "logging/log_limit_size": 10,
-    "logging/log_limit_backups": 1,
+    # baked in so a fresh portable leaves a useful trail without
+    # anyone having to change Settings; hang.log and crash-native.log
+    # are always on and do not go through these keys
+    "logging/log_level": logging.DEBUG,
+    "logging/log_level_vlc": logging.WARNING,
+    "logging/log_limit": True,
+    "logging/log_limit_size": 20,
+    "logging/log_limit_backups": 3,
     "internal/opaque_hw_overlay": False,
     "internal/fake_overlay_invisibility": False,
     "internal/force_native_drag_events": False,
