@@ -6,6 +6,7 @@ from operator import attrgetter
 from pathlib import Path
 
 from pydantic_extra_types.color import Color
+from PyQt5 import sip
 from PyQt5.QtCore import QSize, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QCursor
 from PyQt5.QtWidgets import QStackedLayout, QWidget
@@ -56,6 +57,7 @@ from gridplayer.utils.libvlc_options_parser import (
     is_deinterlace_reload_needed,
     is_reopen_needed,
 )
+from gridplayer.utils.menu_deferral import hold_while_menu_open
 from gridplayer.utils.qt import MILLISECONDS, qt_connect, translate
 from gridplayer.utils.sponsorblock import (
     segment_mark,
@@ -1912,7 +1914,21 @@ class VideoBlock(QWidget):
         self.update()
         self.show_overlay()
 
+    def _start_load_if_alive(self):
+        """What a load held for the menu goes on with, the cell having been
+        closed or changed meanwhile or not."""
+
+        if sip.isdeleted(self) or self.video_params is None or self.is_closing:
+            return
+
+        self._start_load()
+
     def _start_load(self):
+        # not while the context menu is open: the new video surface closes it;
+        # see menu_deferral
+        if hold_while_menu_open(self, self._start_load_if_alive):
+            return
+
         # what went wrong before is behind it, but while it is tried again
         if self.recovery.retries == 0:
             self.status.last_error = None

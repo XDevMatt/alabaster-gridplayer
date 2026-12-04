@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import QMenu
 from gridplayer.params.menu import SECTIONS, SUBMENUS
 from gridplayer.player.managers.actions import QDynamicAction
 from gridplayer.player.managers.base import ManagerBase
+from gridplayer.utils.menu_deferral import menu_closed, menu_opened
 from gridplayer.widgets.custom_menu import CustomMenu
 
 
@@ -34,10 +35,12 @@ class MenuManager(ManagerBase):
         menu = self.make_menu()
 
         self._ctx.context_menu_pos = event.globalPos()
+        menu_opened()
         try:
             menu.exec_(event.globalPos())
         finally:
             self._ctx.context_menu_pos = None
+            menu_closed()
 
         self._ctx.commands.set_add_anchor(None)
 
