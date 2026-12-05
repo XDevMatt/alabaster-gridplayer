@@ -1,3 +1,4 @@
+import logging
 import sys
 
 from PyQt5.QtCore import QTimer
@@ -10,12 +11,16 @@ from gridplayer.settings import Settings
 from gridplayer.utils.app_dir import get_app_data_dir
 from gridplayer.utils.libvlc import init_vlc
 from gridplayer.utils.qt import translate
+from gridplayer.utils.win32_dpi import screen_lines
 from gridplayer.version import __display_name__
 from gridplayer.widgets.tooltip import install_tooltips
 
 
 def run_app():
     app = init_app()
+
+    for line in screen_lines(app.screens()):
+        logging.getLogger("ENV").info(line)
 
     try:
         vlc_version, vlc_python_version = init_vlc()
