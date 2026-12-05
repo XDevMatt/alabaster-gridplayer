@@ -85,7 +85,7 @@ also run Alabaster from source.
 
 | Package | Status | Notes |
 | --- | --- | --- |
-| Portable zip (`GridPlayer-Alabaster-57f21b1-win64-portable.zip`) | [v0.2beta_rc1 prerelease](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1), unsigned | Extract into a new folder and run `GridPlayer-Alabaster-portable\GridPlayer.exe`. A `portable_data` folder next to the program keeps settings and logs with the app. |
+| Portable zip (`GridPlayer-Alabaster-57f21b1-win64-portable.zip`) | [v0.2beta_rc1 prerelease](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1), unsigned | Extract into a new folder and run `GridPlayer-Alabaster-portable\Alabaster.exe`. A `portable_data` folder next to the program keeps settings and logs with the app. |
 | Installer (`GridPlayer-<version>-win64-install.exe`) | Can be built, not released yet | Inno Setup installer. Installs into Program Files, adds a Start menu entry and an optional desktop icon, and registers file associations for media files and `.gpls` playlists. |
 | Chocolatey package `alabaster-gridplayer` | Draft only | Downloads and silently runs the installer. It cannot be published until an installer release and its checksum exist. |
 | From source | Works now | See [Building from source](building.md). |
@@ -162,7 +162,7 @@ other's files.
 | Clipboard | **Add > From Clipboard** (`Ctrl+V`) adds the files or links on the clipboard. |
 | Recent | **Add > Recent** lists videos you opened before (setting **Enable recent list**, up to **Maximum size** items, default 10). |
 | Explorer | Select files or folders, right-click, **Open with** Alabaster (or double-click when the installer associated the type). See [section 24](#24-single-instance-and-opening-files-from-explorer). |
-| Command line | `GridPlayer.exe [options] FILE|URL ...` See [Configuration](reference/configuration.md#command-line). |
+| Command line | `Alabaster.exe [options] FILE|URL ...` See [Configuration](reference/configuration.md#command-line). |
 
 What can be added: any media file VLC plays (video, audio, pictures), folders,
 Alabaster playlists (`.gpls`), media lists (`.m3u`, `.m3u8`, `.pls`, `.xspf`),

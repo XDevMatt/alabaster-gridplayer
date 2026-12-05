@@ -24,8 +24,8 @@ known to be rough. Read it before reporting a problem.
 - **Languages.** The Language page and the translations come from upstream.
   Text added by Alabaster is English only, and Alabaster does not maintain
   translations.
-- Some names still say "GridPlayer": the program file `GridPlayer.exe`, the
-  log file `gridplayer.log`, the tray name and notifications, the Windows
+- Some names still say "GridPlayer": the log file `gridplayer.log`, the tray
+  name and notifications, the Windows
   taskbar app id, and the file-association ids. The About window shows the
   version as `0.2beta_rc1`.
 

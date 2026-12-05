@@ -97,7 +97,7 @@ Download the portable zip, `GridPlayer-Alabaster-57f21b1-win64-portable.zip`, fr
 [v0.2beta_rc1 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1). It is a release candidate for Windows
 10 and 11 (64-bit) and is not code-signed, so Windows SmartScreen may warn
 before it runs. Extract it into a new folder of its own; it opens as
-`GridPlayer-Alabaster-portable\GridPlayer.exe` and does not touch an installed
+`GridPlayer-Alabaster-portable\Alabaster.exe` and does not touch an installed
 upstream GridPlayer. See [Install on Windows](docs/install.md).
 
 The installer and the Chocolatey package (`alabaster-gridplayer`) are not

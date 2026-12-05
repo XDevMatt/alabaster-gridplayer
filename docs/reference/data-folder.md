@@ -11,7 +11,7 @@ Alabaster picks the first of these that applies:
 1. **`--user-data-dir PATH`** on the command line, or the
    **`GP_USER_DATA_DIR`** environment variable (the option wins). Relative
    paths are from the current folder.
-2. **Portable mode**: a folder named `portable_data` next to `GridPlayer.exe`
+2. **Portable mode**: a folder named `portable_data` next to `Alabaster.exe`
    (the packaged Windows app only). The portable ZIP ships with it.
 3. **The normal place**:
    `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster\`

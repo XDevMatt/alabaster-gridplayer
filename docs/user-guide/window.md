@@ -55,7 +55,7 @@ Settings, Advanced, Video Decoder:
 ## Command line
 
 ```powershell
-GridPlayer.exe [options] [FILE|URL ...]
+Alabaster.exe [options] [FILE|URL ...]
 ```
 
 Anything that isn't an option opens on startup: media files, folders,
