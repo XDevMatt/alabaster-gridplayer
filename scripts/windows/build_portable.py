@@ -22,6 +22,19 @@ PORTABLE_NAME = "GridPlayer-Alabaster-portable"
 def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
+_PATH_KEYS = frozenset({"editable_project_location", "editable_project_url"})
+
+
+def _packages_without_local_paths(packages):
+    """Keep name and version only; drop editable checkout paths and similar."""
+
+    cleaned = []
+    for pkg in packages:
+        if not isinstance(pkg, dict):
+            continue
+        cleaned.append({key: value for key, value in pkg.items() if key not in _PATH_KEYS})
+    return cleaned
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -140,7 +153,7 @@ def main():
                 "source_commit": commit,
                 "source_repository": version_vars["__app_url__"],
                 "python": sys.version.split()[0],
-                "packages": json.loads(packages),
+                "packages": _packages_without_local_paths(json.loads(packages)),
             },
             indent=2,
         ),

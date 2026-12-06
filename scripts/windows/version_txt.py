@@ -13,6 +13,8 @@ from pathlib import Path
 
 # what this build family changed; the build script can append more
 DEFAULT_CHANGES = [
+    "The Windows program file is Alabaster.exe, not upstream's GridPlayer.exe.",
+    "DPI: per-monitor v2 in the exe manifest, so file pickers scale on every monitor and video fills its cell.",
     "Auto-attach a sidecar subtitle (same name, or a language suffix) when a video loads.",
     "Search extra subtitle folders (default: Downloads), including one subfolder level.",
     "Optional rename of a manually added subtitle so its name matches the video.",

@@ -14,7 +14,7 @@ Alabaster picks the first of these that applies:
 2. **Portable mode**: a folder named `portable_data` next to `Alabaster.exe`
    (the packaged Windows app only). The portable ZIP ships with it.
 3. **The normal place**:
-   `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster\`
+   `%APPDATA%\vzhd1701\GridPlayer-Alabaster\`
 
 The `vzhd1701` part comes from upstream GridPlayer. Upstream uses
 `...\vzhd1701\GridPlayer\`, so the two never share settings.
@@ -31,7 +31,7 @@ The `vzhd1701` part comes from upstream GridPlayer. Upstream uses
 | `cache\` | Thumbnails and downloaded lists, **only** in portable mode or with a custom data folder. |
 
 Otherwise the cache goes in Windows' local cache location
-(`C:\Users\<user>\AppData\Local\vzhd1701\GridPlayer-Alabaster\cache\`), which
+(`%LOCALAPPDATA%\vzhd1701\GridPlayer-Alabaster\cache\`), which
 backups and roaming profiles skip. Settings, General, Player, Cache: keep
 it **On disk** (default, up to 1024 MB) or **In memory** (up to 32 MB,
 cleared on exit; switching deletes the disk cache).

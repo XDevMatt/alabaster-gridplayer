@@ -20,7 +20,7 @@ order:
 3. **Portable mode**: a folder named `portable_data` next to `Alabaster.exe`
    (packaged builds). If it exists, it is used.
 4. The normal location: `%APPDATA%\vzhd1701\GridPlayer-Alabaster`
-   (for example `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster`).
+   (for example `%APPDATA%\vzhd1701\GridPlayer-Alabaster`).
 
 A relative path in options 1 or 2 is resolved against the current working
 directory. The command-line option wins over the environment variable.

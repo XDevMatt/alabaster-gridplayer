@@ -31,7 +31,7 @@ ready-made Mac or Linux packages, use upstream GridPlayer. See [Platforms](platf
 ## Installer or portable ZIP?
 
 - **Installer**: Start menu entry, file associations, uninstall entry.
-  Settings in `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster\`.
+  Settings in `%APPDATA%\vzhd1701\GridPlayer-Alabaster\`.
 - **Portable ZIP**: unzip anywhere, nothing installed, settings in the
   `portable_data` folder next to `Alabaster.exe`. Good for a USB stick or
   for trying it out.

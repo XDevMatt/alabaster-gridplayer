@@ -14,7 +14,7 @@ known to be rough. Read it before reporting a problem.
 - **Not on PyPI.** `pip install gridplayer` and `uv tool install gridplayer`
   install upstream GridPlayer.
 - **Release candidate only.** The portable zip is out as prerelease
-  [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1). It is not code-signed, so Windows SmartScreen may
+  [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2). It is not code-signed, so Windows SmartScreen may
   warn. The installer and Chocolatey package are not released yet.
 - **Installer next to upstream GridPlayer.** The installer recipe has its
   own installer id, install folder (`C:\Program Files\GridPlayer Alabaster\`),
