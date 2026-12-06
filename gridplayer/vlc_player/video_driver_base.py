@@ -22,6 +22,9 @@ class VLCVideoDriver(QObject, metaclass=QABC):
     # VLC is putting pictures on screen as it plays, past the first it shows
     # on its own; once per load
     playback_started = pyqtSignal()
+    # the file has played to its end and is held there; see
+    # VlcPlayerBase.notify_end_reached
+    end_reached = pyqtSignal()
 
     # the error, and what VLC said went wrong with the video as it did
     error = pyqtSignal(str, tuple)
@@ -52,7 +55,22 @@ class VLCVideoDriver(QObject, metaclass=QABC):
         """Block until the release started by cleanup_start has finished.
 
         Called once per cleanup_start, and safe to call again after that.
+        Only for where nothing can be kept responsive anyway; see
+        async_release for the rest.
         """
+
+    # what async_release asks of a driver, in place of cleanup_wait:
+    # has the release started by cleanup_start ended,
+    def cleanup_is_done(self) -> bool:
+        return True
+
+    # what cleanup_wait did after the wait, once it has,
+    def cleanup_finish(self) -> None:
+        pass
+
+    # and may it be given up on after the timeout. Not where a thread must
+    # end first, its object being destroyed under it otherwise.
+    cleanup_can_abandon = True
 
     def time_changed_emit(self, new_time):
         self.time_changed.emit(new_time)
@@ -90,6 +108,9 @@ class VLCVideoDriver(QObject, metaclass=QABC):
     def playback_started_emit(self):
         self.playback_started.emit()
 
+    def end_reached_emit(self):
+        self.end_reached.emit()
+
     @abstractmethod
     def play(self): ...
 
@@ -101,6 +122,10 @@ class VLCVideoDriver(QObject, metaclass=QABC):
 
     @abstractmethod
     def set_playback_rate(self, rate): ...
+
+    def set_end_is_loop(self, is_loop: bool) -> None:
+        """The cell's end action changed while the file plays: whether its
+        end only starts it over now. See VlcPlayerBase.set_end_is_loop."""
 
     @abstractmethod
     def audio_set_mute(self, is_muted): ...

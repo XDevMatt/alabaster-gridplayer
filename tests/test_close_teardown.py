@@ -353,7 +353,7 @@ def test_a_cell_stopped_is_painted_stopped_before_its_player_is_waited_on(
     block.repaint = lambda: seen.append(
         "painted" if block.video_status.isHidden() else "painted with status"
     )
-    block.video_driver.cleanup = lambda: seen.append("waited")
+    block.video_driver.cleanup_async = lambda on_done=None: seen.append("waited")
 
     block.stop_playback()
 
@@ -374,7 +374,7 @@ def test_a_load_begun_again_says_so_while_the_old_player_is_waited_on(
     _playing(block, path)
 
     seen = []
-    block.video_driver.cleanup = lambda: seen.append(
+    block.video_driver.cleanup_async = lambda on_done=None: seen.append(
         (block.video_status.isHidden(), block.video_status.status_text)
     )
 

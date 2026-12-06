@@ -10,6 +10,7 @@ from PyQt5.QtCore import qVersion
 from PyQt5.QtWidgets import QStyleFactory
 
 from gridplayer.params import env
+from gridplayer.utils.win32_dpi import log_dpi_awareness
 from gridplayer.version import __display_name__, __fork_version__
 
 
@@ -17,6 +18,8 @@ def log_environment():
     log = logging.getLogger("ENV")
 
     log.info(f"{__display_name__} v.{__fork_version__} starting")
+
+    log_dpi_awareness(log)
 
     if log.getEffectiveLevel() != logging.DEBUG:
         return

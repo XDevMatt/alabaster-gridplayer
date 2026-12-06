@@ -41,9 +41,9 @@ warn before it runs. Size 135,235,014 bytes; SHA256
 1. Unzip it to a new folder you own, for example `C:\Tools\`. The ZIP holds
    one folder, `GridPlayer-Alabaster-portable`. Don't unzip it over an
    installed upstream GridPlayer; it doesn't touch one.
-2. Run `GridPlayer.exe` inside `GridPlayer-Alabaster-portable`.
+2. Run `Alabaster.exe` inside `GridPlayer-Alabaster-portable`.
 
-The ZIP has a `portable_data` folder next to `GridPlayer.exe`. While
+The ZIP has a `portable_data` folder next to `Alabaster.exe`. While
 that folder is there, settings, logs, cache and screenshots go into it, and
 nothing is written to `AppData`. Delete `portable_data` and the app uses the
 normal settings folder instead.

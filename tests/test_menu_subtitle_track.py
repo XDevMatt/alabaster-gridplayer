@@ -113,6 +113,7 @@ def _manager(
             external_track_name=_external_track_name,
             number_in_file=_number_in_file,
             language_key=_language_key,
+            rename_candidate=lambda: None,
         ),
         is_local_file=is_local_file,
         video_params=SimpleNamespace(

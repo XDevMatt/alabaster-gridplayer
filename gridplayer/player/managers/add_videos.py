@@ -45,7 +45,13 @@ from gridplayer.player.managers.base import ManagerBase
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings
 from gridplayer.utils.drop_zone import DropZone, adds_to_list
-from gridplayer.utils.files import extract_mime_uris, is_allowed_url
+from gridplayer.models.subtitle_selection import SubtitleExternal
+from gridplayer.utils.external_subtitles import (
+    apply_auto_subtitles,
+    matching_dropped_subtitles,
+)
+from gridplayer.utils.subtitle_encoding_detect import detect_subtitle_encoding
+from gridplayer.utils.files import extract_mime_uris, is_allowed_url, is_subtitle_uri
 from gridplayer.utils.folder_navigator import scan_rules
 from gridplayer.utils.list_files import (
     LIST_FILE_EXT,
@@ -116,6 +122,7 @@ class _Drop(NamedTuple):
 class _Request(NamedTuple):
     uris: list
     drop: _Drop | None
+    subtitles: tuple = ()
 
 
 class _Reading:
@@ -519,7 +526,7 @@ class AddVideosManager(ManagerBase):
     def is_clipboard_full(self):
         return bool(extract_mime_uris(qApp.clipboard().mimeData()))
 
-    def add_media(self, uris, drop=None):
+    def add_media(self, uris, drop=None, subtitles=None):
         """Put files, folders, list files and links into cells.
 
         A folder, a list file or a link to a list is read first, which may
@@ -527,14 +534,23 @@ class AddVideosManager(ManagerBase):
         goes into its cell there and then. A drop says where on the grid,
         as (cell, zone, is the cell's video replaced); without one they go
         where added videos always went.
+
+        Subtitle files are not opened as videos. When they are handed over
+        with the videos they belong to, they are attached to those cells.
         """
 
-        uris = self._videos_or_their_playlists([str(uri) for uri in uris])
+        uris = self._videos_or_their_playlists(
+            [str(uri) for uri in uris if not is_subtitle_uri(uri)]
+        )
 
         if not uris:
             return
 
-        request = _Request(uris=uris, drop=None if drop is None else _Drop(*drop))
+        request = _Request(
+            uris=uris,
+            drop=None if drop is None else _Drop(*drop),
+            subtitles=tuple(Path(path) for path in (subtitles or ())),
+        )
 
         self._requests.append(request)
         self._next_request()
@@ -978,7 +994,9 @@ class AddVideosManager(ManagerBase):
             self._add_to_cell(request.drop.dst, groups)
             is_opened = True
         else:
-            is_opened = self._open_in_cells(plan_cells(groups, choice), request.drop)
+            is_opened = self._open_in_cells(
+                plan_cells(groups, choice), request.drop, request.subtitles
+            )
 
         # a file not found is none to open again
         if is_opened:
@@ -1075,12 +1093,17 @@ class AddVideosManager(ManagerBase):
 
         return is_added
 
-    def _open_in_cells(self, cells, drop) -> bool:
+    def _open_in_cells(self, cells, drop, subtitles=()) -> bool:
         videos = [video for video in map(self._video_for, cells) if video is not None]
 
         if not videos:
             self.failed.emit((), True)
             return False
+
+        sole = len(videos) == 1
+        videos = [
+            _with_dropped_subtitles(video, subtitles, sole=sole) for video in videos
+        ]
 
         self._put_in_cells(videos, drop)
 
@@ -1219,10 +1242,35 @@ def list_end_action() -> VideoEndAction:
 
 
 def _video(uri, **fields) -> Video | None:
+    if is_subtitle_uri(uri):
+        return None
+
     try:
-        return Video(uri=uri, **{k: v for k, v in fields.items() if v is not None})
+        video = Video(uri=uri, **{k: v for k, v in fields.items() if v is not None})
     except ValidationError:
         return None
+
+    return apply_auto_subtitles(video)
+
+
+def _with_dropped_subtitles(video: Video, subtitles, sole: bool) -> Video:
+    """Attach subtitle files dropped with a video, or none."""
+
+    if not subtitles:
+        return video
+
+    attached = list(subtitles) if sole else matching_dropped_subtitles(video.uri, subtitles)
+    if not attached:
+        return video
+
+    existing = list(video.external_subtitles)
+    video.external_subtitles = existing + [
+        path for path in attached if path not in existing
+    ]
+    video.subtitle_selection = SubtitleExternal(file=attached[0])
+    fallback = video.subtitle_encoding or "UTF-8"
+    video.subtitle_encoding = detect_subtitle_encoding(attached[0], fallback)
+    return video
 
 
 def _with_list_shape(video: Video | None, shape: ItemShape | None) -> Video | None:

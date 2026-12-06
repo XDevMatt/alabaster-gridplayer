@@ -100,8 +100,8 @@ Before packing:
    (`GridPlayer Alabaster`) in `scripts/windows/installer.iss`. Never
    upstream GridPlayer's: that would install over upstream, and the
    auto-uninstaller (`softwareName = 'GridPlayer Alabaster*'`) and
-   `tools/chocolateybeforemodify.ps1` (which only stops `GridPlayer.exe`
-   running from Alabaster's folder) rely on them.
+   `tools/chocolateybeforemodify.ps1` (which only stops `Alabaster.exe` (or an older
+   `GridPlayer.exe`) running from Alabaster's folder) rely on them.
 
 ## Do not use the legacy generator
 

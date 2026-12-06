@@ -59,6 +59,7 @@ from gridplayer.utils.win32_vlc_vout import (
     fit_vlc_vout_windows,
     vlc_picture,
 )
+from gridplayer.vlc_player.async_release import release_async
 from gridplayer.vlc_player.static import Media, MediaInput
 from gridplayer.vlc_player.video_driver_base import VLCVideoDriver
 from gridplayer.widgets.video_status import VideoStatus
@@ -460,6 +461,9 @@ class PauseSnapshot(QWidget):
 
 class VideoFrameVLC(QWidget, metaclass=QABC):
     time_changed = pyqtSignal(MILLISECONDS)
+    # the file has played to its end and is held there, its last picture on
+    # show; see VlcPlayerBase.notify_end_reached
+    end_reached = pyqtSignal()
     playback_status_changed = pyqtSignal(bool)
 
     video_ready = pyqtSignal()
@@ -796,6 +800,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
                 self.playback_status_changed_emit,
             ),
             (self.video_driver.time_changed, self.time_changed_emit),
+            (self.video_driver.end_reached, self.end_reached),
             (self.video_driver.load_finished, self.load_video_finish),
             (self.video_driver.tracks_changed, self._on_tracks_changed),
             (self.video_driver.chapters_changed, self._on_chapters_changed),
@@ -864,7 +869,7 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         self.crash.emit(exception_txt)
 
     def error_emit(self, error: str, vlc_lines: tuple[str, ...]) -> None:
-        self.cleanup()
+        self.cleanup_async()
 
         self.error.emit(error, vlc_lines)
 
@@ -892,6 +897,14 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
         self.cleanup_start()
 
         self.video_driver.cleanup_wait()
+
+    def cleanup_async(self, on_done=None) -> None:
+        """cleanup() without the wait: on_done() is called once the driver
+        has been released; see async_release."""
+
+        self.cleanup_start()
+
+        release_async(self.video_driver, on_done)
 
     def adjust_view(self) -> bool | None:
         if self._is_cleanup_requested:
@@ -1524,6 +1537,9 @@ class VideoFrameVLC(QWidget, metaclass=QABC):
 
     def set_playback_rate(self, rate) -> None:
         self.video_driver.set_playback_rate(rate)
+
+    def set_end_is_loop(self, is_loop: bool) -> None:
+        self.video_driver.set_end_is_loop(is_loop)
 
     def get_ms_per_frame(self) -> float:
         # Not rounded to whole milliseconds: at 23.976 fps a frame lasts

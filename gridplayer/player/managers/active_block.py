@@ -82,6 +82,7 @@ LOADING_COMMANDS = frozenset(
         "subtitles.languages_dialog",
         "subtitles.get_languages",
         "subtitles.add_external_dialog",
+        "subtitles.rename_external_to_match",
         "subtitles.show_external",
         "subtitles.remove_external",
         "subtitles.set_external_autodiscover",
@@ -1225,6 +1226,18 @@ class ActiveBlockManager(ManagerBase):
                 "show_if": "is_active_local_file",
             }
         ]
+
+        if block.subtitles.rename_candidate() is not None:
+            commands.append(
+                {
+                    "title": translate(
+                        "Actions", "Rename Subtitle to Match Video..."
+                    ),
+                    "icon": "empty",
+                    "func": ("active", "subtitles.rename_external_to_match"),
+                    "show_if": "is_active_local_file",
+                }
+            )
 
         if block.video_params.external_subtitles:
             commands.append(

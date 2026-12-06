@@ -1,7 +1,7 @@
 GridPlayer Alabaster - Windows x64 portable
 
 Unzip the whole archive into a NEW folder of your own, then open
-GridPlayer-Alabaster-portable\GridPlayer.exe. Do not copy these files over
+GridPlayer-Alabaster-portable\Alabaster.exe. Do not copy these files over
 an existing GridPlayer install. Keep lib, libVLC and portable_data beside
 the executable. No Python or separately installed VLC is needed.
 
@@ -9,14 +9,14 @@ This is GridPlayer Alabaster, not official GridPlayer. It is built from
 Vlad (vzhd1701)'s GridPlayer 0.5.5 under GNU GPLv3. See LICENSE and NOTICE.
 Source: https://github.com/XDevMatt/alabaster-gridplayer/tree/main
 The exact application source is included in source\Alabaster-source.zip.
-This is an unsigned development build; BUILD.json records its source commit
-and dependencies. It is not a Microsoft Store or signed release installer.
+This is an unsigned development build; version.txt records the branch,
+commit, build date, and what changed. BUILD.json records dependencies. It is not a Microsoft Store or signed release installer.
 
 This portable does not install anything, register file associations, write
 an uninstall entry, remove files from Program Files, or uninstall upstream
 GridPlayer. Its separate folder keeps it apart from upstream GridPlayer.
 Its single-instance channel is gridplayer-alabaster-fileopen, not upstream's.
-Settings, logs and cache live in portable_data beside GridPlayer.exe.
+Settings, logs and cache live in portable_data beside Alabaster.exe.
 A GP_USER_DATA_DIR environment override takes precedence if you set one.
 Without portable_data, settings use the separate GridPlayer-Alabaster data
 folder under the Windows roaming application-data folder, not GridPlayer.

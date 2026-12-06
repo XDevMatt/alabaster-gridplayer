@@ -44,11 +44,11 @@ VSVersionInfo(
                         StringStruct("CompanyName", "{APP_AUTHOR}"),
                         StringStruct("FileDescription", "{APP_DISP_NAME}"),
                         StringStruct("FileVersion", "{APP_VERSION_NUMERIC}.0"),
-                        StringStruct("InternalName", "{APP_NAME}"),
+                        StringStruct("InternalName", "{APP_EXE_NAME}"),
                         StringStruct(
                             "LegalCopyright", "© {APP_AUTHOR}. All rights reserved."
                         ),
-                        StringStruct("OriginalFilename", "{APP_NAME}.exe"),
+                        StringStruct("OriginalFilename", "{APP_EXE_NAME}.exe"),
                         StringStruct("ProductName", "{APP_DISP_NAME}"),
                         StringStruct("ProductVersion", "{APP_VERSION_NUMERIC}.0"),
                     ],

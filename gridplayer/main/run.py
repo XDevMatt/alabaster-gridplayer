@@ -1,3 +1,4 @@
+import logging
 import sys
 
 from PyQt5.QtCore import QTimer
@@ -7,14 +8,19 @@ from gridplayer.main.init_app import init_app
 from gridplayer.main.init_icons import init_icon
 from gridplayer.params import env
 from gridplayer.settings import Settings
+from gridplayer.utils.app_dir import get_app_data_dir
 from gridplayer.utils.libvlc import init_vlc
 from gridplayer.utils.qt import translate
+from gridplayer.utils.win32_dpi import screen_lines
 from gridplayer.version import __display_name__
 from gridplayer.widgets.tooltip import install_tooltips
 
 
 def run_app():
     app = init_app()
+
+    for line in screen_lines(app.screens()):
+        logging.getLogger("ENV").info(line)
 
     try:
         vlc_version, vlc_python_version = init_vlc()
@@ -41,6 +47,17 @@ def run_app():
 
     player = Player()
     app.installEventFilter(player)
+
+    # what a hang or a crash inside VLC or Qt leaves, gridplayer.log cannot;
+    # imported here, after the log is set up, so that its logger is not one
+    # of those dictConfig disables
+    from gridplayer.utils.hang_watchdog import HangWatchdog, enable_native_crash_log
+
+    data_dir = get_app_data_dir()
+    enable_native_crash_log(data_dir / "crash-native.log")
+    hang_watchdog = HangWatchdog(data_dir / "hang.log", parent=app)
+    hang_watchdog.start()
+    app.aboutToQuit.connect(hang_watchdog.stop)
 
     # after the player's, so it sees the clicks and keys the player takes
     install_tooltips(app)

@@ -47,6 +47,7 @@ class _Surface(QWidget):
     tracks_changed = pyqtSignal()
     chapters_changed = pyqtSignal()
     time_changed = pyqtSignal(int)
+    end_reached = pyqtSignal()
     playback_status_changed = pyqtSignal(bool)
     error = pyqtSignal(str, tuple)
     crash = pyqtSignal(str)
@@ -75,6 +76,9 @@ class _Surface(QWidget):
 
     def load_video(self, media):
         return None
+
+    def cleanup_async(self, on_done=None):
+        self.cleanup()
 
     def cleanup(self):
         cell = self.parent()

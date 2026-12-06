@@ -297,6 +297,14 @@ out is not retried every session. Plain JSON is fine up to about 50,000
 entries; past that, use stdlib sqlite3 or gzip. No new prober: the libvlc
 parse is in every build.
 
+### Subtitle encoding auto-detect (later)
+
+Not built yet. Requested by the maintainer, 11-24-2026, then put off.
+New videos already start on UTF-8, and the other character sets stay in
+the menu to pick by hand (manga files need them). Automatic detection of
+a non-UTF-8 file, so the encoding does not have to be chosen first, is
+left for later. Do not add it in the meantime.
+
 ### Preview on hover over the seek bar
 
 Requested by the maintainer, 10-25-2026, like MPC-HC's seek preview. Not built yet.

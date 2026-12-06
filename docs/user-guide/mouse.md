@@ -16,6 +16,7 @@ These act on the cell under the pointer.
 | Middle-drag | Move the picture inside its cell |
 | `Ctrl` + drag | Zoom into the part of the picture you draw around |
 | Hold `Shift` while dropping | Do the other drop action (Add / Replace, Move / Swap / Replace) |
+| Back / Forward side buttons | Play Previous File / Play Next File |
 
 Touchpads and smooth-scrolling wheels are counted in whole notches, so one
 swipe doesn't fire a dozen volume steps.
@@ -25,10 +26,10 @@ right-click, **Shortcuts**). The drags and the drop key are listed there too.
 
 ## Side buttons (Back / Forward)
 
-Mouse side buttons have no default action. Give them one on the Shortcuts
-page: pick an action (for example **Play Next File** and **Play Previous
-File**), add a shortcut, and press the side button. It's recorded as
-`Back-Click`, `Forward-Click`, or `Click-4` and up for extra buttons.
+`Back-Click` plays the previous file and `Forward-Click` plays the next file.
+These can be changed on the Shortcuts page. Press the side button while adding
+a shortcut and it is recorded as `Back-Click`, `Forward-Click`, or `Click-4`
+and up for extra buttons.
 
 ## Turning off clicks or the wheel
 

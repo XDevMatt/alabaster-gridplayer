@@ -73,11 +73,13 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         label=translate("SettingsDialog", "Volume"),
         minimum=0,
         maximum=1,
-        decimals=2,
-        step=0.05,
+        decimals=0,
+        step=5,
+        suffix="%",
+        display_scale=100,
         tooltip=translate(
             "SettingsDialog",
-            "1.00 is full volume (100%). While Muted is on, new videos start at 0%"
+            "100% is full volume. While Muted is on, new videos start at 0%"
             " and this has no effect.",
         ),
     ),
@@ -128,8 +130,10 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         label=translate("SettingsDialog", "Detect external subtitle files"),
         tooltip=translate(
             "SettingsDialog",
-            "Offer subtitle files next to the video with the same name. They're"
-            " opened only when you pick one.",
+            "Offer subtitle files with the same name as the video, from the"
+            " video's folder and the subtitle search folders. They're opened"
+            " when you pick one. A clear sidecar is also attached as the video"
+            " loads.",
         ),
     ),
     FloatSpinField(
@@ -240,6 +244,11 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
         settings_key="video_defaults/end_action",
         label=translate("SettingsDialog", "When finished"),
         choices=choices.end_actions,
+        tooltip=translate(
+            "SettingsDialog",
+            "What a cell does when its file plays to the end. Next, previous"
+            " and random go through the file's folder, or its list.",
+        ),
     ),
     CheckboxField(
         settings_key="video_defaults/dir_recursive",
@@ -317,10 +326,19 @@ VIDEO_FIELDS: tuple[SettingField, ...] = (
     CheckboxField(
         settings_key="video_defaults/random_loop",
         label=translate("SettingsDialog", "Start at random position"),
+        tooltip=translate(
+            "SettingsDialog",
+            "A video opened from its start jumps to a random time instead."
+            " Not for live streams.",
+        ),
     ),
     ComboField(
         settings_key="video_defaults/initial_state",
         label=translate("SettingsDialog", "Initial state"),
+        tooltip=translate(
+            "SettingsDialog",
+            "Whether a video plays, waits paused, or waits stopped once it opens.",
+        ),
         choices=choices.initial_states,
         buttons=True,
     ),

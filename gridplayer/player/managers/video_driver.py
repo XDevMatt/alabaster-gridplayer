@@ -6,6 +6,7 @@ from gridplayer.params.static import VideoDriver
 from gridplayer.player.managers.base import ManagerBase
 from gridplayer.settings import Settings
 from gridplayer.utils.video_driver import session_video_driver
+from gridplayer.vlc_player import async_release
 from gridplayer.vlc_player.instance import ProcessManagerVLC
 from gridplayer.widgets.video_frame_dummy import VideoFrameDummy
 from gridplayer.widgets.video_frame_vlc_hw import InstanceProcessVLCHW, VideoFrameVLCHW
@@ -66,6 +67,9 @@ class VideoDriverManager(ManagerBase):
         return self._video_drivers[video_driver]
 
     def cleanup(self):
+        # what is still being released, before the process manager goes
+        async_release.drain()
+
         if self._process_manager:
             self._process_manager.cleanup()
             self._process_manager = None

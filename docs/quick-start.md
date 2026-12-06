@@ -23,7 +23,7 @@ GridPlayer Alabaster supports Windows 10 and 11 (64-bit) only. See
    The `portable_data` folder inside keeps your settings and logs next to the
    app.
 
-3. Open the `GridPlayer-Alabaster-portable` folder and run `GridPlayer.exe`.
+3. Open the `GridPlayer-Alabaster-portable` folder and run `Alabaster.exe`.
 
 4. Drag video files onto the window. Each file gets its own cell.
    If you drag a folder instead, you get one cell that plays the files in the

@@ -18,6 +18,7 @@ from gridplayer.params.settings_fields.kinds import (
     FloatSpinField,
     Slot,
     SpinField,
+    PathListField,
     TextField,
     _Node,
 )
@@ -104,6 +105,12 @@ def test_a_text_field_holds_text():
             assert isinstance(_default_settings[spec.settings_key], str), spec
 
 
+def test_a_path_list_field_holds_a_list():
+    for spec in ALL_FIELDS:
+        if isinstance(spec, PathListField):
+            assert type(_default_settings[spec.settings_key]) is list, spec
+
+
 @SHARED_PAGES
 def test_the_shared_pages_show_exactly_their_fields(fields, page):
     """Both dialogs use the shared pages, which alone own display order."""
@@ -152,7 +159,12 @@ def test_bindings_cover_the_shared_fields_and_target_model_attributes():
     assert set(PLAYLIST_ATTRS) | set(GRID_STATE_ATTR) == {
         spec.settings_key for spec in PLAYLIST_FIELDS
     }
-    assert set(VIDEO_DEFAULT_ATTRS) == {spec.settings_key for spec in VIDEO_FIELDS}
+    # Subtitle search folders live on the Video page but are not a per-video default
+    assert set(VIDEO_DEFAULT_ATTRS) == {
+        spec.settings_key
+        for spec in VIDEO_FIELDS
+        if spec.settings_key != "subtitles/search_folders"
+    }
 
     for bindings, model in (
         (PLAYLIST_ATTRS, Playlist),

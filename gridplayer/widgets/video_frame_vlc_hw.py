@@ -142,6 +142,12 @@ class VideoDriverVLCHW(VLCVideoDriverThreaded):
                 "Timed out waiting for VLC player to release the video window"
             )
 
+        self.cleanup_finish()
+
+    def cleanup_is_done(self):
+        return self._released.is_set()
+
+    def cleanup_finish(self):
         super().cleanup_wait()
 
         self.player.cleanup()

@@ -44,7 +44,10 @@ from gridplayer.params.static import (
     VideoInitialState,
     VideoTransform,
 )
-from gridplayer.params.subtitle_encodings import SUBTITLE_ENCODINGS
+from gridplayer.params.subtitle_encodings import (
+    SUBTITLE_ENCODINGS,
+    VLC_DEFAULT_ENCODING,
+)
 from gridplayer.utils import log_config
 from gridplayer.utils.qt import translate
 
@@ -346,7 +349,10 @@ def subtitle_track_modes() -> dict:
 
 
 def subtitle_encodings() -> dict:
-    return {"": translate("Subtitle Encoding", "Default"), **SUBTITLE_ENCODINGS}
+    return {
+        VLC_DEFAULT_ENCODING: translate("Subtitle Encoding", "Default"),
+        **SUBTITLE_ENCODINGS,
+    }
 
 
 def audio_track_modes() -> dict:

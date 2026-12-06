@@ -5,6 +5,7 @@ A block already closed (its Qt side deleted while a key or timer still
 pointed at it) gets nothing done either, only a line in the log.
 """
 
+import functools
 import logging
 
 from PyQt5 import sip
@@ -34,6 +35,23 @@ def _is_gone(block, func):
         _log.debug("Skipped %s: video block already closed", func.__qualname__)
         return True
     return False
+
+
+def only_alive(func):
+    """For a part's slot on a signal shared by every cell, such as the
+    lists' changed: the part outlives its block's Qt side, its connection
+    with it, and the next emit reached a closed cell. Seen twice on
+    12-01-2026 as "wrapped C/C++ object of type VideoBlock has been
+    deleted", each time closing the whole app."""
+
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        block = _block_of(args[0])
+        if _is_gone(block, func):
+            return None
+        return func(*args, **kwargs)
+
+    return wrapper
 
 
 def only_initialized(func):

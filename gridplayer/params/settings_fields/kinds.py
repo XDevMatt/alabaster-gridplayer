@@ -72,10 +72,20 @@ class PathField(TextField):
 
 
 @dataclass(frozen=True, kw_only=True)
+class PathListField(SettingField):
+    """A list of folders, each picked or removed."""
+
+    browse_title: str
+
+
+@dataclass(frozen=True, kw_only=True)
 class _NumberField(SettingField):
     # shown in place of the lowest value, for when that one means something else
     special_text: str | None = None
     suffix: str | None = None
+    # what the stored number is multiplied by to be shown: 100 for a share
+    # kept as 0..1 and shown as a percent
+    display_scale: float = 1
 
 
 @dataclass(frozen=True, kw_only=True)

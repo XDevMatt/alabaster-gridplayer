@@ -33,7 +33,7 @@ ready-made Mac or Linux packages, use upstream GridPlayer. See [Platforms](platf
 - **Installer**: Start menu entry, file associations, uninstall entry.
   Settings in `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster\`.
 - **Portable ZIP**: unzip anywhere, nothing installed, settings in the
-  `portable_data` folder next to `GridPlayer.exe`. Good for a USB stick or
+  `portable_data` folder next to `Alabaster.exe`. Good for a USB stick or
   for trying it out.
 
 Neither is published yet. See [Install on Windows](install.md).
@@ -71,7 +71,7 @@ installer has been published yet.
 
 If upstream GridPlayer is installed with pip or uv, the `gridplayer`
 command on your `PATH` starts upstream. Run Alabaster's own
-`GridPlayer.exe`, or `.\.venv\Scripts\gridplayer.exe` from a source checkout.
+`Alabaster.exe`, or `.\.venv\Scripts\gridplayer.exe` from a source checkout.
 
 ## Nothing happens when I press a key
 

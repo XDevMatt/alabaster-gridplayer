@@ -10,8 +10,12 @@ way. None of this reaches ASS or SSA, which libass reads on its own.
 """
 
 # what VLC does when nothing is named: UTF-8 where the file is UTF-8,
-# Windows-1252 everywhere else
-DEFAULT_ENCODING = ""
+# Windows-1252 everywhere else. Still offered in the menu as "Default".
+VLC_DEFAULT_ENCODING = ""
+
+# New videos start on UTF-8, which is the usual set. The other character
+# sets stay in the menu so they can be picked by hand, for example for manga.
+DEFAULT_ENCODING = "UTF-8"
 
 # VLC offers a "system" entry as well, which reads the file as the locale's
 # own character set. It is left out on purpose: on a UTF-8 locale that is
