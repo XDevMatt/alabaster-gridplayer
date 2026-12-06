@@ -91,6 +91,15 @@ includes), Alabaster adds or changes:
 - **Runs next to upstream GridPlayer** with its own settings folder
   (`%APPDATA%\vzhd1701\GridPlayer-Alabaster`) and its own single-instance pipe.
 
+## Screenshots
+
+The image at the top of this page is the project logo, not a capture of the player.
+
+A screenshot of the grid in use will be added here. Until then, the
+[user guide](docs/USER-GUIDE.md) describes the features, and
+[Folder navigation](docs/user-guide/navigation.md) has a diagram of how
+Next/Previous walk a folder tree.
+
 ## Getting it
 
 Download the portable zip, `GridPlayer-Alabaster-57f21b1-win64-portable.zip`, from the
@@ -441,6 +450,8 @@ translations, and text added by Alabaster is English only.
 ## How it's made
 
 XDevMatt: where Matt (Monster Energy edition) and America-first Superintelligence (Grok Bot & Grok Build 4.7) stop pretending there's a clean line between them. Collaborative work, proudly hybrid.
+
+GridPlayer Alabaster is maintained by XDevMatt as a solo open-source project. Day-to-day design, coding, testing, packaging, and documentation are done with [Grok Build](https://grok.com/) (the coding agent, in the editor and on the machine) and [Grok Bot](https://grok.com/) (an assistant that works on its own computer). They are the development team for this fork: reading logs, landing fixes, writing tests, and preparing portable Windows builds. Upstream GridPlayer remains Vlad's (vzhd1701). Alabaster's changes are the work of this collaboration.
 
 ## License
 

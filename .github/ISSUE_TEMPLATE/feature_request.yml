@@ -1,11 +1,11 @@
 name: Feature request
-description: Request a feature
+description: Request a feature in GridPlayer Alabaster
 title: "[Feature request]: "
 labels: "enhancement"
 body:
 - type: textarea
   attributes:
     label: Suggestion
-    description: A clear and concise description of what you would like to see in the upcoming releases.
+    description: A clear description of what you would like Alabaster to do. This is a Windows-only fork of GridPlayer; please open Alabaster ideas here, not on upstream GridPlayer.
   validations:
     required: true
