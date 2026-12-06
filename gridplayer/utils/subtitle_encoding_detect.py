@@ -88,10 +88,13 @@ def _without_trailing_incomplete_utf8(sample: bytes) -> bytes:
     if lead < 0x80:
         return sample
     needed = (
-        2 if 0xC0 <= lead <= 0xDF else
-        3 if 0xE0 <= lead <= 0xEF else
-        4 if 0xF0 <= lead <= 0xF7 else
-        0
+        2
+        if 0xC0 <= lead <= 0xDF
+        else 3
+        if 0xE0 <= lead <= 0xEF
+        else 4
+        if 0xF0 <= lead <= 0xF7
+        else 0
     )
     if needed and (len(sample) - (i - 1)) < needed:
         return sample[: i - 1]

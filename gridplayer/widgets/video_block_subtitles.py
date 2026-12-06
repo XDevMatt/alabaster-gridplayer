@@ -12,6 +12,7 @@ from pathlib import Path
 from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
 from gridplayer.dialogs.input_dialog import QCustomTextInput
+from gridplayer.dialogs.messagebox import QCustomMessageBox
 from gridplayer.dialogs.subtitle_delay import SetSubtitleDelayDialog, subtitle_delay_txt
 from gridplayer.dialogs.subtitle_encoding import SetSubtitleEncodingDialog
 from gridplayer.models.subtitle_selection import (
@@ -32,16 +33,15 @@ from gridplayer.params.static import (
     MIN_SUBTITLE_DELAY_MS,
     SUBTITLE_DELAY_STEP_MS,
 )
-from gridplayer.dialogs.messagebox import QCustomMessageBox
 from gridplayer.utils.external_subtitles import (
     discover_subtitle_files,
     rename_subtitle_to_match_video,
-    suggested_matching_name,
     subtitle_file_label,
+    suggested_matching_name,
     unique_destination,
 )
-from gridplayer.utils.subtitle_encoding_detect import detect_subtitle_encoding
 from gridplayer.utils.qt import translate
+from gridplayer.utils.subtitle_encoding_detect import detect_subtitle_encoding
 from gridplayer.utils.track_language import language_name, normalize, pick_track
 from gridplayer.vlc_player.static import DISABLED_TRACK, wanted_subtitle_track_id
 from gridplayer.widgets.video_block_guards import (
@@ -350,9 +350,7 @@ class SubtitleControl(VideoBlockPart):
 
         return [
             found
-            for found in discover_subtitle_files(
-                self._block.video_params.uri, folders
-            )
+            for found in discover_subtitle_files(self._block.video_params.uri, folders)
             if found not in attached
         ]
 
@@ -486,7 +484,6 @@ class SubtitleControl(VideoBlockPart):
 
         return language_name(track.language) or track.language
 
-
     def rename_candidate(self) -> Path | None:
         """An attached subtitle whose name does not already match the video."""
 
@@ -522,8 +519,7 @@ class SubtitleControl(VideoBlockPart):
             return list(file_paths)
 
         return [
-            self._ask_and_rename(file_path) or file_path
-            for file_path in file_paths
+            self._ask_and_rename(file_path) or file_path for file_path in file_paths
         ]
 
     def _ask_and_rename(self, file_path: Path) -> Path | None:
@@ -568,7 +564,6 @@ class SubtitleControl(VideoBlockPart):
 
     @only_local_file
     def add_external_dialog(self) -> None:
-
         """Pick subtitle files to show over this video."""
 
         file_names, _ = QFileDialog.getOpenFileNames(

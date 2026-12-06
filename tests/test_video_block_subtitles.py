@@ -373,7 +373,6 @@ class TestPuttingTheSettingsIntoEffect:
         assert block.video_driver.times_set == []
 
 
-
 class TestAddExternal:
     def test_it_attaches_the_file_to_the_video_already_in_the_cell(
         self, tmp_path, monkeypatch

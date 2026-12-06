@@ -26,6 +26,7 @@ from gridplayer.models.media_list import (
     item_of_video,
     list_step_action,
 )
+from gridplayer.models.subtitle_selection import SubtitleExternal
 from gridplayer.models.video import Video
 from gridplayer.models.video_uri import URL_ALLOWED_SCHEMES
 from gridplayer.params.extensions import (
@@ -45,12 +46,10 @@ from gridplayer.player.managers.base import ManagerBase
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings
 from gridplayer.utils.drop_zone import DropZone, adds_to_list
-from gridplayer.models.subtitle_selection import SubtitleExternal
 from gridplayer.utils.external_subtitles import (
     apply_auto_subtitles,
     matching_dropped_subtitles,
 )
-from gridplayer.utils.subtitle_encoding_detect import detect_subtitle_encoding
 from gridplayer.utils.files import extract_mime_uris, is_allowed_url, is_subtitle_uri
 from gridplayer.utils.folder_navigator import scan_rules
 from gridplayer.utils.list_files import (
@@ -78,6 +77,7 @@ from gridplayer.utils.misc import is_url
 from gridplayer.utils.next_file import MAX_MISSING_FILES, ScanRules
 from gridplayer.utils.off_thread import interface_first
 from gridplayer.utils.qt import count_txt, translate
+from gridplayer.utils.subtitle_encoding_detect import detect_subtitle_encoding
 from gridplayer.utils.url_resolve.static import PLUGIN_URLS
 from gridplayer.utils.web_lists import (
     is_web_list_url,
@@ -1259,7 +1259,9 @@ def _with_dropped_subtitles(video: Video, subtitles, sole: bool) -> Video:
     if not subtitles:
         return video
 
-    attached = list(subtitles) if sole else matching_dropped_subtitles(video.uri, subtitles)
+    attached = (
+        list(subtitles) if sole else matching_dropped_subtitles(video.uri, subtitles)
+    )
     if not attached:
         return video
 

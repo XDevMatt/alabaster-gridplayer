@@ -11,13 +11,15 @@ def _write(path: Path, data: bytes) -> Path:
 
 
 def test_utf8_without_bom_is_utf8(tmp_path):
-    path = _write(tmp_path / "a.srt", "1\n00:00:00,000 --> 00:00:01,000\nHello café\n".encode("utf-8"))
+    path = _write(
+        tmp_path / "a.srt", "1\n00:00:00,000 --> 00:00:01,000\nHello café\n".encode()
+    )
 
     assert detect_subtitle_encoding(path, "Windows-1252") == "UTF-8"
 
 
 def test_utf8_bom_is_utf8(tmp_path):
-    path = _write(tmp_path / "a.srt", b"\xef\xbb\xbf" + "Hello\n".encode("utf-8"))
+    path = _write(tmp_path / "a.srt", b"\xef\xbb\xbf" + b"Hello\n")
 
     assert detect_subtitle_encoding(path, "Windows-1252") == "UTF-8"
 
@@ -40,6 +42,6 @@ def test_missing_file_uses_the_fallback(tmp_path):
 
 
 def test_utf8_is_not_overridden_by_the_fallback(tmp_path):
-    path = _write(tmp_path / "a.srt", "字幕\n".encode("utf-8"))
+    path = _write(tmp_path / "a.srt", "字幕\n".encode())
 
     assert detect_subtitle_encoding(path, "Shift_JIS") == "UTF-8"

@@ -65,7 +65,6 @@ def test_a_subtitle_beside_a_video_is_kept_when_asked(tmp_path):
     assert _paths(extract_mime_uris(both, with_subtitles=True)) == [video, subtitle]
 
 
-
 def test_a_file_url_is_still_recognized_as_a_subtitle(tmp_path):
     subtitle = tmp_path / "clip.srt"
     subtitle.write_text("1\n")

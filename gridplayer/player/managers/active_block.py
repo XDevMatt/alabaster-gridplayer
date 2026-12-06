@@ -1230,9 +1230,7 @@ class ActiveBlockManager(ManagerBase):
         if block.subtitles.rename_candidate() is not None:
             commands.append(
                 {
-                    "title": translate(
-                        "Actions", "Rename Subtitle to Match Video..."
-                    ),
+                    "title": translate("Actions", "Rename Subtitle to Match Video..."),
                     "icon": "empty",
                     "func": ("active", "subtitles.rename_external_to_match"),
                     "show_if": "is_active_local_file",

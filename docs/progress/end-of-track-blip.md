@@ -26,7 +26,7 @@ Checks written:
 Bisect: good `848487b` (end_action introduced, act 500 ms before the end),
 bad `main` (`d7d1056`). `git bisect run` over 229 revisions, 9 steps:
 
-```
+```text
 good 848487b  bad d7d1056  bad 1077354  bad 15ffef2  good 06cc200
 bad 92fd049   bad 687ad79  bad fa490af  good 5793303 bad 117b2ea
 bad b14e633

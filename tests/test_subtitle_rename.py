@@ -32,7 +32,10 @@ def test_a_language_tag_is_kept(tmp_path):
     video = tmp_path / "Show.mkv"
     assert suggested_matching_name(video, tmp_path / "Film.en.srt") == "Show.en.srt"
     assert suggested_matching_name(video, tmp_path / "Film-en.srt") == "Show.en.srt"
-    assert suggested_matching_name(video, tmp_path / "Film.en.forced.srt") == "Show.en.forced.srt"
+    assert (
+        suggested_matching_name(video, tmp_path / "Film.en.forced.srt")
+        == "Show.en.forced.srt"
+    )
     assert language_suffix_for_rename(tmp_path / "Film.en.srt") == "en"
     assert language_suffix_for_rename(tmp_path / "random.srt") is None
 

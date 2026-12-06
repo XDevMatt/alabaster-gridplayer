@@ -22,6 +22,7 @@ PORTABLE_NAME = "GridPlayer-Alabaster-portable"
 def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
+
 _PATH_KEYS = frozenset({"editable_project_location", "editable_project_url"})
 
 
@@ -32,7 +33,9 @@ def _packages_without_local_paths(packages):
     for pkg in packages:
         if not isinstance(pkg, dict):
             continue
-        cleaned.append({key: value for key, value in pkg.items() if key not in _PATH_KEYS})
+        cleaned.append(
+            {key: value for key, value in pkg.items() if key not in _PATH_KEYS}
+        )
     return cleaned
 
 

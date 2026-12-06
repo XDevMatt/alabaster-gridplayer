@@ -48,12 +48,15 @@ def test_it_does_not_wait_and_calls_back_once_the_release_is_done(qapp):
 
     releases.add(driver, lambda: called.append(1))
 
-    assert called == [] and len(releases) == 1
+    assert called == []
+    assert len(releases) == 1
 
     driver.done = True
     releases.poll()
 
-    assert called == [1] and driver.finished == 1 and len(releases) == 0
+    assert called == [1]
+    assert driver.finished == 1
+    assert len(releases) == 0
 
 
 def test_a_release_that_can_be_given_up_on_is_after_the_timeout(qapp):
@@ -66,7 +69,8 @@ def test_a_release_that_can_be_given_up_on_is_after_the_timeout(qapp):
     clock.now = 6
     releases.poll()
 
-    assert called == [1] and driver.finished == 1
+    assert called == [1]
+    assert driver.finished == 1
 
 
 def test_a_thread_that_must_end_first_is_kept_past_the_timeout(qapp):
@@ -80,7 +84,8 @@ def test_a_thread_that_must_end_first_is_kept_past_the_timeout(qapp):
     clock.now = 60
     releases.poll()
 
-    assert called == [] and len(releases) == 1
+    assert called == []
+    assert len(releases) == 1
 
     driver.done = True
     releases.poll()
@@ -98,7 +103,8 @@ def test_asking_twice_for_one_driver_finishes_it_once(qapp):
     driver.done = True
     releases.poll()
 
-    assert called == ["a", "b"] and driver.finished == 1
+    assert called == ["a", "b"]
+    assert driver.finished == 1
 
 
 def test_a_failing_callback_does_not_stop_the_others(qapp):
@@ -126,14 +132,16 @@ def test_drain_waits_for_what_is_left_but_not_forever(qapp):
     start = time.monotonic()
     releases.drain(timeout_s=3)
 
-    assert len(releases) == 0 and time.monotonic() - start < 2
+    assert len(releases) == 0
+    assert time.monotonic() - start < 2
 
     stuck = _Driver()
     releases.add(stuck)
     start = time.monotonic()
     releases.drain(timeout_s=0.2)
 
-    assert len(releases) == 1 and time.monotonic() - start < 1
+    assert len(releases) == 1
+    assert time.monotonic() - start < 1
 
 
 def test_wait_ready_returns_when_the_event_is_set():

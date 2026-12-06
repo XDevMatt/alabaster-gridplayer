@@ -336,9 +336,7 @@ class DragNDropManager(ManagerBase):
         media, subtitles = split_media_and_subtitle_paths(drop_files)
 
         if media:
-            self._drop_files(
-                media, is_replace, dst=dst, zone=zone, subtitles=subtitles
-            )
+            self._drop_files(media, is_replace, dst=dst, zone=zone, subtitles=subtitles)
             return
 
         if subtitles:

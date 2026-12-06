@@ -271,7 +271,11 @@ def prefer_sidecar(video_path: Path, candidates: list[Path]) -> Path | None:
     if not candidates:
         return None
 
-    exact = [path for path in candidates if path.stem.casefold() == video_path.stem.casefold()]
+    exact = [
+        path
+        for path in candidates
+        if path.stem.casefold() == video_path.stem.casefold()
+    ]
     if exact:
         return _prefer_extension(exact)
 
@@ -380,6 +384,7 @@ def _configured_search_folders() -> list[str]:
 
     return list(Settings().get("subtitles/search_folders") or [])
 
+
 _RENAME_MODIFIERS = frozenset({"forced", "sdh", "cc"})
 
 
@@ -408,11 +413,7 @@ def suggested_matching_name(video_path: Path, subtitle_path: Path) -> str | None
 def language_suffix_for_rename(subtitle_path: Path) -> str | None:
     """A trailing language tag on a subtitle file name, if it has one."""
 
-    parts = [
-        part
-        for part in _split_name_parts(subtitle_path.stem)
-        if part
-    ]
+    parts = [part for part in _split_name_parts(subtitle_path.stem) if part]
     if len(parts) < 2:
         return None
 

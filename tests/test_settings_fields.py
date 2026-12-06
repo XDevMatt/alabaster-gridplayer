@@ -16,9 +16,9 @@ from gridplayer.params.settings_bindings import (
 from gridplayer.params.settings_fields.kinds import (
     CheckboxField,
     FloatSpinField,
+    PathListField,
     Slot,
     SpinField,
-    PathListField,
     TextField,
     _Node,
 )
