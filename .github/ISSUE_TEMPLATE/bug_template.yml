@@ -1,45 +1,48 @@
 name: Bug Report
-description: Report a bug in GridPlayer
+description: Report a bug in GridPlayer Alabaster
 title: "[Bug]: "
 labels: "bug"
 body:
 - type: input
   attributes:
-    label: GridPlayer version
-    description: What version of GridPlayer are you using? If unsure, open About dialog [F1].
+    label: Alabaster version
+    description: What version are you using? Open About [F1], or check version.txt next to the portable exe if you have one.
+    placeholder: "e.g. 0.2beta_rc1, or a commit"
   validations:
     required: true
 - type: dropdown
   attributes:
     label: What OS are you using?
     options:
-      - Windows
-      - Linux
-      - MacOS
+      - Windows 10
+      - Windows 11
+      - Other (a source or port build; Alabaster is tested on Windows only)
   validations:
     required: true
 - type: input
   attributes:
-    label: OS Version / Linux distribution
-    description: What OS version or Linux distribution version are you using?
-    placeholder: "e.g. Windows 10, Ubuntu 20.04"
+    label: OS version
+    description: The exact Windows version, or the OS you are porting on.
+    placeholder: "e.g. Windows 11 24H2"
   validations:
     required: true
 - type: dropdown
   attributes:
-    label: What distribution channel are you using? [LINUX ONLY]
+    label: How are you running Alabaster?
     options:
-      - Flathub
-      - Snap Store
-      - AppImage
+      - Portable zip (v0.2beta_rc1 or another portable build)
+      - From source
+      - Other
+  validations:
+    required: true
 - type: textarea
   attributes:
     label: Bug description
-    description: A clear description of the bug and how to reproduce it.
+    description: What happened, what you expected, and the steps to reproduce it. Check [Known limitations](https://github.com/XDevMatt/alabaster-gridplayer/blob/main/docs/KNOWN-LIMITATIONS.md) first.
   validations:
     required: true
 - type: textarea
   attributes:
     label: Log excerpt
-    description: If possible, please attach log file excerpt with log level set to debug. You can find it in setting dialog.
+    description: If you can, paste a log excerpt with the log level set to debug. In the portable zip the logs are under portable_data, next to the exe. In a normal install they are in the GridPlayer-Alabaster folder under the Windows roaming application-data directory.
     render: shell

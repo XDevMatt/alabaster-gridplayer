@@ -1,96 +1,54 @@
 # Contributing
 
+Thanks for considering a contribution to **GridPlayer Alabaster**, a
+Windows-only fork of [GridPlayer](https://github.com/vzhd1701/gridplayer)
+by Vlad (vzhd1701). Please open issues and pull requests on
+[this repository](https://github.com/XDevMatt/alabaster-gridplayer), not
+upstream.
+
+Alabaster supports **Windows 10 and 11 (64-bit)** only. The source still
+contains upstream's macOS and Linux packaging; those are untested here. If
+you need a maintained macOS or Linux build, use
+[upstream GridPlayer](https://github.com/vzhd1701/gridplayer).
+
 ## Setup
 
 Dependencies:
 
 - [uv](https://docs.astral.sh/uv/)
-- [Just](https://github.com/casey/just) (task runner)
-- [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) (for release workflow)
-- [conventional-changelog](https://github.com/conventional-changelog/conventional-changelog)
-- [VLC](https://www.videolan.org/)
-- (Optional)[Deno JS Runtime](https://github.com/yt-dlp/yt-dlp/wiki/EJS)
+- [VLC](https://www.videolan.org/) 64-bit 3.0 (packaged builds bundle it;
+  a source checkout needs a local install)
+- (Optional) [Just](https://github.com/casey/just) for the build recipes
+- (Optional) [Deno](https://github.com/yt-dlp/yt-dlp/wiki/EJS) for YouTube's
+  JavaScript challenge
 
-## Dev install & run
+## Dev install and run
 
 ```bash
-git clone https://github.com/vzhd1701/gridplayer.git
-cd gridplayer
+git clone https://github.com/XDevMatt/alabaster-gridplayer.git
+cd alabaster-gridplayer
 uv sync
 uv run gridplayer
 ```
 
-## Local build on Windows
+On Windows you can also start `.\.venv\Scripts\gridplayer.exe`. See
+[Building from source](docs/building.md).
 
-Install dependencies:
-
-```bash
-choco install zip innosetup
-```
-
-Build:
+## Tests
 
 ```bash
-just build-win-package
+uv run pytest
 ```
 
-## Local build on MacOS
+The default run skips `real_app` tests (those drive the real player with VLC).
 
-Install dependencies:
+## Local Windows package
 
-```bash
-./scripts/macos/_init_local_env.sh
-```
+The starting point is `just build-win-package`. A tested, step-by-step
+Windows package recipe is not written yet; see
+[Building from source](docs/building.md).
 
-Build the native Apple Silicon package:
+## License
 
-```bash
-just build-macos-package-arm64
-```
-
-The default macOS build target is `arm64`. If you need an Intel build, run the same
-scripts from a native `x86_64` Python environment with `BUILD_MACOS_ARCH=x86_64`.
-
-## Local build on Ubuntu
-
-Install dependencies:
-
-```bash
-sudo apt install appstream-util
-```
-
-When new resources are added, the compiled resources inside `gridplayer/resources` need to be updated
-
-```bash
-sudo apt install qttools5-dev-tools		# for lrelease
-just generate-resources
-```
-
-Build:
-
-```bash
-just build-linux-appimage
-```
-
-## Release
-
-1. State changes in `CHANGELOG.md` inside `## [Unreleased]` section. Use [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format.
-
-As a guide, print changes from recent commits:
-
-```bash
-just changelog       # only important changes
-just changelog-all   # full changelog
-```
-
-2. See what will be changed:
-
-```bash
-commit-and-tag-version --dry-run
-```
-
-3. Commit and create release tag:
-
-```bash
-commit-and-tag-version
-```
+Contributions are under the GNU General Public License version 3 or later,
+the same as the project. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
