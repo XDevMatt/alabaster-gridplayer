@@ -114,6 +114,7 @@ export APP_REPO_SLUG="vzhd1701/gridplayer"
 
 export APP_DISP_NAME=$(sed -n 's/__display_name__ = "\([^"]*\).*/\1/p' "$APP_BASE_DIR/version.py")
 export APP_NAME=$(sed -n 's/__app_name__ = "\([^"]*\).*/\1/p' "$APP_BASE_DIR/version.py")
+export APP_EXE_NAME=$(sed -n 's/__exe_name__ = "\([^"]*\).*/\1/p' "$APP_BASE_DIR/version.py")
 export APP_ID=$(sed -n 's/__app_id__ = "\([^"]*\).*/\1/p' "$APP_BASE_DIR/version.py")
 export APP_VERSION=$(sed -n 's/__version__ = "\([^"]*\).*/\1/p' "$APP_BASE_DIR/version.py")
 export APP_VERSION_DATE=$(sed -n 's/__version_date__ = "\([^"]*\).*/\1/p' "$APP_BASE_DIR/version.py")

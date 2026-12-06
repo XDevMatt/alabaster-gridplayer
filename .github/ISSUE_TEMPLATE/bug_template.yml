@@ -30,7 +30,7 @@ body:
   attributes:
     label: How are you running Alabaster?
     options:
-      - Portable zip (v0.2beta_rc1 or another portable build)
+      - Portable zip (v0.2beta_rc2 or another portable build)
       - From source
       - Other
   validations:

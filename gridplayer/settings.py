@@ -59,7 +59,7 @@ from gridplayer.params.static import (
 from gridplayer.params.subtitle_encodings import DEFAULT_ENCODING
 from gridplayer.params.subtitle_style import SUBTITLE_STYLE_DEFAULTS
 from gridplayer.utils.app_dir import get_app_data_dir
-from gridplayer.utils.log_config import DISABLED
+from gridplayer.utils.subtitle_folders import default_subtitle_search_folders
 
 SETTINGS = None
 
@@ -178,6 +178,8 @@ _default_settings = {
     "video_defaults/subtitle_languages": "",
     "video_defaults/subtitle_encoding": DEFAULT_ENCODING,
     "video_defaults/external_subtitle_autodiscover": False,
+    # empty here for type; default_value fills in the Downloads folder
+    "subtitles/search_folders": [],
     "video_defaults/random_loop": False,
     "video_defaults/muted": True,
     "video_defaults/initial_state": VideoInitialState.PLAYING,
@@ -201,11 +203,14 @@ _default_settings = {
     "misc/mouse_hide": True,
     "misc/mouse_hide_timeout": 5,
     "misc/vlc_options": "",
-    "logging/log_level": logging.WARNING,
-    "logging/log_level_vlc": DISABLED,
-    "logging/log_limit": False,
-    "logging/log_limit_size": 10,
-    "logging/log_limit_backups": 1,
+    # baked in so a fresh portable leaves a useful trail without
+    # anyone having to change Settings; hang.log and crash-native.log
+    # are always on and do not go through these keys
+    "logging/log_level": logging.DEBUG,
+    "logging/log_level_vlc": logging.WARNING,
+    "logging/log_limit": True,
+    "logging/log_limit_size": 20,
+    "logging/log_limit_backups": 3,
     "internal/opaque_hw_overlay": False,
     "internal/fake_overlay_invisibility": False,
     "internal/force_native_drag_events": False,
@@ -471,6 +476,9 @@ class _Settings:
         if issubclass(setting_type, tuple):
             return self._parse_named_tuple(setting_type, setting)
 
+        if setting_type is list:
+            return self._parse_json_list(setting)
+
         return self.settings.value(
             setting, _default_settings[setting], type=setting_type
         )
@@ -486,6 +494,10 @@ class _Settings:
 
         if issubclass(setting_type, RecentList):
             self._save_list(setting_name, setting_value)
+            return
+
+        if setting_type is list:
+            self.settings.setValue(setting_name, json.dumps(setting_value))
             return
 
         setting_value = self._get_storage_value(setting_value)
@@ -541,6 +553,23 @@ class _Settings:
 
         return setting_type(res_list)
 
+    def _parse_json_list(self, setting):
+        if not self.settings.contains(setting):
+            return list(default_value(setting))
+
+        raw = self.settings.value(setting)
+        if raw is None or raw == "":
+            return []
+        if isinstance(raw, list):
+            return [str(item) for item in raw]
+        if isinstance(raw, str):
+            with suppress(ValueError, TypeError, json.JSONDecodeError):
+                data = json.loads(raw)
+                if isinstance(data, list):
+                    return [str(item) for item in data]
+
+        return list(default_value(setting))
+
     def _parse_named_tuple(self, setting_type, setting):
         setting_value = self.settings.value(setting)
 
@@ -590,6 +619,9 @@ def Settings():
 
 def default_value(setting_name):
     """What a setting is out of the box, on this system."""
+
+    if setting_name == "subtitles/search_folders":
+        return default_subtitle_search_folders()
 
     return _default_settings[setting_name]
 

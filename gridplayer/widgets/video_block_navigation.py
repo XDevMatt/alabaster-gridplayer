@@ -40,6 +40,7 @@ from gridplayer.utils.url_resolve.static import ResolvedList
 from gridplayer.utils.video_errors import ShownError, file_error
 from gridplayer.widgets.video_block_guards import (
     VideoBlockPart,
+    only_alive,
     only_local_file,
     only_navigable,
 )
@@ -469,6 +470,7 @@ class NavigationControl(VideoBlockPart):
         elif list_end_action == ListEndAction.CLOSE:
             QTimer.singleShot(0, self._block.close)
 
+    @only_alive
     def _list_changed(self, list_id):
         """The list edited, in this cell or another one playing from it."""
 
@@ -538,6 +540,7 @@ class NavigationControl(VideoBlockPart):
 
         self._list_navigator.step(FolderStep.NEXT)
 
+    @only_alive
     def _on_list_reading(self, list_id):
         """Its list read again as the playlist opened, or not: the cell
         waiting for it goes on."""

@@ -10,6 +10,7 @@ from gridplayer.params.static import (
 from gridplayer.settings import Settings
 from gridplayer.utils.qt import MILLISECONDS, QABC, qt_connect
 from gridplayer.utils.screenshots import ScreenshotView
+from gridplayer.vlc_player.async_release import wait_ready
 from gridplayer.vlc_player.image_decoder import ImageDecoder
 from gridplayer.vlc_player.instance import InstanceVLC
 from gridplayer.vlc_player.player_base import VlcPlayerBase
@@ -30,6 +31,7 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
     # the size and the pixels' shape, None for that where not known
     video_dimensions_changed = pyqtSignal(int, int, object)
     playback_started = pyqtSignal()
+    end_reached = pyqtSignal()
 
     load_video_done = pyqtSignal(Media)
     tracks_changed = pyqtSignal(Media)
@@ -43,6 +45,8 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
     process_image_signal = pyqtSignal()
 
     _vout_reapply = pyqtSignal()
+    _end_hold = pyqtSignal()
+    _end_leave = pyqtSignal()
     _chapters_refresh = pyqtSignal()
     _playback_check = pyqtSignal()
 
@@ -88,6 +92,8 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
                 self._playback_check,
                 self._on_playback_check,
             ),
+            (self._end_hold, self._on_end_hold),
+            (self._end_leave, self._leave_before_wrap),
         )
 
     @pyqtSlot()
@@ -115,6 +121,14 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
     def _schedule_playback_check(self):
         # and the same again
         self._playback_check.emit()
+
+    def _schedule_end_hold(self):
+        # off the libvlc callback thread, as the view above
+        self._end_hold.emit()
+
+    def _schedule_end_leave(self):
+        # from the timer's thread onto this player's
+        self._end_leave.emit()
 
     def run(self):
         options = [*self.vlc_options, "--vout=vdummy"]
@@ -239,6 +253,9 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
     def notify_playback_started(self):
         self.playback_started.emit()
 
+    def notify_end_reached(self):
+        self.end_reached.emit()
+
     def loopback_load_video_st2_set_media(self):
         self.loop_load_video_st2_set_media.emit()
 
@@ -252,7 +269,7 @@ class PlayerProcessSingleVLCSWSP(QThread, VlcPlayerBase, metaclass=QABC):
         self._instance.set_log_level_vlc(log_level)
 
     def wait_for_init(self):
-        self._instance_ready_event.wait()
+        wait_ready(self._instance_ready_event, self.isRunning)
 
 
 class VideoDriverVLCSWSP(VLCVideoDriver):
@@ -263,6 +280,7 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
     cmd_set_pause = pyqtSignal(bool)
     cmd_set_time = pyqtSignal(MILLISECONDS)
     cmd_set_playback_rate = pyqtSignal(float)
+    cmd_set_end_is_loop = pyqtSignal(bool)
     cmd_audio_set_mute = pyqtSignal(bool)
     cmd_audio_set_volume = pyqtSignal(float)
     cmd_set_video_track = pyqtSignal(int)
@@ -305,6 +323,7 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
             (self.player.screenshot_taken, self.screenshot_taken_emit),
             (self.player.video_dimensions_changed, self.set_video_dimensions),
             (self.player.playback_started, self.playback_started_emit),
+            (self.player.end_reached, self.end_reached_emit),
             (self.player.playback_status_changed, self.playback_status_changed_emit),
             (self.player.time_changed, self.time_changed),
             (self.player.error_signal, self.error),
@@ -317,6 +336,7 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
             (self.cmd_set_pause, self.player.set_pause),
             (self.cmd_set_time, self.player.set_time),
             (self.cmd_set_playback_rate, self.player.set_playback_rate),
+            (self.cmd_set_end_is_loop, self.player.set_end_is_loop),
             (self.cmd_audio_set_mute, self.player.audio_set_mute),
             (self.cmd_audio_set_volume, self.player.audio_set_volume),
             (self.cmd_set_video_track, self.player.set_video_track),
@@ -353,6 +373,15 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
     def cleanup_wait(self):
         self.player.wait()
 
+        self.cleanup_finish()
+
+    def cleanup_is_done(self):
+        return not self.player.isRunning()
+
+    # the player thread must end first: its object is not to go under it
+    cleanup_can_abandon = False
+
+    def cleanup_finish(self):
         shared = self._shared_memory_closing
         self._shared_memory_closing = None
         if shared is not None:
@@ -378,6 +407,9 @@ class VideoDriverVLCSWSP(VLCVideoDriver):
 
     def set_playback_rate(self, rate):
         self.cmd_set_playback_rate.emit(rate)
+
+    def set_end_is_loop(self, is_loop):
+        self.cmd_set_end_is_loop.emit(is_loop)
 
     def audio_set_mute(self, is_muted):
         self.cmd_audio_set_mute.emit(is_muted)

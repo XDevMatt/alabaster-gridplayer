@@ -6,18 +6,17 @@ from gridplayer.params.extensions import (
     SUPPORTED_LIST_EXT,
     SUPPORTED_VIDEO_EXT,
 )
-from gridplayer.version import __app_name__, __display_name__
+from gridplayer.version import __display_name__, __exe_name__
 
 # Registry names for GridPlayer Alabaster's ProgIDs, verbs and media-client
 # entry. They must differ from upstream GridPlayer's ("GridPlayer"), or
 # installing Alabaster would repoint upstream's file types at Alabaster and
 # uninstalling it would delete upstream's keys.
 REG_NAME = "GridPlayerAlabaster"
-# The executable keeps upstream's file name, so the per-executable key
-# Software\Classes\Applications\<exe> would be shared with upstream.
-# Alabaster does not write it; Open With still lists Alabaster through its
-# own ProgIDs (OpenWithProgids).
-EXE_NAME = f"{__app_name__}.exe"
+# The executable is Alabaster.exe, not upstream's GridPlayer.exe, so the
+# per-executable key Software\Classes\Applications\<exe> is Alabaster's own
+# (Alabaster.exe), never upstream's.
+EXE_NAME = f"{__exe_name__}.exe"
 
 MULTISELECT_KEY = (
     (

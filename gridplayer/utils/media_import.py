@@ -15,6 +15,7 @@ from pathlib import Path
 
 from gridplayer.models.media_list import ListItem, ListSource
 from gridplayer.params.static import AddMode, ListSourceKind
+from gridplayer.utils.files import is_subtitle_file_name
 from gridplayer.utils.list_cache import keep_read
 from gridplayer.utils.list_files import (
     NoListThereError,
@@ -144,6 +145,10 @@ def _expand_one(uri, rules, fetch, read_web, expanding) -> None:
 
     if is_list_file_name(path.name):
         _expand_list_file(path, expanding)
+        return
+
+    # a subtitle file is attached to a video, never opened as one
+    if is_subtitle_file_name(path.name):
         return
 
     expanding.groups.append(ListItem(uri=path))

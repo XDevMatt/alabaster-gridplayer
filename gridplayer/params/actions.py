@@ -66,14 +66,14 @@ ACTIONS = MappingProxyType(
         },
         "Play Previous File": {
             "title": translate("Actions", "Play Previous File"),
-            "keys": ["PgUp", "B"],
+            "keys": ["PgUp", "B", "Back-Click"],
             "icon": "previous-video-file",
             "func": ("active", "navigation.previous"),
             "show_if": "is_active_navigable",
         },
         "Play Next File": {
             "title": translate("Actions", "Play Next File"),
-            "keys": ["PgDown", "N"],
+            "keys": ["PgDown", "N", "Forward-Click"],
             "icon": "next-video-file",
             "func": ("active", "navigation.next"),
             "show_if": "is_active_navigable",
@@ -2841,6 +2841,12 @@ ACTIONS = MappingProxyType(
             "key": "Ctrl+9",
             "func": ("load_snapshot", 9),
             "show_if": ("is_snapshot_exists", 9),
+        },
+        "Cell Settings": {
+            "title": translate("Actions", "Cell Settings…"),
+            "icon": "settings",
+            "func": "cell_settings",
+            "show_if": "is_any_videos_initialized",
         },
         "Edit Playlist Settings": {
             "title": translate("Actions", "Edit Playlist Settings…"),

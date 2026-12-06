@@ -23,6 +23,22 @@ def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
 
+_PATH_KEYS = frozenset({"editable_project_location", "editable_project_url"})
+
+
+def _packages_without_local_paths(packages):
+    """Keep name and version only; drop editable checkout paths and similar."""
+
+    cleaned = []
+    for pkg in packages:
+        if not isinstance(pkg, dict):
+            continue
+        cleaned.append(
+            {key: value for key, value in pkg.items() if key not in _PATH_KEYS}
+        )
+    return cleaned
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vlc-dir", required=True, type=Path)
@@ -44,6 +60,7 @@ def main():
                     version_vars[target.id] = node.value.value
     version = version_vars["__version__"]
     app_name = version_vars["__app_name__"]
+    exe_name = version_vars["__exe_name__"]
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     if not args.package_only:
@@ -55,6 +72,7 @@ def main():
         )
         replacements = {
             "APP_NAME": app_name,
+            "APP_EXE_NAME": exe_name,
             "APP_DISP_NAME": version_vars["__display_name__"],
             "APP_MODULE": "gridplayer",
             "APP_VERSION_NUMERIC": version,
@@ -77,7 +95,7 @@ def main():
             str(build / "GridPlayer.spec"),
         )
     dist = ROOT / "dist" / app_name
-    if not (dist / f"{app_name}.exe").is_file():
+    if not (dist / f"{exe_name}.exe").is_file():
         parser.error("PyInstaller executable is missing")
     stage = ROOT / "build" / "portable-stage" / PORTABLE_NAME
     if stage.exists():
@@ -107,7 +125,7 @@ def main():
         shutil.rmtree(portable_data)
     portable_data.mkdir()
     (portable_data / "README.txt").write_text(
-        "Settings, logs and cache are stored here. Keep this folder next to GridPlayer.exe.\n",
+        f"Settings, logs and cache are stored here. Keep this folder next to {exe_name}.exe.\n",
         encoding="utf-8",
     )
     shutil.copyfile(ROOT / "scripts/windows/PORTABLE-README.txt", stage / "README.txt")
@@ -120,6 +138,7 @@ def main():
     commit = run(
         "git", "rev-parse", "HEAD", stdout=subprocess.PIPE, text=True
     ).stdout.strip()
+    _write_portable_version(stage, commit)
     packages = run(
         sys.executable,
         "-m",
@@ -137,7 +156,7 @@ def main():
                 "source_commit": commit,
                 "source_repository": version_vars["__app_url__"],
                 "python": sys.version.split()[0],
-                "packages": json.loads(packages),
+                "packages": _packages_without_local_paths(json.loads(packages)),
             },
             indent=2,
         ),
@@ -179,6 +198,21 @@ def main():
         f"{digest}  {archive.name}\n", encoding="ascii"
     )
     print(f"Portable: {archive}\nSHA256: {digest}")
+
+
+def _write_portable_version(stage, commit):
+    """Leave version.txt in the portable root for this commit."""
+
+    import importlib.util
+
+    module_path = ROOT / "scripts/windows/version_txt.py"
+    spec = importlib.util.spec_from_file_location("portable_version_txt", module_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    branch = run(
+        "git", "rev-parse", "--abbrev-ref", "HEAD", stdout=subprocess.PIPE, text=True
+    ).stdout.strip()
+    module.write_version_txt(stage, branch=branch, commit=commit)
 
 
 if __name__ == "__main__":

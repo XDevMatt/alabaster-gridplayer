@@ -42,6 +42,13 @@ def _video_driver_tooltip() -> str:
         " videos over VLC processes. Dummy plays nothing. Videos reload when"
         " changed.",
     )
+    if env.IS_WINDOWS:
+        # Alabaster: what the 12-2026 crash logs showed
+        about += "\n\n" + translate(
+            "SettingsDialog",
+            "On Windows, Hardware is the steadiest. With an SP decoder a video"
+            " that stalls or crashes VLC stalls or closes the whole player.",
+        )
     reason = no_hw_video()
 
     return about if reason is None else f"{about}\n\n{reason}"

@@ -17,10 +17,10 @@ order:
 
 1. `--user-data-dir <folder>` on the command line.
 2. The `GP_USER_DATA_DIR` environment variable.
-3. **Portable mode**: a folder named `portable_data` next to `GridPlayer.exe`
+3. **Portable mode**: a folder named `portable_data` next to `Alabaster.exe`
    (packaged builds). If it exists, it is used.
 4. The normal location: `%APPDATA%\vzhd1701\GridPlayer-Alabaster`
-   (for example `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster`).
+   (for example `%APPDATA%\vzhd1701\GridPlayer-Alabaster`).
 
 A relative path in options 1 or 2 is resolved against the current working
 directory. The command-line option wins over the environment variable.
@@ -62,7 +62,7 @@ settings; it starts with its own defaults.
 ## Command line
 
 ```text
-GridPlayer.exe [options] [FILE|URL ...]
+Alabaster.exe [options] [FILE|URL ...]
 ```
 
 From source, use `.\.venv\Scripts\gridplayer.exe` or `uv run gridplayer`.

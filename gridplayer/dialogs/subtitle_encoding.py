@@ -7,7 +7,11 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
 )
 
-from gridplayer.params.subtitle_encodings import DEFAULT_ENCODING, SUBTITLE_ENCODINGS
+from gridplayer.params.subtitle_encodings import (
+    DEFAULT_ENCODING,
+    SUBTITLE_ENCODINGS,
+    VLC_DEFAULT_ENCODING,
+)
 from gridplayer.utils.qt import translate
 from gridplayer.widgets.combo_box import cap_popup_height, combo_index
 
@@ -16,7 +20,7 @@ def subtitle_encoding_choices() -> dict:
     """Every set a subtitle file can be read as, leaving it alone first."""
 
     return {
-        DEFAULT_ENCODING: translate("Subtitle Encoding", "Default"),
+        VLC_DEFAULT_ENCODING: translate("Subtitle Encoding", "Default"),
         **SUBTITLE_ENCODINGS,
     }
 

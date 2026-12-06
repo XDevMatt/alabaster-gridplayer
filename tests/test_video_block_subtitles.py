@@ -108,6 +108,9 @@ class _Block:
 
         self.subtitles = SubtitleControl(self)
 
+    def parent(self):
+        return None
+
     def reload(self):
         self.reloads += 1
 
@@ -368,3 +371,67 @@ class TestPuttingTheSettingsIntoEffect:
         block.subtitles.set_track(0)
 
         assert block.video_driver.times_set == []
+
+
+class TestAddExternal:
+    def test_it_attaches_the_file_to_the_video_already_in_the_cell(
+        self, tmp_path, monkeypatch
+    ):
+        from PyQt5.QtWidgets import QMessageBox
+
+        block = _block(tmp_path)
+        srt = _file(tmp_path, "SDAB-177-en.srt")
+        srt.write_text("1\n00:00:00,000 --> 00:00:01,000\nHi\n")
+        uri = block.video_params.uri
+        # keep the original name: a declined rename must not change the path
+        monkeypatch.setattr(
+            "gridplayer.widgets.video_block_subtitles.QCustomMessageBox.question",
+            lambda *args, **kwargs: QMessageBox.No,
+        )
+
+        block.subtitles.add_external([srt])
+
+        assert block.video_params.uri == uri
+        assert srt in block.video_params.external_subtitles
+        assert block.video_params.subtitle_selection == SubtitleExternal(file=srt)
+        assert srt.as_uri() in block.video_driver.slaves
+
+    def test_it_does_nothing_when_the_cell_has_no_video(self, tmp_path):
+        block = _block(tmp_path)
+        block.video_params = None
+        srt = _file(tmp_path, "notes.srt")
+
+        block.subtitles.add_external([srt])
+
+        assert block.video_driver.slaves == []
+
+    def test_it_renames_a_mismatched_file_when_asked(self, tmp_path, monkeypatch):
+        from PyQt5.QtWidgets import QMessageBox
+
+        block = _block(tmp_path)
+        srt = _file(tmp_path, "SDAB-177-en.srt")
+        monkeypatch.setattr(
+            "gridplayer.widgets.video_block_subtitles.QCustomMessageBox.question",
+            lambda *args, **kwargs: QMessageBox.Yes,
+        )
+
+        block.subtitles.add_external([srt])
+
+        renamed = tmp_path / "Movie.en.srt"
+        assert renamed.is_file()
+        assert not srt.exists()
+        assert block.video_params.external_subtitles == [renamed]
+        assert block.video_params.subtitle_selection == SubtitleExternal(file=renamed)
+        assert renamed.as_uri() in block.video_driver.slaves
+        assert block.reloads == 0
+
+    def test_a_mismatched_attached_file_is_a_rename_candidate(self, tmp_path):
+        block = _block(tmp_path)
+        srt = _file(tmp_path, "notes.srt")
+        _attached(block, srt, track_id=1)
+
+        assert block.subtitles.rename_candidate() == srt
+
+        matching = _file(tmp_path, "Movie.en.srt")
+        block.video_params.external_subtitles = [matching]
+        assert block.subtitles.rename_candidate() is None

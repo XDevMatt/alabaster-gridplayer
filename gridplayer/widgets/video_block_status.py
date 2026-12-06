@@ -21,7 +21,7 @@ from gridplayer.utils.video_errors import (
     player_error,
     proxy_error,
 )
-from gridplayer.widgets.video_block_guards import VideoBlockPart
+from gridplayer.widgets.video_block_guards import VideoBlockPart, only_alive
 from gridplayer.widgets.video_overlay import OverlayMode
 from gridplayer.widgets.video_status import LoadStage, StepState, step_label
 
@@ -318,6 +318,7 @@ class StatusControl(VideoBlockPart):
         else:
             self.show_opening()
 
+    @only_alive
     def on_waiting_progress(self, video_id, text: str, percent: int = 0):
         if (
             self._block.video_params is not None

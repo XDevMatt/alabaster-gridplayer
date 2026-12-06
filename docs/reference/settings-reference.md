@@ -12,7 +12,7 @@ Alabaster keeps settings in three kinds of place.
 
 - This is a plain INI file named `settings.ini`. It is written with Qt QSettings in INI format, not in the registry.
 - Normal install on Windows: `%APPDATA%\vzhd1701\GridPlayer-Alabaster\settings.ini`
-  (for example `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster\settings.ini`).
+  (for example `%APPDATA%\vzhd1701\GridPlayer-Alabaster\settings.ini`).
 - The folder is Alabaster's own. Upstream GridPlayer uses `%APPDATA%\vzhd1701\GridPlayer`, so the two do not share settings.
 - Portable build: if a folder named `portable_data` sits next to the exe, everything goes there instead.
 - `--user-data-dir <folder>` on the command line, or the `GP_USER_DATA_DIR` environment variable, moves it to that folder. This wins over portable mode.
@@ -192,8 +192,9 @@ These are the starting values for new cells. A playlist can override them in `se
 | Muted | video_defaults/muted | On | Global + Playlist (whole grid) + Playlist (per cell) | New cells start muted. Cell: `is_muted`. |
 | Subtitles | video_defaults/subtitle_track_mode | Off | Global + Playlist (whole grid) + Playlist (per cell) | Cell: `subtitle_selection`. |
 | Languages (subtitles) | video_defaults/subtitle_languages | empty | Global + Playlist (whole grid) + Playlist (per cell) | |
-| Text encoding | video_defaults/subtitle_encoding | Default | Global + Playlist (whole grid) + Playlist (per cell) | |
+| Text encoding | video_defaults/subtitle_encoding | UTF-8 | Global + Playlist (whole grid) + Playlist (per cell) | |
 | Detect external subtitle files | video_defaults/external_subtitle_autodiscover | Off | Global + Playlist (whole grid) + Playlist (per cell) | |
+| Subtitle search folders | subtitles/search_folders | Downloads | Global | Video folder first, then these folders (plus one subfolder level). |
 | Zoom | video_defaults/scale | 1.0 | Global + Playlist (whole grid) + Playlist (per cell) | Cell: `scale`. |
 | Zoom to cursor | video_defaults/zoom_to_cursor | Off | Global + Playlist (whole grid) + Playlist (per cell) | |
 | View mode | video_defaults/cell_view_mode | Fill | Global + Playlist (whole grid) + Playlist (per cell) | |

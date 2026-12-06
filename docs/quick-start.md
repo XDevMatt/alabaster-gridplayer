@@ -6,14 +6,14 @@ GridPlayer Alabaster supports Windows 10 and 11 (64-bit) only. See
 
 !!! note "Release candidate"
     The portable zip is out as release candidate
-    [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1), a prerelease. It is not code-signed, so Windows
+    [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2), a prerelease. It is not code-signed, so Windows
     SmartScreen may warn. Package details: [Install on Windows](install.md).
 
 ## Play your first grid (Windows)
 
 1. Download the Windows portable zip,
-   `GridPlayer-Alabaster-57f21b1-win64-portable.zip`, from the
-   [v0.2beta_rc1 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1).
+   `GridPlayer-Alabaster-<commit>-win64-portable.zip`, from the
+   [v0.2beta_rc2 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2).
 
 2. Extract the zip to a new folder you own, for example `C:\Tools`.
    The zip holds one folder, `GridPlayer-Alabaster-portable`. VLC (libVLC), yt-dlp and
@@ -23,7 +23,7 @@ GridPlayer Alabaster supports Windows 10 and 11 (64-bit) only. See
    The `portable_data` folder inside keeps your settings and logs next to the
    app.
 
-3. Open the `GridPlayer-Alabaster-portable` folder and run `GridPlayer.exe`.
+3. Open the `GridPlayer-Alabaster-portable` folder and run `Alabaster.exe`.
 
 4. Drag video files onto the window. Each file gets its own cell.
    If you drag a folder instead, you get one cell that plays the files in the
@@ -78,7 +78,7 @@ yt-dlp -y`, or `yt-dlp -U` for a standalone yt-dlp), then restart Alabaster.
   place says so.
 - **yt-dlp**: set Settings, Streaming, Link Resolution, **External yt-dlp**
   to the full path of the program (for example
-  `C:\Users\<user>\AppData\Local\Microsoft\WinGet\Links\yt-dlp.exe`), or
+  `%LOCALAPPDATA%\Microsoft\WinGet\Links\yt-dlp.exe`), or
   just to `yt-dlp` to use the one on your PATH. Left empty, or if the
   program isn't found, Alabaster uses its built-in yt-dlp module.
 

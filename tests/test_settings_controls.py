@@ -278,3 +278,24 @@ def test_a_list_says_itself_what_is_changed_in_it_with_no_bar():
     assert not form.is_marked("player/keymap")
 
     form.deleteLater()
+
+
+class TestAShareShownAsAPercent:
+    @pytest.fixture
+    def form(self):
+        return SettingsForm(
+            (Section("Audio", "video_defaults/volume"),),
+            reset_to=default_value,
+        )
+
+    def test_the_stored_share_is_shown_as_a_percent(self, form):
+        form.set_values({"video_defaults/volume": 0.35})
+
+        editor = form.widget("video_defaults/volume")
+
+        assert editor.value() == 35
+
+    def test_what_is_typed_is_stored_as_a_share(self, form):
+        form.widget("video_defaults/volume").setValue(80)
+
+        assert form.values()["video_defaults/volume"] == 0.8

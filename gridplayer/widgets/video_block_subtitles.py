@@ -9,9 +9,10 @@ told apart by counting.
 
 from pathlib import Path
 
-from PyQt5.QtWidgets import QFileDialog
+from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
 from gridplayer.dialogs.input_dialog import QCustomTextInput
+from gridplayer.dialogs.messagebox import QCustomMessageBox
 from gridplayer.dialogs.subtitle_delay import SetSubtitleDelayDialog, subtitle_delay_txt
 from gridplayer.dialogs.subtitle_encoding import SetSubtitleEncodingDialog
 from gridplayer.models.subtitle_selection import (
@@ -34,9 +35,13 @@ from gridplayer.params.static import (
 )
 from gridplayer.utils.external_subtitles import (
     discover_subtitle_files,
+    rename_subtitle_to_match_video,
     subtitle_file_label,
+    suggested_matching_name,
+    unique_destination,
 )
 from gridplayer.utils.qt import translate
+from gridplayer.utils.subtitle_encoding_detect import detect_subtitle_encoding
 from gridplayer.utils.track_language import language_name, normalize, pick_track
 from gridplayer.vlc_player.static import DISABLED_TRACK, wanted_subtitle_track_id
 from gridplayer.widgets.video_block_guards import (
@@ -336,9 +341,16 @@ class SubtitleControl(VideoBlockPart):
 
         attached = set(self._block.video_params.external_subtitles)
 
+        try:
+            from gridplayer.settings import Settings
+
+            folders = Settings().get("subtitles/search_folders") or []
+        except Exception:
+            folders = []
+
         return [
             found
-            for found in discover_subtitle_files(self._block.video_params.uri)
+            for found in discover_subtitle_files(self._block.video_params.uri, folders)
             if found not in attached
         ]
 
@@ -472,6 +484,84 @@ class SubtitleControl(VideoBlockPart):
 
         return language_name(track.language) or track.language
 
+    def rename_candidate(self) -> Path | None:
+        """An attached subtitle whose name does not already match the video."""
+
+        if not self._block.is_local_file or self._block.video_params is None:
+            return None
+
+        video_path = self._block.video_params.uri
+        for file_path in self._files_to_attach:
+            if suggested_matching_name(video_path, file_path) is not None:
+                return file_path
+        return None
+
+    def rename_external_to_match(self) -> None:
+        """Rename a mismatched subtitle file to the video's name, if the user agrees."""
+
+        file_path = self.rename_candidate()
+        if file_path is None:
+            return
+
+        new_path = self._ask_and_rename(file_path)
+        if new_path is None or new_path == file_path:
+            return
+
+        self._replace_external_path(file_path, new_path)
+        if self._block.is_video_initialized:
+            # libVLC still holds the old path, so the video is opened again
+            self._block.reload()
+
+    def _offer_rename_to_match(self, file_paths: list[Path]) -> list[Path]:
+        """Ask about each newly added file whose name does not match the video."""
+
+        if not self._block.is_local_file:
+            return list(file_paths)
+
+        return [
+            self._ask_and_rename(file_path) or file_path for file_path in file_paths
+        ]
+
+    def _ask_and_rename(self, file_path: Path) -> Path | None:
+        video_path = self._block.video_params.uri
+        suggested = suggested_matching_name(video_path, file_path)
+        if suggested is None:
+            return file_path
+
+        destination = unique_destination(file_path.parent, suggested)
+        clicked = QCustomMessageBox.question(
+            self._block.parent(),
+            translate(
+                "Dialog - Rename subtitle",
+                "Rename subtitle to match video",
+                "Header",
+            ),
+            translate(
+                "Dialog - Rename subtitle",
+                "Rename {0} to {1}?",
+            ).format(file_path.name, destination.name),
+        )
+        if clicked != QMessageBox.Yes:
+            return file_path
+
+        try:
+            return rename_subtitle_to_match_video(video_path, file_path)
+        except OSError:
+            return file_path
+
+    def _replace_external_path(self, old: Path, new: Path) -> None:
+        files = list(self._block.video_params.external_subtitles)
+        self._block.video_params.external_subtitles = [
+            new if path == old else path for path in files
+        ]
+        if old in self._attached_files:
+            self._attached_files = [
+                new if path == old else path for path in self._attached_files
+            ]
+        selection = self._block.video_params.subtitle_selection
+        if isinstance(selection, SubtitleExternal) and selection.file == old:
+            self._block.video_params.subtitle_selection = SubtitleExternal(file=new)
+
     @only_local_file
     def add_external_dialog(self) -> None:
         """Pick subtitle files to show over this video."""
@@ -490,6 +580,9 @@ class SubtitleControl(VideoBlockPart):
     def add_external(self, file_paths) -> None:
         """Show these subtitle files with the video, starting on the first."""
 
+        if self._block.video_params is None:
+            return
+
         new_files = [
             file_path
             for file_path in file_paths
@@ -499,6 +592,8 @@ class SubtitleControl(VideoBlockPart):
 
         if not new_files:
             return
+
+        new_files = self._offer_rename_to_match(new_files)
 
         self._block.video_params.external_subtitles = [
             *self._block.video_params.external_subtitles,
@@ -510,6 +605,18 @@ class SubtitleControl(VideoBlockPart):
         self._block.video_params.subtitle_selection = SubtitleExternal(
             file=new_files[0]
         )
+
+        fallback = self._block.video_params.subtitle_encoding or "UTF-8"
+        detected = detect_subtitle_encoding(new_files[0], fallback)
+        if detected != self._block.video_params.subtitle_encoding:
+            if self._block.is_video_initialized:
+                self._block.set_video(
+                    self._block.video_params.model_copy(
+                        update={"subtitle_encoding": detected}
+                    )
+                )
+                return
+            self._block.video_params.subtitle_encoding = detected
 
         self._put_external_into_effect()
 

@@ -9,8 +9,8 @@ in a grid. Each cell has its own file, position, loop, volume, zoom and
 playlist. Playback uses VLC (libVLC) through a Python and PyQt5 interface.
 
 **Alabaster 0.2beta - (from GridPlayer 0.5.5).** This is a beta. Release
-candidate [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1) is out as a prerelease: a portable zip for
-Windows 10/11 x64.
+candidate [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2) is out as a prerelease: a portable zip for
+Windows 10/11 x64. [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1) remains available.
 
 **Why this exists.** I wanted a video wall player that did what I needed. The alternatives were either poor or paid, and Vlad's GridPlayer 0.5.5 was the first open-source one that worked well. Alabaster started as my way to add the features I was missing, and to learn by building on his work.
 
@@ -47,7 +47,7 @@ The full documentation is in [`docs/`](docs/index.md) on `main`:
 
 | Read | For |
 | --- | --- |
-| [Install on Windows](docs/install.md) | Portable zip (v0.2beta_rc1 prerelease), installer and Chocolatey (not published yet), optional tools. |
+| [Install on Windows](docs/install.md) | Portable zip (v0.2beta_rc2 prerelease), installer and Chocolatey (not published yet), optional tools. |
 | [User guide](docs/USER-GUIDE.md) | Every feature, step by step, on one page. |
 | [Topic pages](docs/user-guide/index.md) | One short page per feature. |
 | [FAQ and troubleshooting](docs/faq.md) | Common questions and fixes. |
@@ -102,11 +102,11 @@ Next/Previous walk a folder tree.
 
 ## Getting it
 
-Download the portable zip, `GridPlayer-Alabaster-57f21b1-win64-portable.zip`, from the
-[v0.2beta_rc1 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1). It is a release candidate for Windows
+Download the portable zip, `GridPlayer-Alabaster-<commit>-win64-portable.zip`, from the
+[v0.2beta_rc2 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2). It is a release candidate for Windows
 10 and 11 (64-bit) and is not code-signed, so Windows SmartScreen may warn
 before it runs. Extract it into a new folder of its own; it opens as
-`GridPlayer-Alabaster-portable\GridPlayer.exe` and does not touch an installed
+`GridPlayer-Alabaster-portable\Alabaster.exe` and does not touch an installed
 upstream GridPlayer. See [Install on Windows](docs/install.md).
 
 The installer and the Chocolatey package (`alabaster-gridplayer`) are not

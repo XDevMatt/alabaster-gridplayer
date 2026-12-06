@@ -15,6 +15,8 @@ def strip_list(src_list, items_to_strip):
                     print('----> !MISSING! {}'.format(x[0]))
 
 APP_NAME = "{APP_NAME}"
+# the program file; the folder (COLLECT) keeps APP_NAME
+EXE_NAME = "{APP_EXE_NAME}"
 SRC_DIR = os.path.abspath("./{APP_MODULE}")
 BUILD_DIR = os.path.abspath("./build")
 
@@ -115,7 +117,7 @@ exe = EXE(pyz,
           a.scripts,
           [],
           exclude_binaries=True,
-          name=APP_NAME,
+          name=EXE_NAME,
           debug=False,
           bootloader_ignore_signals=False,
           strip=False,
@@ -127,6 +129,8 @@ exe = EXE(pyz,
           codesign_identity=None,
           entitlements_file=None ,
           version=os.path.join(BUILD_DIR, "version_info.py"),
+          # per-monitor v2 DPI awareness; see the file's own comment
+          manifest=os.path.abspath("./scripts/pyinstaller/alabaster.exe.manifest"),
           icon=os.path.join(BUILD_DIR, "main.ico"))
 
 coll = COLLECT(exe,

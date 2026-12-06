@@ -327,6 +327,8 @@ def test_default_mouse_bindings():
     assert "Click" in defaults["Play / Pause"]
     assert "Ctrl+Space" in defaults["Play / Pause"]
     assert defaults["Single Mode ON / OFF"] == ["Double Click"]
+    assert defaults["Play Previous File"] == ["PgUp", "B", "Back-Click"]
+    assert defaults["Play Next File"] == ["PgDown", "N", "Forward-Click"]
     # the wheel is a cell's volume, not a seek
     assert defaults["+1%"] == ["Right"]
     assert defaults["-1%"] == ["Left"]
@@ -531,6 +533,8 @@ def test_the_shortcuts_list_never_shows_a_placeholder(action_id):
         ("Faster", ["C"]),
         ("Audio Volume - Mute / Unmute [ALL]", ["M"]),
         ("Leave Fullscreen or Minimize", ["Esc"]),
+        ("Play Previous File", ["PgUp", "B", "Back-Click"]),
+        ("Play Next File", ["PgDown", "N", "Forward-Click"]),
         ("Minimize", []),
         ("Take Screenshot", ["Alt+S"]),
         ("Move Left", ["Alt+Left"]),

@@ -251,6 +251,9 @@ class VideoDriverVLCSW(VLCVideoDriverThreaded):
         super().cleanup_start()
 
     def cleanup_wait(self):
+        self.cleanup_finish()
+
+    def cleanup_finish(self):
         super().cleanup_wait()
 
         self.player.cleanup()

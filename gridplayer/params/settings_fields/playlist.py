@@ -65,11 +65,17 @@ PLAYLIST_FIELDS: tuple[SettingField, ...] = (
     ),
     CheckboxField(
         settings_key="playlist/save_position",
-        label=translate("SettingsDialog", "Save videos playback position"),
+        label=translate("SettingsDialog", "Save where each video is up to"),
+        tooltip=translate(
+            "SettingsDialog",
+            "Reopening the playlist goes on from the same time in each cell.",
+        ),
     ),
     CheckboxField(
         settings_key="playlist/save_state",
-        label=translate("SettingsDialog", "Save videos playback status"),
+        label=translate(
+            "SettingsDialog", "Save whether each video is playing or paused"
+        ),
     ),
     CheckboxField(
         settings_key="playlist/save_paths_relative",
@@ -82,7 +88,12 @@ PLAYLIST_FIELDS: tuple[SettingField, ...] = (
     ),
     CheckboxField(
         settings_key="playlist/pause_background_videos",
-        label=translate("Playlist Settings", "Pause background videos on single mode"),
+        label=translate("Playlist Settings", "Pause the other videos in single mode"),
+        tooltip=translate(
+            "Playlist Settings",
+            "While one video fills the window, the ones behind it pause, and"
+            " go on when you go back to the grid.",
+        ),
     ),
     CheckboxField(
         settings_key="playlist/pause_minimized",
@@ -227,6 +238,10 @@ PLAYLIST_FIELDS: tuple[SettingField, ...] = (
     CheckboxField(
         settings_key="playlist/disable_overlay",
         label=translate("Playlist Settings", "Disable overlay"),
+        tooltip=translate(
+            "Playlist Settings",
+            "Never show the info and controls drawn over each video.",
+        ),
     ),
     CheckboxField(
         settings_key="playlist/show_overlay_border",
@@ -327,7 +342,7 @@ PLAYLIST_FIELDS: tuple[SettingField, ...] = (
     ),
     ComboField(
         settings_key="playlist/add_mode",
-        label=translate("Adding", "Cells"),
+        label=translate("Adding", "Cells for added files"),
         choices=choices.add_modes,
         tooltip=translate(
             "Adding",

@@ -25,6 +25,11 @@ __settings_name__ = "GridPlayer-Alabaster"
 # \\.\pipe\<name> on Windows, <name>.socket on Linux (upstream: gridplayer-fileopen)
 __instance_name__ = "gridplayer-alabaster-fileopen"
 __upstream_name__ = "GridPlayer"
+# The Windows program file is Alabaster.exe, never GridPlayer.exe: upstream's
+# program has that name, and taskkill, Task Manager and the per-executable
+# registry keys go by it. Decoder processes are the same file, so they show
+# as Alabaster.exe too. Folder, settings and ids are unchanged.
+__exe_name__ = "Alabaster"
 __upstream_author__ = "vzhd1701"
 __upstream_url__ = "https://github.com/vzhd1701/gridplayer"
 __upstream_version__ = __version__

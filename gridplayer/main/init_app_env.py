@@ -33,7 +33,14 @@ def init_app_env():
     if env.IS_WINDOWS:
         from PyQt5.QtWinExtras import QtWin
 
+        from gridplayer.utils.win32_dpi import ensure_per_monitor_v2
+
         QtWin.setCurrentProcessExplicitAppUserModelID(__app_id__)
+
+        # Qt asks for per-monitor v1 only, and v1 leaves the file pickers at
+        # the primary monitor's scale. The exe's manifest already says v2;
+        # this is for a run from source. Must come before the first window.
+        ensure_per_monitor_v2()
 
     init_app_env_id()
 

@@ -12,8 +12,8 @@ These are the default shortcuts. They can be changed in Settings, on the Shortcu
 | Single Mode ON / OFF | `Single Mode ON / OFF` | `Double Click` |
 | Previous Video | `Previous Video` | `Media Previous` |
 | Next Video | `Next Video` | `Media Next` |
-| Play Previous File | `Play Previous File` | `PgUp`, `B` |
-| Play Next File | `Play Next File` | `PgDown`, `N` |
+| Play Previous File | `Play Previous File` | `PgUp`, `B`, `Back-Click` |
+| Play Next File | `Play Next File` | `PgDown`, `N`, `Forward-Click` |
 | Play Random File | `Play Random File` | `Shift+N`, `Shift+PgDown` |
 | Back to Previous Random File | `Back From Random File` | `Shift+B`, `Shift+PgUp` |
 | 0% | `0%` | `0` |

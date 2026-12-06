@@ -2,13 +2,13 @@
 
 GridPlayer Alabaster is a Windows app. There are a few ways it's meant to be
 installed. The **portable ZIP** is out as release candidate
-[v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1), a prerelease. The installer and the packages below are
+[v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2), a prerelease. The installer and the packages below are
 not released yet. You can also [run it from source](building.md).
 
 | Way | What you get | Status |
 | --- | --- | --- |
 | **Installer** (`.exe`) | Start menu entry, optional desktop icon, file associations, an uninstall entry | Not released yet |
-| **Portable ZIP** | A folder you unzip anywhere; settings stay inside it | [v0.2beta_rc1 prerelease](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1) |
+| **Portable ZIP** | A folder you unzip anywhere; settings stay inside it | [v0.2beta_rc2 prerelease](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2) |
 | **Chocolatey** (`alabaster-gridplayer`) | The installer, plus ffmpeg, yt-dlp and Deno pulled in for you | Planned, not submitted |
 | **PortableApps.com** | A `.paf.exe` for the PortableApps.com Platform | Planned, not submitted |
 
@@ -27,23 +27,22 @@ registers Alabaster for common media file types so they show up under
 **Open with**.
 Uninstall it from Windows Settings, Apps.
 
-Settings live in `C:\Users\<user>\AppData\Roaming\vzhd1701\GridPlayer-Alabaster\`.
+Settings live in `%APPDATA%\vzhd1701\GridPlayer-Alabaster\`.
 See [Data folder and portable mode](reference/data-folder.md).
 
 ## Portable ZIP
 
-Download `GridPlayer-Alabaster-57f21b1-win64-portable.zip` from the
-[v0.2beta_rc1 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1). It is a release candidate for Windows
+Download `GridPlayer-Alabaster-<commit>-win64-portable.zip` from the
+[v0.2beta_rc2 prerelease page](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2). It is a release candidate for Windows
 10 and 11 (64-bit). The build is not code-signed, so Windows SmartScreen may
-warn before it runs. Size 135,235,014 bytes; SHA256
-`02af3a7c5b5508598978efa9f950e250f2d0ed7f378032f17e079078793ed745`.
+warn before it runs. The earlier [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1) zip remains available.
 
 1. Unzip it to a new folder you own, for example `C:\Tools\`. The ZIP holds
    one folder, `GridPlayer-Alabaster-portable`. Don't unzip it over an
    installed upstream GridPlayer; it doesn't touch one.
-2. Run `GridPlayer.exe` inside `GridPlayer-Alabaster-portable`.
+2. Run `Alabaster.exe` inside `GridPlayer-Alabaster-portable`.
 
-The ZIP has a `portable_data` folder next to `GridPlayer.exe`. While
+The ZIP has a `portable_data` folder next to `Alabaster.exe`. While
 that folder is there, settings, logs, cache and screenshots go into it, and
 nothing is written to `AppData`. Delete `portable_data` and the app uses the
 normal settings folder instead.

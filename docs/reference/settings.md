@@ -136,8 +136,9 @@ Also a page of the Playlist window, where the values are the open playlist's own
 | Audio: Muted | On |  | New videos start muted, which is volume 0%. Unmuting starts at one volume step. | `video_defaults/muted` |
 | Subtitles | Off | Off, Preferred Language, Default | Which subtitles to start with: none, ones in your preferred languages, or the file's default. | `video_defaults/subtitle_track_mode` |
 | Subtitles: Languages | (empty) |  | Language codes or names, best first. Videos that offer none of them are shown without subtitles.<br>*Enabled while Subtitles is Preferred Language.* | `video_defaults/subtitle_languages` |
-| Subtitles: Text encoding | Default | 42 choices | Encoding for subtitle files that aren't UTF-8. UTF-8 is detected automatically. Doesn't affect ASS and SSA subtitles. | `video_defaults/subtitle_encoding` |
-| Subtitles: Detect external subtitle files | Off |  | Offer subtitle files next to the video with the same name. They're opened only when you pick one. | `video_defaults/external_subtitle_autodiscover` |
+| Subtitles: Text encoding | UTF-8 | 42 choices, plus Default | New videos start on UTF-8. The other character sets stay in the menu to pick by hand. Default leaves it to VLC (UTF-8, then Windows-1252). ASS and SSA aren't affected. | `video_defaults/subtitle_encoding` |
+| Subtitles: Detect external subtitle files | Off |  | Offer matching subtitle files from the video's folder and the search folders. They're opened when you pick one. A clear sidecar is also attached as the video loads. | `video_defaults/external_subtitle_autodiscover` |
+| Subtitles: Subtitle search folders | Downloads |  | Folders to search after the video's own folder (each folder plus one level of subfolders). Auto-attach only happens for a clear match. | `subtitles/search_folders` |
 | Video: Zoom | 1 | 1 to 10 |  | `video_defaults/scale` |
 | Video: Zoom to cursor | Off |  | Zoom toward the mouse pointer instead of the alignment point. Resetting the zoom also recenters the picture. | `video_defaults/zoom_to_cursor` |
 | Video: View mode | Fill | Fill, Fit, Stretch | Fill: covers the cell, cutting off the edges.<br>Fit: the whole picture, with bars.<br>Stretch: covers the cell, changing the picture's shape. | `video_defaults/cell_view_mode` |
