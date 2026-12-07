@@ -11,6 +11,7 @@ from gridplayer.params.settings_fields.kinds import (
 from gridplayer.params.static import (
     MAX_SEEK_STEP_SECONDS,
     MIN_SEEK_STEP_SECONDS,
+    QUIT_SAVE_TIMEOUT_MS,
     GridMode,
 )
 from gridplayer.utils.qt import translate
@@ -39,6 +40,19 @@ def _drop_action_tooltip() -> str:
     return f"{tooltip}\n\n{gnome_note}"
 
 
+def _quit_prompt_tooltip() -> str:
+    text = translate(
+        "SettingsDialog",
+        "Off: quitting discards unsaved changes and closes at once. On: you are"
+        " asked, and quitting still does not wait. If you don't answer within"
+        " {SECONDS} seconds, the playlist is saved as a new copy next to the"
+        " original and the player closes. The original file is not replaced."
+        " Closing a playlist, or opening another, still follows Unsaved changes"
+        " on close.",
+    )
+    return text.format(SECONDS=QUIT_SAVE_TIMEOUT_MS // 1000)
+
+
 PLAYLIST_FIELDS: tuple[SettingField, ...] = (
     CheckboxField(
         settings_key="playlist/save_all_settings",
@@ -48,6 +62,23 @@ PLAYLIST_FIELDS: tuple[SettingField, ...] = (
             "Saves every Playlist and New Videos setting in the playlist, so it plays"
             " the same anywhere. Later changes to these defaults no longer reach it.",
         ),
+    ),
+    ComboField(
+        settings_key="playlist/settings_source",
+        label=translate("SettingsDialog", "Where settings come from"),
+        choices=choices.settings_sources,
+        tooltip=translate(
+            "SettingsDialog",
+            "Player: a playlist uses these settings. Settings stored in its file"
+            " are left unused, and removed the next time that playlist is saved."
+            " Opening a playlist does not change the file. Playlist file: settings"
+            " stored in the file are used.",
+        ),
+    ),
+    CheckboxField(
+        settings_key="playlist/prompt_save_on_quit",
+        label=translate("SettingsDialog", "Ask before quitting with unsaved changes"),
+        tooltip=_quit_prompt_tooltip,
     ),
     ComboField(
         settings_key="playlist/unsaved_changes",

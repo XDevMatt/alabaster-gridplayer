@@ -8,11 +8,24 @@ from gridplayer.params.settings_bindings import (
     PLAYLIST_ATTRS,
     VIDEO_DEFAULT_ATTRS,
 )
+from gridplayer.params.static import SettingsSource
 from gridplayer.settings import Settings
 
 _INSTANCE = None
 
 SAVE_ALL_KEY = "playlist/save_all_settings"
+SETTINGS_SOURCE_KEY = "playlist/settings_source"
+
+
+def settings_come_from_player() -> bool:
+    """The player's settings are in use for the open playlist.
+
+    Read after a previous playlist's own values have been cleared, this is
+    the player's choice. A value stored in the file being opened is not
+    applied first, so the file cannot switch this off as it opens.
+    """
+
+    return PlaylistSettings().get(SETTINGS_SOURCE_KEY) == SettingsSource.PLAYER
 
 
 class _PlaylistSettings:
@@ -152,6 +165,32 @@ def grid_overrides_from_state(grid_state) -> dict:
     live = grid_values_from_state(grid_state)
     explicit = grid_state.model_fields_set
     return {key: live[key] for key, attr in GRID_STATE_ATTR.items() if attr in explicit}
+
+
+def grid_state_from_player(file_state: GridState) -> GridState:
+    """Cells and their order from the file; the grid's own settings from
+    the player."""
+
+    player = GridState()
+    return file_state.model_copy(
+        update={
+            "mode": player.mode,
+            "is_fit": player.is_fit,
+            "size": player.size,
+            "rows": player.rows,
+            "cols": player.cols,
+            "preallocate": player.preallocate,
+            "cells": list(file_state.cells),
+            "video_order": list(file_state.video_order),
+        }
+    )
+
+
+def grid_content_only(live: GridState) -> GridState:
+    """Cells and order, without the grid settings, so a save can leave
+    those to the player."""
+
+    return GridState(cells=list(live.cells), video_order=list(live.video_order))
 
 
 def grid_state_for_dump(live) -> GridState:

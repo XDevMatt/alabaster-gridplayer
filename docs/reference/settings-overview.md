@@ -20,7 +20,9 @@ pages for the open playlist only.
 | Skip the other orientation | Defaults, New Videos, Playback, **Other orientation** | Play it |
 | Rotate videos to fit | General, Player, **Rotate videos to fit their cells** | Off |
 | Show the whole picture | Defaults, New Videos, Video, **View mode** | Fill |
-| Ask before closing unsaved | Defaults, Playlist, Saving / Restoring, **Unsaved changes on close** | Discard Changes |
+| Ask before closing a playlist | Defaults, Playlist, Saving / Restoring, **Unsaved changes on close** | Discard Changes |
+| Use the player's settings for a playlist | Defaults, Playlist, Saving / Restoring, **Where settings come from** | Playlist file |
+| Ask when quitting with unsaved changes | Defaults, Playlist, Saving / Restoring, **Ask before quitting with unsaved changes** | Off |
 | Remember positions | Defaults, Playlist, Saving / Restoring, **Save videos playback position** | Off |
 | One cell for everything dropped | Defaults, Playlist, Drag-n-Drop, **Cells** | One per item |
 | Random repeats files open elsewhere | Defaults, Playlist, Folder Navigation, **Skip files open in other cells** | On |
@@ -30,9 +32,14 @@ pages for the open playlist only.
 | Your own yt-dlp | Streaming, Link Resolution, **External yt-dlp** | Built-in |
 
 !!! warning "Unsaved changes are discarded by default"
-    Closing the app or opening another playlist never stops to ask, unless
-    you change **Unsaved changes on close** to Ask or an Auto Save choice.
-    Save with `Ctrl+S` first.
+    Opening another playlist never stops to ask, unless you change
+    **Unsaved changes on close** to Ask or an Auto Save choice. Quitting
+    throws unsaved changes away and does not wait. **Ask before quitting
+    with unsaved changes** is off; turn it on for a question that, after 5
+    seconds, saves a new copy beside the original and closes. With it off,
+    quit writes a file only when an Auto Save choice is already selected.
+    A volume change by itself does not count as an unsaved change, and the
+    window title's `*` stays off. Save with `Ctrl+S` first.
 
 ## Pages
 

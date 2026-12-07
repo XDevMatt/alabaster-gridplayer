@@ -5,6 +5,8 @@ from types import MappingProxyType
 PLAYLIST_ATTRS: MappingProxyType[str, str] = MappingProxyType(
     {
         "playlist/unsaved_changes": "unsaved_changes",
+        "playlist/prompt_save_on_quit": "prompt_save_on_quit",
+        "playlist/settings_source": "settings_source",
         "playlist/save_window": "save_window",
         "playlist/save_position": "save_position",
         "playlist/save_state": "save_state",

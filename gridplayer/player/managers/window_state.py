@@ -155,15 +155,16 @@ class WindowStateManager(ManagerBase):
         # off screen before closing the playlist: closing it releases the video
         # players, and a hardware video output takes a moment to let go, which
         # the user would otherwise sit and watch happen pane by pane. From the
-        # tray, the question brings the window back with it.
-        if not self._ctx.commands.check_playlist_save():
+        # tray, the question brings the window back with it. Quitting does not
+        # wait on the question: it times out and closes.
+        if not self._ctx.commands.check_playlist_quit():
             self._is_quitting = False
             event.ignore()
             return True
 
         # Closing is decided: from here on the process is gone within
         # EXIT_WATCHDOG_S, whatever below gets stuck. Not before the
-        # question above, which can wait on the user for as long as it likes.
+        # question above, which has its own short limit.
         exit_watchdog.arm()
 
         # after the question, which can save the playlist somewhere new

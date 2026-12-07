@@ -41,9 +41,36 @@ General, Player, History; on by default). It keeps the last 10, which you can
 change with **Maximum size**. **Reopen last playlist on startup** (off by
 default) opens the last one when the app starts.
 
-What happens to unsaved changes when you close is the **Unsaved changes on
-close** setting (Settings, Defaults, Playlist, Saving / Restoring). The default
-is **Discard Changes**, so save before you close.
+What happens to unsaved changes when you close the playlist or open another
+one is **Unsaved changes on close** (Settings, Defaults, Playlist, Saving /
+Restoring). The default is **Discard Changes**, so save before you close.
+
+**Where settings come from** is on that same page. **Playlist file** (the
+default) uses the settings stored in the `.gpls` file. **Player** uses this
+player's settings instead. Opening a playlist never writes to the file. With
+**Player**, settings stored in the file are left unused, and they are removed
+the next time you save that playlist. The cells, their layout, bookmarks and
+lists stay.
+
+Quitting never waits, and with the defaults it does not save. **Ask before
+quitting with unsaved changes** is off. **Unsaved changes on close** is
+**Discard Changes**. Quitting then throws unsaved changes away and closes at
+once. Nothing is written, and the app does not pause to ask. An Auto Save
+choice still saves a playlist that already has a file, without asking.
+
+Turn the question on and it is shown. If it is not answered within 5
+seconds, Alabaster saves a new copy next to the original, named
+`name (unsaved MM-DD HHMM).gpls`, and closes. That copy happens only for
+this question. The original file is not replaced. If that name is already
+there, the copy's name gains a number, so nothing already on disk is
+overwritten. A playlist that has never been saved is closed without writing
+a file when the question times out.
+
+While the playlist has unsaved changes, the window title ends with `*`.
+Saving or opening a playlist takes it off. Changing a cell's volume,
+including mute, does not mark the playlist unsaved, does not add the `*`,
+and does not bring up a save question on its own. The volume is still stored
+when you save the playlist for another reason.
 
 ## Play a folder
 

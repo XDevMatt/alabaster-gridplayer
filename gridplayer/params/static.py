@@ -426,6 +426,23 @@ class UnsavedChangesMode(AutoName):
     AUTO_SAVE_ASK = auto()
 
 
+class SettingsSource(AutoName):
+    """Where a playlist's settings come from.
+
+    Player: the player's settings. A file's own are ignored on open and
+    removed the next time that playlist is saved. File: the settings stored
+    in the playlist, which is how opening a playlist has always worked.
+    """
+
+    PLAYER = auto()
+    FILE = auto()
+
+
+# How long a save-on-quit question waits. Past this the playlist is saved
+# as a new copy and the player closes. Quitting does not wait longer.
+QUIT_SAVE_TIMEOUT_MS = 5000
+
+
 class URLResolver(AutoName):
     STREAMLINK = auto()
     YT_DLP = auto()

@@ -1,11 +1,12 @@
 import weakref
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from PyQt5.QtCore import QDir, QTimer, pyqtSignal
 from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
-from gridplayer.dialogs.messagebox import QCustomMessageBox
+from gridplayer.dialogs.messagebox import TIMED_OUT, QCustomMessageBox
 from gridplayer.dialogs.playlist_settings import PlaylistSettingsDialog
 from gridplayer.models.grid_state import GridState
 from gridplayer.models.playlist import Playlist, UnsupportedPlaylistVersion
@@ -15,18 +16,28 @@ from gridplayer.models.video import (
     default_subtitle_selection,
 )
 from gridplayer.params.settings_bindings import VIDEO_PARAM_ATTRS
-from gridplayer.params.static import SeekSyncMode, UnsavedChangesMode, WindowState
+from gridplayer.params.static import (
+    QUIT_SAVE_TIMEOUT_MS,
+    SeekSyncMode,
+    UnsavedChangesMode,
+    WindowState,
+)
 from gridplayer.player.managers.base import ManagerBase
 from gridplayer.playlist_settings import (
     PlaylistSettings,
+    grid_content_only,
     grid_overrides_from_state,
     grid_state_for_dump,
+    grid_state_from_player,
     overrides_from_playlist,
+    settings_come_from_player,
 )
 from gridplayer.settings import Settings
 from gridplayer.utils.files import get_playlist_path
 from gridplayer.utils.qt import is_modal_open, translate
+from gridplayer.utils.unsaved_playlist import unsaved_copy_path
 from gridplayer.utils.volume import clamp_volume
+from gridplayer.version import __display_name__
 
 _TITLE_REFRESH_MS = 500
 
@@ -98,6 +109,7 @@ class PlaylistManager(ManagerBase):
             "close_playlist": self.cmd_close_playlist,
             "force_close_playlist": self.cmd_force_close_playlist,
             "check_playlist_save": self.check_playlist_save,
+            "check_playlist_quit": self.check_playlist_quit,
             "is_playlist_changed": self._is_playlist_changed,
             "is_playlist_saved": lambda: self._saved_playlist_path is not None,
             "saved_playlist_path": lambda: self._saved_playlist_path,
@@ -291,18 +303,23 @@ class PlaylistManager(ManagerBase):
 
     def update_window_title(self) -> None:
         window = self.parent()
+        path = self._saved_playlist_path
 
-        if self._saved_playlist_path is None:
+        if path is None:
             if window.windowFilePath():
                 window.setWindowFilePath("")
-            window.setWindowModified(False)
-            return
+            name = __display_name__
+        else:
+            file_path = str(path)
+            if window.windowFilePath() != file_path:
+                window.setWindowFilePath(file_path)
+            name = path.name
 
-        file_path = str(self._saved_playlist_path)
-        if window.windowFilePath() != file_path:
-            window.setWindowFilePath(file_path)
-
-        window.setWindowModified(self._is_playlist_changed())
+        # A trailing * while the playlist is dirty. Qt only draws one for a
+        # title that contains [*], so the star is written here itself.
+        dirty = self._is_playlist_changed()
+        window.setWindowTitle(f"{name}*" if dirty else name)
+        window.setWindowModified(dirty)
 
     def process_arguments(self, argv):
         if not argv:
@@ -377,10 +394,19 @@ class PlaylistManager(ManagerBase):
         if not self.cmd_close_playlist():
             return False
 
-        overrides = overrides_from_playlist(playlist)
-        overrides.update(grid_overrides_from_state(playlist.grid_state))
-        PlaylistSettings().replace(overrides)
-        self._apply_effective_session()
+        # Decided after the previous playlist's values are cleared, and
+        # before this file's are applied, so the file cannot change it.
+        # Opening does not write the file. In player-settings mode the
+        # file's settings are unused; the next save leaves them out.
+        from_player = settings_come_from_player()
+        if from_player:
+            grid_state = grid_state_from_player(playlist.grid_state)
+        else:
+            overrides = overrides_from_playlist(playlist)
+            overrides.update(grid_overrides_from_state(playlist.grid_state))
+            PlaylistSettings().replace(overrides)
+            self._apply_effective_session()
+            grid_state = playlist.grid_state
 
         # per-cell profiles (T7), kept here and written back on save
         self.cell_profiles = dict(playlist.cell_profiles or {})
@@ -392,7 +418,7 @@ class PlaylistManager(ManagerBase):
             [video.id for video in playlist.videos or []],
         )
 
-        self.grid_state_loaded.emit(playlist.grid_state)
+        self.grid_state_loaded.emit(grid_state)
         self.videos_loaded.emit(list(playlist.videos or []))
 
         _emit_if_not_empty(
@@ -400,7 +426,12 @@ class PlaylistManager(ManagerBase):
             (self.snapshots_loaded, playlist.snapshots),
         )
 
-        if playlist.shuffle_on_load and playlist.videos:
+        shuffle = (
+            PlaylistSettings().get("playlist/shuffle_on_load")
+            if from_player
+            else playlist.shuffle_on_load
+        )
+        if shuffle and playlist.videos:
             self._ctx.commands.shuffle_layout()
 
         self.alert.emit()
@@ -460,6 +491,104 @@ class PlaylistManager(ManagerBase):
 
         return ret != QMessageBox.Cancel
 
+    def check_playlist_quit(self) -> bool:
+        """Whether the player may close. It does not wait on an answer.
+
+        With the question off, quitting discards unsaved changes and closes
+        at once. A playlist set to auto-save still saves in place, and that
+        is the only write on this path. The timed copy beside the original
+        is only for the question, when it is on and goes unanswered.
+        """
+
+        if not self._is_playlist_changed():
+            return True
+
+        if not PlaylistSettings().get("playlist/prompt_save_on_quit"):
+            return self._quit_without_prompt()
+
+        answer = self._ask_quit_save()
+
+        if answer is TIMED_OUT:
+            self._save_unsaved_copy()
+            return True
+
+        if answer == QMessageBox.Save:
+            return self.cmd_save_playlist()
+
+        return answer != QMessageBox.Cancel
+
+    def _quit_without_prompt(self) -> bool:
+        mode = PlaylistSettings().get("playlist/unsaved_changes")
+
+        if (
+            mode
+            in (
+                UnsavedChangesMode.AUTO_SAVE_DISCARD,
+                UnsavedChangesMode.AUTO_SAVE_ASK,
+            )
+            and self._saved_playlist_path is not None
+        ):
+            # A failure is logged and the player still closes: quitting
+            # does not stop for another question.
+            self._write_playlist(
+                self._make_playlist(), self._saved_playlist_path, notify=False
+            )
+
+        return True
+
+    def _ask_quit_save(self):
+        self.alert.emit()
+
+        path = self._saved_playlist_path
+        seconds = QUIT_SAVE_TIMEOUT_MS // 1000
+
+        if path is None:
+            question = translate(
+                "Dialog - Playlist close", "Save changes to the playlist?"
+            )
+            info = translate(
+                "Dialog - Playlist close",
+                "If you don't answer within {SECONDS} seconds, the player"
+                " closes without saving.",
+            ).format(SECONDS=seconds)
+        else:
+            question = translate(
+                "Dialog - Playlist close", "Save changes to “{NAME}”?"
+            ).format(NAME=path.name)
+            info = translate(
+                "Dialog - Playlist close",
+                "If you don't answer within {SECONDS} seconds, a copy is saved"
+                " next to the original and the player closes. The original"
+                " file is not replaced.",
+            ).format(SECONDS=seconds)
+
+        return QCustomMessageBox.timed_question(
+            self.parent(),
+            translate("Dialog - Playlist close", "Playlist", "Header"),
+            question,
+            buttons=QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel,
+            info=info,
+            timeout_ms=QUIT_SAVE_TIMEOUT_MS,
+        )
+
+    def _save_unsaved_copy(self) -> None:
+        """A new file beside the original. The original is not written."""
+
+        original = self._saved_playlist_path
+
+        if original is None:
+            return
+
+        dest = unsaved_copy_path(original, _local_now())
+
+        try:
+            self._make_playlist().save(dest)
+        except OSError as e:
+            self._log.error(f"Playlist copy on quit failed: {e}")
+            return
+
+        self._log.info(f"Saved a copy of the playlist: {dest}")
+
     def _is_playlist_changed(self):
         if self._saved_playlist_state is None:
             return False
@@ -486,10 +615,10 @@ class PlaylistManager(ManagerBase):
         lists = tuple(playlist.lists_as_saved())
 
         linked = {media_list.id for media_list in lists if media_list.is_linked}
+        # Volume, and mute (which is volume 0), are not a change of the
+        # playlist: the same file with only those different is unchanged.
         videos = [
-            video.model_copy(update={"list_index": None})
-            if video.list_id in linked
-            else video
+            _video_ignoring_volume(video, video.list_id in linked)
             for video in playlist.videos or []
         ]
 
@@ -528,20 +657,25 @@ class PlaylistManager(ManagerBase):
 
         return self._write_playlist(playlist, file_path)
 
-    def _write_playlist(self, playlist: Playlist, file_path: Path) -> bool:
+    def _write_playlist(
+        self, playlist: Playlist, file_path: Path, *, notify: bool = True
+    ) -> bool:
         try:
             playlist.save(file_path)
         except OSError as e:
             self._log.error(f"Playlist save error: {e}")
-            self.error.emit(
-                "{}\n\n{}".format(
-                    translate("Error", "Failed to save playlist!"), file_path
+            if notify:
+                self.error.emit(
+                    "{}\n\n{}".format(
+                        translate("Error", "Failed to save playlist!"), file_path
+                    )
                 )
-            )
             return False
 
-        # as the file has them now, whatever the defaults come to
-        if PlaylistSettings().is_keeping_all():
+        # as the file has them now, whatever the defaults come to.
+        # Player-settings mode does not take them into the session: the
+        # file is not where they are kept.
+        if not settings_come_from_player() and PlaylistSettings().is_keeping_all():
             PlaylistSettings().keep_all(self._ctx.grid_state)
 
         # those of the cells closed meanwhile were left out of it
@@ -656,7 +790,15 @@ class PlaylistManager(ManagerBase):
     def _make_playlist(self):
         videos, grid_state = self._playlist_videos_and_grid_state()
         bookmarks = self._ctx.commands.bookmarks_to_save()
-        settings = PlaylistSettings().playlist_kwargs()
+
+        if settings_come_from_player():
+            # The file keeps the cells, not the settings. What it had stored
+            # is left out, which is how those settings are removed.
+            settings = {}
+            grid_state = grid_content_only(grid_state)
+        else:
+            settings = PlaylistSettings().playlist_kwargs()
+            grid_state = grid_state_for_dump(grid_state)
 
         # With bookmarks, a playlist says how they are kept, whatever the
         # default: opened where the default is the other way, the cells' own
@@ -666,7 +808,7 @@ class PlaylistManager(ManagerBase):
             settings["bookmarks_shared"] = self._ctx.commands.is_bookmarks_shared()
 
         return Playlist(
-            grid_state=grid_state_for_dump(grid_state),
+            grid_state=grid_state,
             window_state=self._ctx.window_state,
             videos=videos,
             snapshots=self._ctx.snapshots,
@@ -716,6 +858,28 @@ class PlaylistManager(ManagerBase):
             )
         ]
         return videos, grid_state
+
+
+def _local_now() -> datetime:
+    """Local time, for the name of a copy saved because quitting was not answered."""
+
+    return datetime.now(timezone.utc).astimezone()
+
+
+def _video_ignoring_volume(video, linked: bool):
+    """The video as compared for a change, volume and mute set aside.
+
+    Mute is volume 0, and the two move together, so neither one by itself
+    is a change of the playlist. A linked list's place is set aside too,
+    as it has always been.
+    """
+
+    update = {"volume": 1.0, "is_muted": False}
+
+    if linked:
+        update["list_index"] = None
+
+    return video.model_copy(update=update)
 
 
 def _emit_if_not_empty(*properties: tuple[pyqtSignal, Any]):
