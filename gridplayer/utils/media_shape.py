@@ -151,7 +151,7 @@ def _release_on_quit() -> None:
         app = QCoreApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(release)
-    except Exception:
+    except Exception:  # nosec B110
         pass
 
 

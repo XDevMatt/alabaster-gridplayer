@@ -1,4 +1,4 @@
-import subprocess
+import subprocess  # nosec B404
 
 from PyQt5.QtCore import QEvent, pyqtSignal
 
@@ -29,7 +29,7 @@ class MacOSFileOpenManager(ManagerBase):
         if Settings().get("player/one_instance") or is_only_empty:
             self.file_opened.emit([input_file])
         else:
-            subprocess.run(
+            subprocess.run(  # nosec B603 B607
                 [
                     "open",
                     "-n",

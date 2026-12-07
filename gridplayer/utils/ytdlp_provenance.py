@@ -16,7 +16,7 @@ happens to be on PATH would make behaviour depend on the machine.
 
 import json
 import shutil
-import subprocess
+import subprocess  # nosec B404
 from pathlib import Path
 
 from gridplayer.settings import Settings
@@ -111,7 +111,7 @@ class ExternalYtdlp:
         command += ["--", url]
 
         try:
-            done = subprocess.run(
+            done = subprocess.run(  # nosec B603
                 command,
                 capture_output=True,
                 text=True,

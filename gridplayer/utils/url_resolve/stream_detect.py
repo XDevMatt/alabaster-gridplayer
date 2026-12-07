@@ -2,6 +2,7 @@ import contextlib
 import itertools
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from gridplayer.utils.network import DEFAULT_USER_AGENT
@@ -25,8 +26,12 @@ def _open_url(url: str, session=None, session_headers=None, extra_headers=None):
     """A readable response, without importing Streamlink on the default path.
 
     A caller that already holds a Streamlink session (the future plugin)
-    can pass it; everything else uses urllib.
+    can pass it; everything else uses urllib. Only http and https: urllib
+    would otherwise open a file:// URL as a local file.
     """
+
+    if urllib.parse.urlsplit(url).scheme.lower() not in {"http", "https"}:
+        raise urllib.error.URLError("only http and https are probed")
 
     headers = _headers(session_headers)
     if extra_headers:
@@ -38,7 +43,8 @@ def _open_url(url: str, session=None, session_headers=None, extra_headers=None):
         )
 
     request = urllib.request.Request(url, headers=headers)
-    return urllib.request.urlopen(request, timeout=PROBE_TIMEOUT_S)
+    # scheme checked above: http or https
+    return urllib.request.urlopen(request, timeout=PROBE_TIMEOUT_S)  # nosec B310
 
 
 def _read_limited(response, limit: int) -> bytes:

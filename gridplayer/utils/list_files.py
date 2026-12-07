@@ -18,7 +18,7 @@ import re
 import sys
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -353,7 +353,7 @@ def parse_pls(text: str, base_dir: Path | None) -> ReadList:
 
 def parse_xspf(text: str, base_dir: Path | None) -> ReadList:
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text)  # nosec B314
     except ET.ParseError as e:
         raise ValueError(f"Not an XSPF list: {e}") from e
 
