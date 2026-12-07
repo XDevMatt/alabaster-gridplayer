@@ -874,9 +874,11 @@ Options (Settings, Defaults, Playlist, Saving / Restoring):
   Player uses this player's settings. Opening a playlist does not change the
   file. Settings stored in it are removed the next time that playlist is saved.
 - **Ask before quitting with unsaved changes** (off). Quitting never waits.
-  When this is on, a question is shown for 5 seconds, then a copy named
-  `name (unsaved MM-DD HHMM).gpls` is saved next to the original and the app
-  closes. The original file is not replaced.
+  With this off, and with **Unsaved changes on close** at **Discard
+  Changes**, quitting throws unsaved changes away and closes at once. The
+  copy named `name (unsaved MM-DD HHMM).gpls` is saved next to the original
+  only when this question is on and goes unanswered for 5 seconds. The
+  original file is not replaced.
 - **Unsaved changes on close**: **Discard Changes** (default), **Ask**, **Auto
   Save or Discard**, **Auto Save or Ask**. This is for closing a playlist or
   opening another. Auto save works only for a playlist that already has a
@@ -884,7 +886,8 @@ Options (Settings, Defaults, Playlist, Saving / Restoring):
 - A cell's volume, including mute, does not by itself mark the playlist unsaved.
 - **Reopen last playlist on startup** (off) and the Recent Playlists list
   (Settings, General, Player, History).
-- The window title shows the playlist name.
+- The window title shows the playlist name, and a trailing `*` while it has
+  unsaved changes. Saving or opening a playlist clears the `*`.
 
 **Grid > Playlist Settings > Edit Playlist Settings…** edits the open
 playlist's own values. In Settings, a setting that the open playlist overrides

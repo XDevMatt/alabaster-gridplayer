@@ -37,6 +37,7 @@ from gridplayer.utils.files import get_playlist_path
 from gridplayer.utils.qt import is_modal_open, translate
 from gridplayer.utils.unsaved_playlist import unsaved_copy_path
 from gridplayer.utils.volume import clamp_volume
+from gridplayer.version import __display_name__
 
 _TITLE_REFRESH_MS = 500
 
@@ -302,18 +303,23 @@ class PlaylistManager(ManagerBase):
 
     def update_window_title(self) -> None:
         window = self.parent()
+        path = self._saved_playlist_path
 
-        if self._saved_playlist_path is None:
+        if path is None:
             if window.windowFilePath():
                 window.setWindowFilePath("")
-            window.setWindowModified(False)
-            return
+            name = __display_name__
+        else:
+            file_path = str(path)
+            if window.windowFilePath() != file_path:
+                window.setWindowFilePath(file_path)
+            name = path.name
 
-        file_path = str(self._saved_playlist_path)
-        if window.windowFilePath() != file_path:
-            window.setWindowFilePath(file_path)
-
-        window.setWindowModified(self._is_playlist_changed())
+        # A trailing * while the playlist is dirty. Qt only draws one for a
+        # title that contains [*], so the star is written here itself.
+        dirty = self._is_playlist_changed()
+        window.setWindowTitle(f"{name}*" if dirty else name)
+        window.setWindowModified(dirty)
 
     def process_arguments(self, argv):
         if not argv:
@@ -488,11 +494,10 @@ class PlaylistManager(ManagerBase):
     def check_playlist_quit(self) -> bool:
         """Whether the player may close. It does not wait on an answer.
 
-        With the save-on-quit question off, a playlist that auto-saves still
-        does, and anything else closes without asking. With it on, the
-        question gives up after a few seconds: the playlist is saved as a
-        new copy beside the original, which is left as it is, and the player
-        closes. Cancel, while the question is still up, keeps it open.
+        With the question off, quitting discards unsaved changes and closes
+        at once. A playlist set to auto-save still saves in place, and that
+        is the only write on this path. The timed copy beside the original
+        is only for the question, when it is on and goes unanswered.
         """
 
         if not self._is_playlist_changed():

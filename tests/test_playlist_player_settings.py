@@ -159,6 +159,27 @@ def test_volume_and_mute_do_not_mark_the_playlist_changed():
     assert manager._is_playlist_changed() is True
 
 
+def test_the_window_title_ends_with_a_star_while_dirty_and_clears_on_save():
+    video = _video("a")
+    commands = SimpleNamespace(layout_order=lambda: [video.id])
+    manager, window = _make_manager(_with_video(video, GridState(), commands))
+    manager._set_saved_playlist(Path("show.gpls"))
+
+    assert window.windowTitle() == "show.gpls"
+
+    video.volume = 0.4
+    video.is_muted = False
+    manager.update_window_title()
+    assert window.windowTitle() == "show.gpls"
+
+    video.rate = 2.0
+    manager.update_window_title()
+    assert window.windowTitle() == "show.gpls*"
+
+    manager._set_saved_playlist(Path("show.gpls"))
+    assert window.windowTitle() == "show.gpls"
+
+
 def test_unsaved_copy_is_named_beside_the_original_and_does_not_replace_it(tmp_path):
     when = datetime(2026, 12, 7, 2, 56, tzinfo=timezone.utc)
     original = tmp_path / "show.gpls"
@@ -191,17 +212,24 @@ def test_unsaved_copy_of_a_file_that_already_has_that_name_is_a_different_file(
     assert original.read_text(encoding="utf-8") == "original"
 
 
-def test_quit_without_the_prompt_does_not_ask(mocker):
+def test_quit_with_the_prompt_off_discards_without_writing(tmp_path, mocker):
+    original = tmp_path / "show.gpls"
+    original.write_text("ORIGINAL", encoding="utf-8")
     manager, _parent = _make_manager()
-    manager._saved_playlist_path = Path("show.gpls")
+    manager._saved_playlist_path = original
     mocker.patch.object(manager, "_is_playlist_changed", return_value=True)
     asked = mocker.patch(
         "gridplayer.player.managers.playlist.QCustomMessageBox.timed_question"
     )
+    wrote = mocker.patch.object(manager, "_write_playlist")
+    copied = mocker.patch.object(manager, "_save_unsaved_copy")
 
     assert manager.check_playlist_quit() is True
 
     asked.assert_not_called()
+    wrote.assert_not_called()
+    copied.assert_not_called()
+    assert original.read_text(encoding="utf-8") == "ORIGINAL"
 
 
 def test_quit_question_waits_five_seconds(mocker):

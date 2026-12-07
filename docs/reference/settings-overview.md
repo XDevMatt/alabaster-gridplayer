@@ -33,12 +33,13 @@ pages for the open playlist only.
 
 !!! warning "Unsaved changes are discarded by default"
     Opening another playlist never stops to ask, unless you change
-    **Unsaved changes on close** to Ask or an Auto Save choice. Quitting the
-    app never waits. **Ask before quitting with unsaved changes** shows a
-    question; after 5 seconds without an answer the playlist is saved as a
-    new copy beside the original and the app closes. The original file is
-    not replaced. A volume change by itself does not count as an unsaved
-    change. Save with `Ctrl+S` first.
+    **Unsaved changes on close** to Ask or an Auto Save choice. Quitting
+    throws unsaved changes away and does not wait. **Ask before quitting
+    with unsaved changes** is off; turn it on for a question that, after 5
+    seconds, saves a new copy beside the original and closes. With it off,
+    quit writes a file only when an Auto Save choice is already selected.
+    A volume change by itself does not count as an unsaved change, and the
+    window title's `*` stays off. Save with `Ctrl+S` first.
 
 ## Pages
 

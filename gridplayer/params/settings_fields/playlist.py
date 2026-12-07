@@ -43,11 +43,12 @@ def _drop_action_tooltip() -> str:
 def _quit_prompt_tooltip() -> str:
     text = translate(
         "SettingsDialog",
-        "Quitting never waits. When this is on, you are asked; if you don't"
-        " answer within {SECONDS} seconds, the playlist is saved as a new copy"
-        " next to the original and the player closes. The original file is not"
-        " replaced. Closing a playlist, or opening another, still follows"
-        " Unsaved changes on close.",
+        "Off: quitting discards unsaved changes and closes at once. On: you are"
+        " asked, and quitting still does not wait. If you don't answer within"
+        " {SECONDS} seconds, the playlist is saved as a new copy next to the"
+        " original and the player closes. The original file is not replaced."
+        " Closing a playlist, or opening another, still follows Unsaved changes"
+        " on close.",
     )
     return text.format(SECONDS=QUIT_SAVE_TIMEOUT_MS // 1000)
 

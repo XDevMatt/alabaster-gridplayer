@@ -19,18 +19,23 @@ stored in the file are applied.
 
 ## Quitting
 
-Quitting never blocks on a question.
+Quitting never blocks and never waits.
 
 **Ask before quitting with unsaved changes** (`playlist/prompt_save_on_quit`)
-is off by default. Closing a playlist or opening another one still follows
-**Unsaved changes on close**.
+is off by default. With it off, and with auto-save off, quitting discards
+unsaved changes and closes at once. Nothing is written. An auto-save choice
+still saves a named playlist in place, without asking. Closing a playlist or
+opening another one still follows **Unsaved changes on close**.
 
-When the question is on and the playlist has unsaved changes, it is shown. If
-it is not answered within 5 seconds, the playlist is saved as a new copy
-named `name (unsaved MM-DD HHMM).gpls` next to the original, and the app
-closes. The original is never overwritten. If that name is already taken, the
-copy's name gains a number. A playlist that has never been saved is closed
-without writing a file when the question times out.
+The timed copy is only for the question. When that question is on and goes
+unanswered for 5 seconds, the playlist is saved as a new copy named
+`name (unsaved MM-DD HHMM).gpls` next to the original, and the app closes.
+The original is never overwritten. If that name is already taken, the copy's
+name gains a number. A playlist that has never been saved is closed without
+writing a file when the question times out.
+
+While the playlist is dirty, the window title ends with `*`. Save and open
+clear it. Volume and mute do not add it.
 
 ## Volume
 

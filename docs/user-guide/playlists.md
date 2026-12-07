@@ -52,15 +52,23 @@ player's settings instead. Opening a playlist never writes to the file. With
 the next time you save that playlist. The cells, their layout, bookmarks and
 lists stay.
 
-Quitting the app never waits on a question. **Ask before quitting with
-unsaved changes** is off by default. When it is on, a question is shown. If
-it is not answered within 5 seconds, Alabaster saves a new copy next to the
-original, named `name (unsaved MM-DD HHMM).gpls`, and closes. The original
-file is not replaced. If that name is already there, the copy's name gains a
-number, so nothing already on disk is overwritten. A playlist that has never
-been saved is closed without writing a file when the question times out.
+Quitting never waits, and with the defaults it does not save. **Ask before
+quitting with unsaved changes** is off. **Unsaved changes on close** is
+**Discard Changes**. Quitting then throws unsaved changes away and closes at
+once. Nothing is written, and the app does not pause to ask. An Auto Save
+choice still saves a playlist that already has a file, without asking.
 
-Changing a cell's volume, including mute, does not mark the playlist unsaved
+Turn the question on and it is shown. If it is not answered within 5
+seconds, Alabaster saves a new copy next to the original, named
+`name (unsaved MM-DD HHMM).gpls`, and closes. That copy happens only for
+this question. The original file is not replaced. If that name is already
+there, the copy's name gains a number, so nothing already on disk is
+overwritten. A playlist that has never been saved is closed without writing
+a file when the question times out.
+
+While the playlist has unsaved changes, the window title ends with `*`.
+Saving or opening a playlist takes it off. Changing a cell's volume,
+including mute, does not mark the playlist unsaved, does not add the `*`,
 and does not bring up a save question on its own. The volume is still stored
 when you save the playlist for another reason.
 

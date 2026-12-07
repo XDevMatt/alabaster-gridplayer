@@ -134,7 +134,7 @@ These are the defaults for every playlist. The Playlist window shows the same pa
 |---|---|---|---|---|
 | Save all settings in the playlist | playlist/save_all_settings | Off | Global + Playlist (whole grid) | On: every value on this page and on New Videos goes into the file. |
 | Where settings come from | playlist/settings_source | Playlist file | Global + Playlist (whole grid) | Player: the file's settings are ignored on open and removed on the next save. Opening never writes the file. |
-| Ask before quitting with unsaved changes | playlist/prompt_save_on_quit | Off | Global + Playlist (whole grid) | After 5 seconds the playlist is saved as `name (unsaved MM-DD HHMM).gpls` beside the original, which is not replaced. |
+| Ask before quitting with unsaved changes | playlist/prompt_save_on_quit | Off | Global + Playlist (whole grid) | Off: quit discards unsaved changes and does not wait. On: after 5 seconds the playlist is saved as `name (unsaved MM-DD HHMM).gpls` beside the original, which is not replaced. |
 | Unsaved changes on close | playlist/unsaved_changes | Discard Changes | Global + Playlist (whole grid) | Closing a playlist or opening another. Never asks by default. |
 | Save window position and size | playlist/save_window | Off | Global + Playlist (whole grid) | Saves `window_state`. |
 | Save videos playback position | playlist/save_position | Off | Global + Playlist (whole grid) | Off: per-cell position is left out of the file. |
