@@ -499,16 +499,25 @@ def _read_pipe_exact(peek, read, n: int, timeout: float) -> bytes:
 class _UnixSocketListener:
     def __init__(self, path: str):
         self._path = Path(path)
+        # bind() creates the name before listen(). A connect in that gap is
+        # refused. The name clients use appears, by rename, only once the
+        # socket is already accepting.
+        self._pending = self._path.with_name(self._path.name + "~")
         self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.parent.chmod(0o700)
 
         self._sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
-            self._sock.bind(path)
-            Path(path).chmod(0o600)
+            with contextlib.suppress(FileNotFoundError):
+                self._pending.unlink()
+            self._sock.bind(str(self._pending))
+            self._pending.chmod(0o600)
             self._sock.listen(UNIX_BACKLOG)
+            self._pending.replace(self._path)
         except OSError:
             self._sock.close()
+            with contextlib.suppress(OSError):
+                self._pending.unlink()
             raise
 
     def accept(self):
@@ -518,9 +527,13 @@ class _UnixSocketListener:
         return _UnixSocketClient(conn)
 
     def close(self):
-        self._sock.close()
+        # the name goes first: closing the fd while the name is still there
+        # is another moment a connect is refused
         with contextlib.suppress(OSError):
             self._path.unlink()
+        self._sock.close()
+        with contextlib.suppress(OSError):
+            self._pending.unlink()
 
 
 class _UnixSocketClient:
