@@ -93,6 +93,7 @@ add_data = [
 ]
 add_data += [
     (os.path.join(SRC_DIR, "resources"), os.path.join("gridplayer", "resources")),
+    (os.path.join(SRC_DIR, "BUILD.json"), os.path.join("gridplayer")),
 ]
 add_data += collect_data_files('streamlink.plugins', include_py_files=True)
 

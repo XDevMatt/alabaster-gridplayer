@@ -148,18 +148,23 @@ def main():
         stdout=subprocess.PIPE,
         text=True,
     ).stdout
-    # Record versions, never pip freeze's local source path or machine details.
+    # Record the release label from gridplayer/BUILD.json plus dependency
+    # versions. Never pip freeze's local source path or machine details.
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from gridplayer.version import packaged_manifest
+
     (stage / "BUILD.json").write_text(
         json.dumps(
-            {
-                "product": "GridPlayer Alabaster",
-                "source_commit": commit,
-                "source_repository": version_vars["__app_url__"],
-                "python": sys.version.split()[0],
-                "packages": _packages_without_local_paths(json.loads(packages)),
-            },
+            packaged_manifest(
+                commit=commit,
+                python=sys.version.split()[0],
+                packages=_packages_without_local_paths(json.loads(packages)),
+                repository=version_vars["__app_url__"],
+            ),
             indent=2,
-        ),
+        )
+        + "\n",
         encoding="utf-8",
     )
     source = stage / "source"

@@ -11,13 +11,13 @@ from PyQt5.QtWidgets import QStyleFactory
 
 from gridplayer.params import env
 from gridplayer.utils.win32_dpi import log_dpi_awareness
-from gridplayer.version import __display_name__, __fork_version__
+from gridplayer.version import __display_name__, fork_version
 
 
 def log_environment():
     log = logging.getLogger("ENV")
 
-    log.info(f"{__display_name__} v.{__fork_version__} starting")
+    log.info(f"{__display_name__} v.{fork_version()} starting")
 
     log_dpi_awareness(log)
 

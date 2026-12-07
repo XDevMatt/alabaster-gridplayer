@@ -95,4 +95,5 @@ nav:
   - Platforms: platforms.md
   - FAQ and troubleshooting: faq.md
   - Building from source: building.md
+  - Build log: build-log.md
   - Changelog: changelog.md

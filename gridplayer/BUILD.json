@@ -1,0 +1,7 @@
+{
+  "product": "GridPlayer Alabaster",
+  "version": "0.2beta_rc2",
+  "upstream_name": "GridPlayer",
+  "upstream_version": "0.5.5",
+  "repository": "https://github.com/XDevMatt/alabaster-gridplayer"
+}
