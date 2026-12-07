@@ -238,6 +238,18 @@ def test_smoke_script_covers_install_version_and_uninstall():
         assert name in text
 
 
+def test_iscc_command_uses_one_slash():
+    installer = _load("build_installer", "build_installer.py")
+    command = installer.iscc_command(
+        Path("ISCC.exe"),
+        "GridPlayer-Alabaster-0.2beta_rc1-win64-install",
+        Path("a.iss"),
+    )
+    assert command[1] == "/Odist"
+    assert command[2] == "/FGridPlayer-Alabaster-0.2beta_rc1-win64-install"
+    assert all(not part.startswith("//") for part in command)
+
+
 def test_workflow_uploads_artifacts_and_does_not_publish():
     text = (ROOT / ".github" / "workflows" / "win64-installer.yml").read_text(
         encoding="utf-8"

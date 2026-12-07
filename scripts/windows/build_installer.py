@@ -152,6 +152,12 @@ def _output_filename(version: str, suffix: str) -> str:
     return f"GridPlayer-Alabaster-{safe}-{suffix}"
 
 
+def iscc_command(iscc: Path, filename: str, script: Path) -> list[str]:
+    """ISCC takes one slash. ``//O`` is reported as an unknown option."""
+
+    return [str(iscc), "/Odist", f"/F{filename}", str(script)]
+
+
 def build(*, from_pyinstaller_dist: bool) -> Path:
     if sys.platform != "win32":
         raise SystemExit("The installer is built on Windows.")
@@ -206,11 +212,8 @@ def build(*, from_pyinstaller_dist: bool) -> Path:
         raise SystemExit("installer script still has unreplaced tokens")
     filename = _output_filename(identity["version"], suffix)
     iscc = find_iscc()
-    subprocess.run(
-        [str(iscc), "//Odist", f"//F{filename}", str(RENDERED_ISS)],
-        cwd=ROOT,
-        check=True,
-    )
+    (ROOT / "dist").mkdir(parents=True, exist_ok=True)
+    subprocess.run(iscc_command(iscc, filename, RENDERED_ISS), cwd=ROOT, check=True)
     installer = ROOT / "dist" / f"{filename}.exe"
     if not installer.is_file():
         raise SystemExit(f"ISCC did not write {installer}")
