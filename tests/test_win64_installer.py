@@ -1,5 +1,6 @@
 """The Win64 installer is per-user, optional about associations, and stamped."""
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -71,6 +72,14 @@ def test_shipped_record_keeps_the_stamp(identity):
     assert shipped["version"] == "0.2beta_rc1"
     assert shipped["source_commit"] == "b" * 40
     assert shipped["packages"] == [{"name": "yt-dlp", "version": "2026.7.4"}]
+
+
+def test_sha256_file_matches_the_bytes(tmp_path):
+    portable = _load("build_portable", "build_portable.py")
+    path = tmp_path / "blob.bin"
+    payload = b"abc" * 10000
+    path.write_bytes(payload)
+    assert portable.sha256_file(path) == hashlib.sha256(payload).hexdigest()
 
 
 def test_package_list_drops_local_paths():

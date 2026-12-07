@@ -23,6 +23,16 @@ def run(*args, **kwargs):
     return subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
 
+def sha256_file(path: Path) -> str:
+    """SHA-256 of a file. hashlib.file_digest needs Python 3.11; the build is 3.10."""
+
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 _PATH_KEYS = frozenset({"editable_project_location", "editable_project_url"})
 
 
@@ -195,8 +205,7 @@ def main():
         for path in sorted(stage.rglob("*")):
             if path.is_file():
                 zf.write(path, path.relative_to(stage.parent))
-    with archive.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    digest = sha256_file(archive)
     archive.with_suffix(".zip.sha256").write_text(
         f"{digest}  {archive.name}\n", encoding="ascii"
     )
