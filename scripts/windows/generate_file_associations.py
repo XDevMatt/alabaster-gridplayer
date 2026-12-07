@@ -111,12 +111,19 @@ MEDIA_CLIENT = (
 
 
 def _opt_in(text: str) -> str:
-    """Every association line is off unless the installer task is checked."""
+    """Every association line is off unless the installer task is checked.
+
+    Some lines already end with a semicolon. A second one makes Inno read
+    the parameter name as "; Tasks".
+    """
 
     lines = []
     for line in text.split("\n"):
         if line.startswith("Root:") and "Tasks:" not in line:
-            line = f"{line}; Tasks: fileassoc"
+            if line.rstrip().endswith(";"):
+                line = f"{line.rstrip()} Tasks: fileassoc"
+            else:
+                line = f"{line}; Tasks: fileassoc"
         lines.append(line)
     return "\n".join(lines)
 

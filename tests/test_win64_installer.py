@@ -124,6 +124,9 @@ def test_associations_point_at_alabaster_and_do_not_shadow_upstream(associations
     assert 'Subkey: "Software\\Classes\\.gpls"' not in text
     assert "GridPlayerAlabaster.mp4" in text
     assert "Classes\\GridPlayer." not in text
+    assert ";;" not in text
+    assert "; ;" not in text
+    assert text.count("Tasks: fileassoc") == text.count("Root:")
 
 
 def test_rendered_script_carries_the_stamp(installer, associations, tmp_path):
