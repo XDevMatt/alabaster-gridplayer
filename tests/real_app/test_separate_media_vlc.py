@@ -14,12 +14,14 @@ when VLC shows the one minus when it plays the other.
 
 import ctypes
 import functools
+import io
 import shutil
 import statistics
 import subprocess
 import threading
 import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -33,6 +35,17 @@ pytestmark = [
 
 W, H, RATE = 32, 18, 48000
 LOUD = 3000
+# A beep lasts 40 ms and the next one is a second later. Quiet inside the
+# tone (a zero crossing) is not the gap between beeps.
+BEEP_GAP_S = 0.05
+
+
+# VLC 3's HTTP access cannot seek. Prefetch keeps a backward seek possible
+# only while those bytes are still in its buffer, and it sizes that buffer
+# to Content-Length. Once the file fills it and the player has read any of
+# it, the start is thrown away, and a later seek is "cannot seek" — on some
+# runs, whenever that discard wins the race.
+_WHOLE_FILE_IN_PREFETCH = ("video.mp4", "audio.m4a")
 
 
 class _Handler(SimpleHTTPRequestHandler):
@@ -47,6 +60,25 @@ class _Handler(SimpleHTTPRequestHandler):
             super().do_GET()
         except (BrokenPipeError, ConnectionResetError):
             pass
+
+    def send_head(self):
+        name = self.path.split("?", 1)[0].rsplit("/", 1)[-1]
+        if name not in _WHOLE_FILE_IN_PREFETCH:
+            return super().send_head()
+
+        path = Path(self.translate_path(self.path))
+        try:
+            data = path.read_bytes()
+        except OSError:
+            self.send_error(404, "File not found")
+            return None
+
+        # no Content-Length: the size is unknown, so the prefetch buffer
+        # stays large enough to keep the whole file
+        self.send_response(200)
+        self.send_header("Content-Type", self.guess_type(str(path)))
+        self.end_headers()
+        return io.BytesIO(data)
 
 
 @pytest.fixture(scope="module")
@@ -95,7 +127,10 @@ def serve():
 
 @pytest.fixture(scope="module")
 def instance():
-    return vlc.Instance(["--no-xlib", "--avcodec-hw=none"])
+    # one decode thread: the callbacks hand over a single picture, and a
+    # threaded seek asks for another before that one is free (get_buffer
+    # fails, the clock stops)
+    return vlc.Instance(["--no-xlib", "--avcodec-hw=none", "--avcodec-threads=1"])
 
 
 class _Probe:
@@ -106,6 +141,9 @@ class _Probe:
         self.buf = (ctypes.c_uint8 * (W * H * 4))()
         self.flashes, self.beeps = [], []
         self._white = self._loud = False
+        self._quiet = 0
+        # video and audio callbacks run on VLC's threads, offsets on the test's
+        self._edge_lock = threading.Lock()
         cb = vlc.CallbackDecorators
         self._cbs = (
             cb.VideoLockCb(self._lock),
@@ -126,28 +164,51 @@ class _Probe:
         planes[0] = ctypes.cast(self.buf, ctypes.c_void_p)
 
     def _display(self, opaque, picture):
-        white = sum(self.buf[0::4][: W * H]) / (W * H) > 128
-        if white and not self._white:
-            self.flashes.append(time.monotonic())
-        self._white = white
+        # one pixel is the whole frame: the flash fills it, or it is black
+        white = self.buf[0] > 128
+        if white == self._white:
+            return
+        now = time.monotonic()
+        with self._edge_lock:
+            if white and not self._white:
+                self.flashes.append(now)
+            self._white = white
 
     def _flush(self, opaque, pts):
         self._loud = False
+        self._quiet = 0
 
     def _play(self, opaque, samples, count, pts):
         data = ctypes.cast(samples, ctypes.POINTER(ctypes.c_int16 * count)).contents
+        gap = int(BEEP_GAP_S * RATE)
+        # edge state stays on this thread (flush is too). The lock is only
+        # for publishing the timestamps the test thread reads.
+        found = []
+        loud, quiet = self._loud, self._quiet
         for i in range(0, count, 8):
-            loud = abs(data[i]) > LOUD
-            if loud and not self._loud:
-                self.beeps.append(pts / 1e6 + i / RATE)
-            self._loud = loud or (self._loud and i % 480 != 0)
-        if not any(abs(data[j]) > LOUD for j in range(max(0, count - 64), count)):
-            self._loud = False
+            is_loud = abs(data[i]) > LOUD
+            if is_loud:
+                if not loud:
+                    found.append(pts / 1e6 + i / RATE)
+                loud = True
+                quiet = 0
+            elif loud:
+                quiet += 8
+                if quiet >= gap:
+                    loud = False
+                    quiet = 0
+        self._loud, self._quiet = loud, quiet
+        if found:
+            with self._edge_lock:
+                self.beeps.extend(found)
 
     def offsets_ms(self, since, until):
+        with self._edge_lock:
+            flashes = [t for t in self.flashes if since <= t <= until]
+            beeps = list(self.beeps)
         found = []
-        for flash in (t for t in self.flashes if since <= t <= until):
-            beep = min(self.beeps, key=lambda b: abs(b - flash), default=None)
+        for flash in flashes:
+            beep = min(beeps, key=lambda b: abs(b - flash), default=None)
             if beep is not None and abs(beep - flash) < 0.45:
                 found.append((flash - beep) * 1000)
         return found

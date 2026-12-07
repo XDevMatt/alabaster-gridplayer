@@ -8,6 +8,7 @@ and nothing at all to fall back on when the rest of it did.
 import contextlib
 import logging
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -123,6 +124,64 @@ class TestTheInstancePipe:
 
         assert took is not None
         assert took < si.LISTENER_JOIN_TIMEOUT_S + 1
+
+    def test_the_name_is_not_there_until_a_connect_is_taken(self):
+        """bind() publishes a Unix socket before listen(). A connect in
+        between is refused. The name has to appear only once it is accepting."""
+
+        if env.IS_WINDOWS:
+            pytest.skip("Unix socket")
+
+        where = Path(tempfile.mkdtemp(prefix="gp-si-", dir="/tmp"))
+        path = where / "s.socket"
+        refused = []
+        accepted = []
+        stop = threading.Event()
+        # "watch" while the name must already accept; "drain" across close.
+        # generation keeps a connect that failed against the socket just
+        # closed from being charged to the next one, which is already up.
+        phase = {"mode": "drain", "gen": 0}
+        phase_lock = threading.Lock()
+
+        def connect_whenever_the_name_is_there():
+            while not stop.is_set():
+                with phase_lock:
+                    watching = phase["mode"] == "watch"
+                    gen = phase["gen"]
+                if not watching or not path.exists():
+                    continue
+                sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                try:
+                    sock.connect(str(path))
+                except ConnectionRefusedError:
+                    with phase_lock:
+                        if phase["mode"] == "watch" and phase["gen"] == gen:
+                            refused.append(path)
+                except FileNotFoundError:
+                    pass
+                else:
+                    accepted.append(path)
+                    sock.close()
+
+        thread = threading.Thread(target=connect_whenever_the_name_is_there)
+        thread.start()
+        try:
+            for _ in range(200):
+                with phase_lock:
+                    phase["gen"] += 1
+                    phase["mode"] = "watch"
+                listener = si._UnixSocketListener(str(path))
+                time.sleep(0.001)
+                with phase_lock:
+                    phase["mode"] = "drain"
+                listener.close()
+        finally:
+            stop.set()
+            thread.join(2)
+            shutil.rmtree(where, ignore_errors=True)
+
+        assert accepted, "nothing connected"
+        assert refused == []
 
     def test_a_client_gives_up_on_a_socket_nobody_serves(self, monkeypatch):
         if env.IS_WINDOWS:
