@@ -62,10 +62,13 @@ Yes. Alabaster uses its own settings folder (`GridPlayer-Alabaster`, next
 to upstream's `GridPlayer`) and its own single-instance channel, so neither
 one picks up the other's settings or "Open with" files.
 
-The installer recipe also has its own installer id, install folder
-(`C:\Program Files\GridPlayer Alabaster\`) and Start menu folder, so
-installing or uninstalling Alabaster leaves upstream GridPlayer alone. No
-installer has been published yet.
+The installer has its own installer id, per-user folder
+(`%LOCALAPPDATA%\Programs\GridPlayer Alabaster\`) and Start menu folder,
+so installing or uninstalling Alabaster leaves upstream GridPlayer alone.
+File associations are off unless that checkbox is selected, and they use
+Alabaster's own names. No installer has been published to Releases yet.
+The CI build and its smoke test are described in
+[Building the installer](dev/installer.md).
 
 ## I typed `gridplayer` and got a different version
 

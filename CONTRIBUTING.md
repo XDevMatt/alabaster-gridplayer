@@ -44,9 +44,11 @@ The default run skips `real_app` tests (those drive the real player with VLC).
 
 ## Local Windows package
 
-The starting point is `just build-win-package`. A tested, step-by-step
-Windows package recipe is not written yet; see
-[Building from source](docs/building.md).
+The Win64 portable zip and the Inno Setup installer are built on a Windows
+machine or by the `win64-installer` GitHub Actions workflow. The steps,
+what the smoke test checks, and what still needs a hand test are in
+[Building the installer](docs/dev/installer.md). `just build-win-package`
+remains the older PyInstaller layout.
 
 ## License
 

@@ -52,4 +52,5 @@ them as JSON; older GridPlayer text playlists still open.
 
 The app itself writes nothing to the registry. It reads the Windows light /
 dark setting for the **System** color scheme. The installer (not the app)
-adds the uninstall entry, Start menu shortcuts and file associations.
+adds the uninstall entry and Start menu shortcuts. File associations are
+added only when that checkbox is selected.

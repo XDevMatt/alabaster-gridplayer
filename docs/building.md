@@ -25,14 +25,15 @@ The `justfile` has the build recipes, for example:
 | Recipe | Builds |
 | --- | --- |
 | `just build` | wheel and sdist (`uv build`) |
-| `just build-win-package` | Windows PyInstaller build and packages |
+| `just build-win-package` | Older Windows PyInstaller layout, then the installer |
+| `scripts/windows/build_portable.py` then `build_installer.py` | Win64 portable zip and the Inno Setup installer CI publishes as artifacts |
 | `just build-linux-appimage` | Linux AppImage |
 | `just build-macos-package` | macOS DMG (x86_64) |
 
 See `CONTRIBUTING.md` for the extra tools each one needs.
 
-!!! note "To be written"
-    A tested, step-by-step Windows package build is not written yet.
+The step-by-step Win64 portable and installer build, and what the Windows
+smoke test covers, is [Building the installer](dev/installer.md).
 
 ## Docs
 

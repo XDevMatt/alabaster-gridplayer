@@ -4,15 +4,22 @@
 ; Never set AppId back to upstream's. The executable inside is
 ; Alabaster.exe, not upstream's GridPlayer.exe, so the two never share a
 ; process name or a per-executable registry key.
+;
+; Per-user by default: no administrator prompt, files under
+; {localappdata}\Programs\GridPlayer Alabaster. File associations are an
+; unchecked task and use Alabaster's own ProgIDs (see
+; generate_file_associations.py), never upstream's "GridPlayer" keys.
+; {ALABASTER_VERSION} and {ALABASTER_COMMIT} come from gridplayer/BUILD.json.
 [Setup]
 AppId={{5E9EFBF1-5CB1-4898-BF59-6CA87176891D}
 AppName={APP_DISP_NAME}
-AppVersion={APP_VERSION}
-AppVerName={APP_DISP_NAME} {APP_VERSION}
-AppPublisher={APP_AUTHOR}
+AppVersion={ALABASTER_VERSION}
+AppVerName={APP_DISP_NAME} {ALABASTER_VERSION}
+AppPublisher=XDevMatt
 AppPublisherURL={APP_URL}
 WizardStyle=classic
-DefaultDirName={autopf}\GridPlayer Alabaster
+PrivilegesRequired=lowest
+DefaultDirName={localappdata}\Programs\GridPlayer Alabaster
 DefaultGroupName=GridPlayer Alabaster
 UninstallDisplayName={APP_DISP_NAME}
 UninstallDisplayIcon={app}\{APP_EXE_NAME}.exe
@@ -20,19 +27,23 @@ Compression=lzma2
 LZMAUseSeparateProcess=yes
 SolidCompression=yes
 ShowLanguageDialog=no
-VersionInfoVersion={APP_VERSION_NUMERIC}
-VersionInfoCompany={APP_AUTHOR}
-VersionInfoCopyright=(c) 2021 {APP_AUTHOR}
+VersionInfoVersion={ALABASTER_VERSION_NUMERIC}
+VersionInfoCompany=XDevMatt
+VersionInfoDescription={APP_DISP_NAME} {ALABASTER_VERSION} source_commit {ALABASTER_COMMIT}
+VersionInfoCopyright=Copyright (C) XDevMatt
 VersionInfoProductName={APP_DISP_NAME}
-VersionInfoProductVersion={APP_VERSION_NUMERIC}
-VersionInfoProductTextVersion={APP_VERSION}
+VersionInfoProductVersion={ALABASTER_VERSION_NUMERIC}
+VersionInfoProductTextVersion={ALABASTER_VERSION}
+VersionInfoTextVersion={ALABASTER_VERSION}
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
-SourceDir={APP_SRC}
+SourceDir="{APP_SRC}"
 ChangesAssociations=yes
+MinVersion=10.0
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "fileassoc"; Description: "Add Open with and Play with entries for media files and playlists"; GroupDescription: "File associations:"; Flags: unchecked
 
 [Files]
 Source: "*"; DestDir: "{app}"; Flags: recursesubdirs;
@@ -47,5 +58,3 @@ Filename: "{app}\{APP_EXE_NAME}.exe"; Flags: nowait postinstall skipifsilent 64b
 
 [Registry]
 {APP_FILE_ASSOCIATIONS}
-Root: HKCR; SubKey: "Local Settings\Software\Microsoft\Windows\Shell\MuiCache"; ValueType: string; ValueName: "{app}\{APP_EXE_NAME}.exe.FriendlyAppName"; ValueData: "{APP_DISP_NAME}"; Flags: uninsdeletevalue
-Root: HKCR; SubKey: "Local Settings\Software\Microsoft\Windows\Shell\MuiCache"; ValueType: string; ValueName: "{app}\{APP_EXE_NAME}.exe.ApplicationCompany"; ValueData: "{APP_AUTHOR}"; Flags: uninsdeletevalue
