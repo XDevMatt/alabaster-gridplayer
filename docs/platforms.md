@@ -25,7 +25,7 @@ prerelease. Other packages will appear on the
 | Package | Status |
 | --- | --- |
 | Portable zip, `GridPlayer-Alabaster-<commit>-win64-portable.zip` | Release candidate: [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2) (prerelease, unsigned). |
-| Installer, `GridPlayer-<version>-win64-install.exe` | Can be built. Not released yet. |
+| Installer, `GridPlayer-Alabaster-<version>-win64-install.exe` | Built in CI as a workflow artifact. Not released yet. |
 | Chocolatey `alabaster-gridplayer` | Draft in `packaging/chocolatey`. Needs a published installer and its checksum. |
 | From source | Works. See [Building from source](building.md). |
 

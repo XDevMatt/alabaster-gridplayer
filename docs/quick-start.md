@@ -35,8 +35,10 @@ That's it. You now have a playing grid. New cells start muted: scroll the
 mouse wheel up over a cell to hear it.
 
 !!! note
-    The build can also make an installer (`GridPlayer-<version>-win64-install.exe`),
-    but it is not released yet. For now, use the portable zip.
+    The build can also make an installer
+    (`GridPlayer-Alabaster-<version>-win64-install.exe`). CI uploads it as
+    a workflow artifact. It is not on the Releases page yet. For now, use
+    the portable zip.
 
 ## Requirements
 

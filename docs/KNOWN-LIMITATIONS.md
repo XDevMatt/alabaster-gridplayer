@@ -16,11 +16,13 @@ known to be rough. Read it before reporting a problem.
 - **Release candidate only.** The portable zip is out as prerelease
   [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2). It is not code-signed, so Windows SmartScreen may
   warn. The installer and Chocolatey package are not released yet.
-- **Installer next to upstream GridPlayer.** The installer recipe has its
-  own installer id, install folder (`C:\Program Files\GridPlayer Alabaster\`),
-  Start menu folder and file-type registrations, so a build made from it
-  installs and uninstalls without touching an installed upstream GridPlayer.
-  No installer has been built or published from it yet.
+- **Installer next to upstream GridPlayer.** The installer has its own
+  installer id, per-user folder (`%LOCALAPPDATA%\Programs\GridPlayer Alabaster\`),
+  Start menu folder, and optional file-type registrations. A silent install
+  and uninstall are checked on the Windows CI runner. A side-by-side run
+  with upstream GridPlayer actually installed, and playback from the
+  installed copy, still need a person on a Windows PC. The installer is
+  not published on Releases yet. See [Building the installer](dev/installer.md).
 - **Languages.** The Language page and the translations come from upstream.
   Text added by Alabaster is English only, and Alabaster does not maintain
   translations.

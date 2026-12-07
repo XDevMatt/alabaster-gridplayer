@@ -135,9 +135,12 @@ def main():
     docs.mkdir(exist_ok=True)
     for name in ("USER-GUIDE.md", "KNOWN-LIMITATIONS.md"):
         shutil.copyfile(ROOT / "docs" / name, docs / name)
-    commit = run(
-        "git", "rev-parse", "HEAD", stdout=subprocess.PIPE, text=True
-    ).stdout.strip()
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.windows.build_identity import shipped_build_record, write_identity
+
+    identity = write_identity()
+    commit = identity["source_commit"]
     _write_portable_version(stage, commit)
     packages = run(
         sys.executable,
@@ -149,17 +152,17 @@ def main():
         text=True,
     ).stdout
     # Record versions, never pip freeze's local source path or machine details.
+    # version and source_commit are the stamp in gridplayer/BUILD.json.
     (stage / "BUILD.json").write_text(
         json.dumps(
-            {
-                "product": "GridPlayer Alabaster",
-                "source_commit": commit,
-                "source_repository": version_vars["__app_url__"],
-                "python": sys.version.split()[0],
-                "packages": _packages_without_local_paths(json.loads(packages)),
-            },
+            shipped_build_record(
+                identity,
+                python=sys.version.split()[0],
+                packages=_packages_without_local_paths(json.loads(packages)),
+            ),
             indent=2,
-        ),
+        )
+        + "\n",
         encoding="utf-8",
     )
     source = stage / "source"

@@ -20,12 +20,20 @@ not released yet. You can also [run it from source](building.md).
 
 ## Installer
 
-The installer is not released yet. When it is, download `GridPlayer-<version>-win64-install.exe`
-and run it. It installs to `C:\Program Files\GridPlayer Alabaster\` by default
-(64-bit Windows only), next to any upstream GridPlayer install, adds a Start menu entry, can add a desktop icon, and
-registers Alabaster for common media file types so they show up under
-**Open with**.
-Uninstall it from Windows Settings, Apps.
+The installer is built in CI and uploaded as a workflow artifact. It is not
+on the Releases page yet. The file name is
+`GridPlayer-Alabaster-<version>-win64-install.exe`.
+
+It installs for the current user, with no administrator prompt, into
+`%LOCALAPPDATA%\Programs\GridPlayer Alabaster\` by default (64-bit Windows
+only). That folder is separate from an upstream GridPlayer install. It adds
+a Start menu entry and can add a desktop icon. File associations are a
+checkbox that starts cleared; when selected, Open with and Play with run
+`Alabaster.exe`. Uninstall it from Windows Settings, Apps. The program
+files go away. Settings in `%APPDATA%` stay.
+
+How it is built, and what the automated install test covers, is in
+[Building the installer](dev/installer.md).
 
 Settings live in `%APPDATA%\vzhd1701\GridPlayer-Alabaster\`.
 See [Data folder and portable mode](reference/data-folder.md).
@@ -124,7 +132,7 @@ folder in Settings.
 Alabaster uses its own settings folder (`GridPlayer-Alabaster`) and its own
 single-instance channel, so an installed upstream GridPlayer keeps its
 settings and keeps receiving its own "Open with" files. The installer
-itself still needs its own Windows id and folder before it's published; see
+uses its own Windows id, folder, and association names; see
 [FAQ](faq.md#can-i-keep-upstream-gridplayer-installed).
 
 ## Other systems

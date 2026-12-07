@@ -102,9 +102,10 @@ Alabaster itself writes nothing to the registry. It reads:
   when Color scheme is System.
 - Where VLC is installed, when running from source without a bundled VLC.
 
-The **installer** (when one is published) writes file associations for media
-files and `.gpls` playlists, a Start menu entry, and its uninstall entry. The
-portable zip writes nothing.
+The **installer** writes a per-user uninstall entry and a Start menu
+shortcut. File associations for media files and `.gpls` playlists are
+written only when that checkbox is selected. The portable zip writes
+nothing.
 
 ## Saved playlists (.gpls)
 

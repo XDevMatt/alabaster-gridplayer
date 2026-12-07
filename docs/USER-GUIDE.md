@@ -86,7 +86,7 @@ also run Alabaster from source.
 | Package | Status | Notes |
 | --- | --- | --- |
 | Portable zip (`GridPlayer-Alabaster-<commit>-win64-portable.zip`) | [v0.2beta_rc2 prerelease](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2), unsigned | Extract into a new folder and run `GridPlayer-Alabaster-portable\Alabaster.exe`. A `portable_data` folder next to the program keeps settings and logs with the app. |
-| Installer (`GridPlayer-<version>-win64-install.exe`) | Can be built, not released yet | Inno Setup installer. Installs into Program Files, adds a Start menu entry and an optional desktop icon, and registers file associations for media files and `.gpls` playlists. |
+| Installer (`GridPlayer-Alabaster-<version>-win64-install.exe`) | Built in CI, not released yet | Inno Setup installer. Per-user install into `%LOCALAPPDATA%\Programs\GridPlayer Alabaster`, a Start menu entry, an optional desktop icon, and optional file associations for media files and `.gpls` playlists. |
 | Chocolatey package `alabaster-gridplayer` | Draft only | Downloads and silently runs the installer. It cannot be published until an installer release and its checksum exist. |
 | From source | Works now | See [Building from source](building.md). |
 

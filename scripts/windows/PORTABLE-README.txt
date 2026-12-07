@@ -10,7 +10,8 @@ Vlad (vzhd1701)'s GridPlayer 0.5.5 under GNU GPLv3. See LICENSE and NOTICE.
 Source: https://github.com/XDevMatt/alabaster-gridplayer/tree/main
 The exact application source is included in source\Alabaster-source.zip.
 This is an unsigned development build; version.txt records the branch,
-commit, build date, and what changed. BUILD.json records dependencies. It is not a Microsoft Store or signed release installer.
+commit, build date, and what changed. BUILD.json records the version,
+the source commit, and dependency versions. It is not a Microsoft Store or signed release installer.
 
 This portable does not install anything, register file associations, write
 an uninstall entry, remove files from Program Files, or uninstall upstream

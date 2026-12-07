@@ -95,9 +95,9 @@ Before packing:
    `tools/VERIFICATION.txt`. No placeholders in a package that leaves the
    machine.
 3. Point every URL in the nuspec at `XDevMatt/alabaster-gridplayer`.
-4. Check the installer still has Alabaster's own Inno `AppId`, folder
-   (`{autopf}\GridPlayer Alabaster`) and uninstall name
-   (`GridPlayer Alabaster`) in `scripts/windows/installer.iss`. Never
+4. Check the installer still has Alabaster's own Inno `AppId`, per-user
+   folder (`{localappdata}\Programs\GridPlayer Alabaster`) and uninstall
+   name (`GridPlayer Alabaster`) in `scripts/windows/installer.iss`. Never
    upstream GridPlayer's: that would install over upstream, and the
    auto-uninstaller (`softwareName = 'GridPlayer Alabaster*'`) and
    `tools/chocolateybeforemodify.ps1` (which only stops `Alabaster.exe` (or an older

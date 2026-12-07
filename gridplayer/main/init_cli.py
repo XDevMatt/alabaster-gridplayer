@@ -2,9 +2,11 @@ import argparse
 import os
 import sys
 
+from gridplayer.build_info import reported_version
 from gridplayer.params import env
 from gridplayer.utils.app_dir import ENV_USER_DATA_DIR
-from gridplayer.version import __app_name__, __display_name__, __fork_version__
+from gridplayer.utils.frozen_stdio import use_frozen_stdout
+from gridplayer.version import __app_name__, __display_name__
 
 QT_PLATFORMS = ("auto", "xcb", "wayland")
 
@@ -43,10 +45,14 @@ def init_cli_args(argv=None):
             help="display server to run on: auto picks xcb (X11 or Xwayland)"
             " when there is one, wayland otherwise; hardware video needs xcb",
         )
+    option_argv = argv[: argv.index("--")] if "--" in argv else argv
+    if "--version" in option_argv:
+        use_frozen_stdout()
+
     parser.add_argument(
         "--version",
         action="version",
-        version=f"{__display_name__} {__fork_version__}",
+        version=f"{__display_name__} {reported_version()}",
     )
 
     # Everything after -- is a file however it looks. Split off here

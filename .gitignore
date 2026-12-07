@@ -12,6 +12,9 @@ __pycache__/
 build/
 dist/
 
+# Stamped when a Windows package is built. Not a source file.
+/gridplayer/BUILD.json
+
 # Local backups (kept on disk, never committed)
 *.rar
 *.bak-*
