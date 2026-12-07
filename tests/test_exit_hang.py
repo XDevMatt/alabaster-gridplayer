@@ -501,7 +501,7 @@ class TestClosingArmsIt:
         )
         manager, window = self._manager(
             {
-                "check_playlist_save": lambda: (events.append("ask"), True)[1],
+                "check_playlist_quit": lambda: (events.append("ask"), True)[1],
                 "remember_last_playlist": lambda: events.append("remember"),
                 "force_close_playlist": lambda: events.append("close"),
             }
@@ -518,7 +518,7 @@ class TestClosingArmsIt:
         arm = mocker.patch.object(exit_watchdog, "arm")
         manager, _ = self._manager(
             {
-                "check_playlist_save": lambda: False,
+                "check_playlist_quit": lambda: False,
                 "remember_last_playlist": MagicMock(),
                 "force_close_playlist": MagicMock(),
             }

@@ -29,6 +29,7 @@ from gridplayer.params.static import (
     MediaKind,
     NetworkRetryMode,
     SeekSyncMode,
+    SettingsSource,
     SubtitleTrackMode,
     UnsavedChangesMode,
     VideoAnchor,
@@ -160,6 +161,8 @@ class Playlist(BaseModel):
     overlay_hide_on_timeout: bool | None = None
     overlay_timeout: int | None = None
     unsaved_changes: UnsavedChangesMode | None = None
+    prompt_save_on_quit: bool | None = None
+    settings_source: SettingsSource | None = None
     save_window: bool | None = None
     save_position: bool | None = None
     save_state: bool | None = None

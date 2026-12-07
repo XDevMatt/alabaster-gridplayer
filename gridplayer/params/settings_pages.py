@@ -26,6 +26,8 @@ PLAYLIST_PAGE = (
     Section(
         translate("SettingsDialog", "Saving / Restoring"),
         "playlist/save_all_settings",
+        "playlist/settings_source",
+        "playlist/prompt_save_on_quit",
         "playlist/unsaved_changes",
         "playlist/save_window",
         "playlist/save_position",

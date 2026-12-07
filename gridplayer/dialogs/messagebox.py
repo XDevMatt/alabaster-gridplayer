@@ -2,7 +2,7 @@
 bold, what it means under it in plain text, and buttons that say what they
 do. Asked as QMessageBox is, so it takes its place wherever one was."""
 
-from PyQt5.QtCore import QSize, Qt
+from PyQt5.QtCore import QSize, Qt, QTimer
 from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import (
     QAbstractButton,
@@ -39,6 +39,10 @@ _ICONS = {
 
 # the roles of buttons that answer yes
 _YES_ROLES = (QMessageBox.AcceptRole, QMessageBox.YesRole)
+
+# returned when a question closes because its time ran out, not because a
+# button was pressed
+TIMED_OUT = object()
 
 
 class QCustomMessageBox(QDialog):
@@ -327,6 +331,41 @@ class QCustomMessageBox(QDialog):
         return cls._asked(QMessageBox.Question, parent, title, text, buttons, info)
 
     @classmethod
+    def timed_question(
+        cls,
+        parent,
+        title,
+        text,
+        buttons=QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel,
+        info="",
+        timeout_ms=0,
+    ):
+        """The button that was pressed, or TIMED_OUT if none was.
+
+        The dialog closes itself after timeout_ms. A button pressed before
+        that is the answer, and the timer does not also fire.
+        """
+
+        box = cls(QMessageBox.Question, title, text, buttons, parent)
+        box.setInformativeText(info)
+        box._quit_timed_out = False
+        timer = _close_when_unanswered(box, timeout_ms)
+        box.exec_()
+        timer.stop()
+
+        timed_out = box._quit_timed_out
+        clicked = box.clickedButton()
+        answer = (
+            QMessageBox.NoButton if clicked is None else box.standardButton(clicked)
+        )
+        box.deleteLater()
+
+        if timed_out:
+            return TIMED_OUT
+
+        return answer
+
+    @classmethod
     def warning(
         cls,
         parent,
@@ -384,6 +423,21 @@ class QCustomMessageBox(QDialog):
         box.deleteLater()
 
         return answer
+
+
+def _close_when_unanswered(box: QCustomMessageBox, timeout_ms: int) -> QTimer:
+    """Close box after timeout_ms with no button counted as pressed."""
+
+    timer = QTimer(box)
+    timer.setSingleShot(True)
+
+    def fire():
+        box._quit_timed_out = True
+        box.done(0)
+
+    timer.timeout.connect(fire)
+    timer.start(timeout_ms)
+    return timer
 
 
 def _standard_buttons(buttons) -> list[int]:

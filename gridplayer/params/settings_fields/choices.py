@@ -30,6 +30,7 @@ from gridplayer.params.static import (
     ProxyMode,
     ScreenshotFormat,
     SeekSyncMode,
+    SettingsSource,
     SponsorBlockMode,
     SubtitleOutline,
     SubtitleTrackMode,
@@ -65,6 +66,13 @@ def seek_sync_modes() -> dict:
         SeekSyncMode.DISABLED: translate("Seek Sync", "Disabled"),
         SeekSyncMode.PERCENT: translate("Seek Sync", "Percent"),
         SeekSyncMode.TIMECODE: translate("Seek Sync", "Timecode"),
+    }
+
+
+def settings_sources() -> dict:
+    return {
+        SettingsSource.PLAYER: translate("SettingsDialog", "Player"),
+        SettingsSource.FILE: translate("SettingsDialog", "Playlist file"),
     }
 
 

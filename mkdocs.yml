@@ -39,6 +39,7 @@ not_in_nav: |
   /RELEASE-CHECKLIST.md
   /engine-vlc-vs-mpv.md
   /plugins/
+  /design/
 
 validation:
   links:

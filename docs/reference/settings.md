@@ -77,7 +77,9 @@ Also the first page of the Playlist window, where the values are the open playli
 | Setting | Default | Range or choices | Tooltip | Key |
 | --- | --- | --- | --- | --- |
 | Saving / Restoring: Save all settings in the playlist | Off |  | Saves every Playlist and New Videos setting in the playlist, so it plays the same anywhere. Later changes to these defaults no longer reach it. | `playlist/save_all_settings` |
-| Saving / Restoring: Unsaved changes on close | Discard Changes | Ask, Discard Changes, Auto Save or Discard, Auto Save or Ask | Auto save only works for a playlist that's already saved to a file. Otherwise it discards or asks. | `playlist/unsaved_changes` |
+| Saving / Restoring: Where settings come from | Playlist file | Player, Playlist file | Player: opening a playlist uses these settings and does not change the file. Settings stored in the file are removed the next time that playlist is saved. Playlist file: settings stored in the file are used. | `playlist/settings_source` |
+| Saving / Restoring: Ask before quitting with unsaved changes | Off |  | Quitting never waits. When this is on, you are asked; after 5 seconds without an answer the playlist is saved as a new copy next to the original and the player closes. The original file is not replaced. | `playlist/prompt_save_on_quit` |
+| Saving / Restoring: Unsaved changes on close | Discard Changes | Ask, Discard Changes, Auto Save or Discard, Auto Save or Ask | Closing a playlist or opening another. Auto save only works for a playlist that's already saved to a file. Otherwise it discards or asks. | `playlist/unsaved_changes` |
 | Saving / Restoring: Save window position and size | Off |  |  | `playlist/save_window` |
 | Saving / Restoring: Save videos playback position | Off |  |  | `playlist/save_position` |
 | Saving / Restoring: Save videos playback status | Off |  |  | `playlist/save_state` |

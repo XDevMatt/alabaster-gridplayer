@@ -401,7 +401,7 @@ def test_close_event_hides_window_before_tearing_players_down(mocker):
     events = []
     manager, window, _ = _window_state_manager(
         {
-            "check_playlist_save": lambda: (events.append("ask"), True)[1],
+            "check_playlist_quit": lambda: (events.append("ask"), True)[1],
             "remember_last_playlist": lambda: events.append("remember"),
             "force_close_playlist": lambda: events.append("close"),
         }
@@ -418,7 +418,7 @@ def test_close_event_keeps_window_when_save_is_cancelled(mocker):
 
     manager, _, ctx = _window_state_manager(
         {
-            "check_playlist_save": lambda: False,
+            "check_playlist_quit": lambda: False,
             "remember_last_playlist": MagicMock(),
             "force_close_playlist": MagicMock(),
         }

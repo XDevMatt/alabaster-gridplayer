@@ -870,9 +870,18 @@ Options (Settings, Defaults, Playlist, Saving / Restoring):
 - **Save all settings in the playlist** (off): writes every Playlist and New
   Videos value, so the playlist plays the same on another computer. Later
   changes to the defaults then no longer reach it.
+- **Where settings come from**: **Playlist file** (default) or **Player**.
+  Player uses this player's settings. Opening a playlist does not change the
+  file. Settings stored in it are removed the next time that playlist is saved.
+- **Ask before quitting with unsaved changes** (off). Quitting never waits.
+  When this is on, a question is shown for 5 seconds, then a copy named
+  `name (unsaved MM-DD HHMM).gpls` is saved next to the original and the app
+  closes. The original file is not replaced.
 - **Unsaved changes on close**: **Discard Changes** (default), **Ask**, **Auto
-  Save or Discard**, **Auto Save or Ask**. Auto save works only for a playlist
-  that already has a file. With the default, save before you close.
+  Save or Discard**, **Auto Save or Ask**. This is for closing a playlist or
+  opening another. Auto save works only for a playlist that already has a
+  file. With the default, save before you close.
+- A cell's volume, including mute, does not by itself mark the playlist unsaved.
 - **Reopen last playlist on startup** (off) and the Recent Playlists list
   (Settings, General, Player, History).
 - The window title shows the playlist name.

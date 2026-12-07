@@ -87,6 +87,7 @@ class Player:
             is_video_decoding_stopped=False,
             commands=SimpleNamespace(
                 check_playlist_save=lambda: self.save_answer,
+                check_playlist_quit=lambda: self.save_answer,
                 remember_last_playlist=lambda: None,
                 force_close_playlist=lambda: None,
                 show_tray_note=self._note,

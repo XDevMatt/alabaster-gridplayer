@@ -42,6 +42,7 @@ from gridplayer.params.static import (
     ProxyMode,
     ScreenshotFormat,
     SeekSyncMode,
+    SettingsSource,
     SponsorBlockMode,
     SubtitleTrackMode,
     UnsavedChangesMode,
@@ -133,9 +134,15 @@ _default_settings = {
     "playlist/folder_skip_hidden": True,
     "playlist/folder_max_entries": 50000,
     "playlist/shuffle_avoid_open": True,
-    # closing, or opening another, never stops to ask: a question nobody
-    # sees, behind the windows, held the player up
+    # closing a playlist, or opening another, never stops to ask: a question
+    # nobody sees, behind the windows, held the player up
     "playlist/unsaved_changes": UnsavedChangesMode.DISCARD,
+    # quitting is separate: off, it never asks. On, the question gives up
+    # after QUIT_SAVE_TIMEOUT_MS and a copy is saved beside the original.
+    "playlist/prompt_save_on_quit": False,
+    # file: a playlist opens with the settings stored in it. player: those
+    # are ignored, and removed from the file the next time it is saved.
+    "playlist/settings_source": SettingsSource.FILE,
     "playlist/shuffle_on_load": False,
     "playlist/drop_action_internal": DropAction.INSERT,
     "playlist/drop_action_external": DropAction.INSERT,
