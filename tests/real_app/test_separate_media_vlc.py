@@ -197,16 +197,8 @@ class TestOptionB:
                 player.set_time(target)
                 time.sleep(1.5)
                 after = _window(probe, 3)
-                # 1.5 s to land, then this 3 s window: about 4.5 s on
-                expected = target + 4_500
-                if len(after) < 2:
-                    # a seek near the start can resume the slave a moment
-                    # late when the machine is busy; one more window, same
-                    # sync limit
-                    after = _window(probe, 3)
-                    expected += 3_000
 
-                assert abs(player.get_time() - expected) < 1_500, target
+                assert abs(player.get_time() - (target + 4_500)) < 1_500, target
                 assert len(after) >= 2, f"picture and sound after a seek to {target}"
                 assert abs(statistics.median(after) - reference) < 5, target
         finally:
