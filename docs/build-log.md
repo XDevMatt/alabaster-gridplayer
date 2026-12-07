@@ -15,6 +15,10 @@ Add an entry when something lands; do not list plans.
 - `tests/real_app/scenarios/subtitle_drop.py` answers No to the rename
   question. A dropped subtitle whose name does not match the video asks
   before it is renamed.
+- The separate-audio seek check takes one more sample window when the first
+  three seconds after a seek have no picture-and-sound pair. The sync limit
+  is unchanged. On the pull request's first run that check passed four seeks
+  and missed the seek to 2 seconds.
 
 The current prerelease is
 [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2).
