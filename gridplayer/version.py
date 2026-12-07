@@ -1,3 +1,7 @@
+import json
+import sys
+from pathlib import Path
+
 __app_name__ = "GridPlayer"
 __display_name__ = "GridPlayer Alabaster"
 __author_name__ = "vzhd1701"
@@ -34,4 +38,90 @@ __upstream_author__ = "vzhd1701"
 __upstream_url__ = "https://github.com/vzhd1701/gridplayer"
 __upstream_version__ = __version__
 __fork_author__ = "XDevMatt"
-__fork_version__ = "0.2beta_rc1"
+
+
+def build_json_paths() -> list[Path]:
+    """Where a release label may be written. The first file with a version wins.
+
+    A portable zip carries BUILD.json beside the program. A source checkout
+    and a frozen bundle carry gridplayer/BUILD.json. A dependency list with
+    no version is skipped, so that file does not hide the release label.
+    """
+
+    paths: list[Path] = []
+    if getattr(sys, "frozen", False):
+        paths.append(Path(sys.executable).resolve().parent / "BUILD.json")
+        meipass = getattr(sys, "_MEIPASS", None)
+        if meipass:
+            root = Path(meipass)
+            paths.append(root / "gridplayer" / "BUILD.json")
+            paths.append(root / "BUILD.json")
+    paths.append(Path(__file__).resolve().parent / "BUILD.json")
+    return paths
+
+
+def _load_build(path: Path) -> dict | None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    if isinstance(data, dict):
+        return data
+    return None
+
+
+def _version_text(info: dict | None) -> str:
+    if not info:
+        return ""
+    version = info.get("version")
+    if isinstance(version, str) and version.strip():
+        return version.strip()
+    return ""
+
+
+def fork_version() -> str:
+    """The release label in BUILD.json.
+
+    About, ``--version``, and the startup log read this. gridplayer/BUILD.json
+    in the source tree is the copy that is checked in.
+    """
+
+    for path in build_json_paths():
+        version = _version_text(_load_build(path))
+        if version:
+            return version
+    raise RuntimeError(
+        "BUILD.json has no release version. "
+        "Expected a version field in gridplayer/BUILD.json."
+    )
+
+
+def packaged_manifest(
+    *,
+    commit: str,
+    python: str,
+    packages: list,
+    repository: str,
+) -> dict:
+    """BUILD.json for a portable zip: the release label plus dependency versions."""
+
+    version = fork_version()
+    product = "GridPlayer Alabaster"
+    for path in build_json_paths():
+        info = _load_build(path)
+        name = info.get("product") if info else None
+        if _version_text(info) and isinstance(name, str) and name.strip():
+            product = name.strip()
+            break
+    return {
+        "product": product,
+        "version": version,
+        "source_commit": commit,
+        "source_repository": repository,
+        "python": python,
+        "packages": packages,
+    }
+
+
+# Loaded from BUILD.json so a release bump is one file, not a stale literal.
+__fork_version__ = fork_version()

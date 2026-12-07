@@ -21,11 +21,11 @@ from gridplayer.version import (
     __app_url__,
     __display_name__,
     __fork_author__,
-    __fork_version__,
     __upstream_author__,
     __upstream_name__,
     __upstream_url__,
     __upstream_version__,
+    fork_version,
 )
 
 PYTHON_VERSION = sys.version.split(" ")[0]
@@ -96,7 +96,7 @@ class AboutDialog(QDialog):
 
         self.name.setText(__display_name__)
         self.version.setText(
-            self.tr("version {APP_VERSION}").replace("{APP_VERSION}", __fork_version__)
+            self.tr("version {APP_VERSION}").replace("{APP_VERSION}", fork_version())
         )
 
         about_info = [

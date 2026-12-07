@@ -7,7 +7,7 @@ body:
   attributes:
     label: Alabaster version
     description: What version are you using? Open About [F1], or check version.txt next to the portable exe if you have one.
-    placeholder: "e.g. 0.2beta_rc1, or a commit"
+    placeholder: "e.g. 0.2beta_rc2, or a commit"
   validations:
     required: true
 - type: dropdown

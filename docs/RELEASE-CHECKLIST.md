@@ -6,8 +6,8 @@ master.
 
 ## Version string
 
-- [x] `gridplayer/version.py`: `__fork_version__` is `0.2beta_rc1`
-      (About shows this), matching the current prerelease tag.
+- [x] `gridplayer/BUILD.json`: `version` is `0.2beta_rc2`, matching the
+      current prerelease tag. About, `--version`, and the startup log read it.
 - [ ] `pyproject.toml` `version = "0.5.5"`: keep as the upstream base or
       move to the fork's version; match whatever version.py says.
 - [ ] `NOTICE`: "Fork version" and the "Modified" date range (still says

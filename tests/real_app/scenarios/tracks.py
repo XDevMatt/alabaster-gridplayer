@@ -58,7 +58,16 @@ def scenario(d):
     d.check("subtitles on time", b.video_params.subtitle_delay_ms == 0)
 
     d.choose(b, "menu_generator_subtitle_track", "Detect Subtitle Files")
-    d.wait_until(lambda: b.subtitles.discovered_files, "German is found")
+
+    def german_is_found():
+        # a single sidecar is attached as the video opens, and then it is
+        # no longer in the "not picked yet" list the Detect row fills
+        name = "feature.de.srt"
+        if any(path.name == name for path in b.subtitles.discovered_files):
+            return True
+        return any(path.name == name for path in b.subtitles.external_tracks.values())
+
+    d.wait_until(german_is_found, "German is found")
     d.choose(b, "menu_generator_subtitle_track", "German")
     d.wait_until(
         lambda: b.subtitles.track_showing not in (-1, 3, 4), "the German file shows"

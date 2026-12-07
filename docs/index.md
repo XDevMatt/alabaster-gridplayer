@@ -33,6 +33,7 @@ without sharing settings.
 | See what is planned | [Future features](FUTURE.md) |
 | Fix a problem | [FAQ and troubleshooting](faq.md) |
 | Build it yourself | [Building from source](building.md) |
+| See recent work, newest first | [Build log](build-log.md) |
 | See what changed | [Changelog](changelog.md) |
 
 Short topic pages, one per feature, are listed on the

@@ -4,24 +4,56 @@
 
 # GridPlayer Alabaster
 
-GridPlayer Alabaster is a Windows video player that plays many videos at once
-in a grid. Each cell has its own file, position, loop, volume, zoom and
-playlist. Playback uses VLC (libVLC) through a Python and PyQt5 interface.
+Play many videos at once, side by side, on Windows. Each cell has its own
+file, position, loop, and volume. The program is Python and PyQt5. Playback
+is VLC (libVLC), and the Windows portable build bundles it.
 
-**Alabaster 0.2beta - (from GridPlayer 0.5.5).** This is a beta. Release
-candidate [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2) is out as a prerelease: a portable zip for
-Windows 10/11 x64. [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1) remains available.
+**Current release: [v0.2beta_rc2](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc2)**
+(prerelease), a portable zip for Windows 10 and 11, 64-bit. It is based on
+[GridPlayer](https://github.com/vzhd1701/gridplayer) 0.5.5 by vzhd1701. The
+earlier candidate
+[v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1)
+remains available. The image above is the project logo.
 
-**Why this exists.** I wanted a video wall player that did what I needed. The alternatives were either poor or paid, and Vlad's GridPlayer 0.5.5 was the first open-source one that worked well. Alabaster started as my way to add the features I was missing, and to learn by building on his work.
+## What Alabaster adds
+
+Over upstream GridPlayer 0.5.5:
+
+- New cells start muted. Mute is volume 0%, and volume moves in steps of 3%.
+- A subtitle file dropped on a cell attaches to the video in that cell.
+- `Shift+L` toggles Loop This File and back to the cell's previous When
+  Finished action. `[` and `]` set the loop start and end.
+- Rotate to fit is optional and off by default. An orientation filter can
+  skip files whose shape does not match the cell.
+- Pictures play as timed slides. Folders follow Files to play: all media,
+  videos only, or images only.
+- Per-cell settings are saved in the `.gpls` playlist.
+- Its own settings folder (`GridPlayer-Alabaster`) and single-instance pipe,
+  and the Windows program file `Alabaster.exe`, so it runs next to upstream
+  GridPlayer.
+- Portable builds bundle VLC. ffmpeg, yt-dlp, and Deno are optional installs
+  (see [Optional tools](#optional-tools-not-bundled)).
+
+Details are in [What Alabaster changes](#what-alabaster-changes). Recent work,
+newest first, is in the [build log](docs/build-log.md).
+
+## How it's built
+
+XDevMatt plans and directs the work in plain text and by voice. Grok Build
+cloud agents and Grok Bot do most of the implementation: code, tests, docs,
+and the Windows portable build. XDevMatt reviews every merge. Upstream
+GridPlayer remains vzhd1701's project.
+
+**Why this exists.** I wanted a video wall player that did what I needed. The alternatives were either poor or paid, and vzhd1701's GridPlayer 0.5.5 was the first open-source one that worked well. Alabaster started as my way to add the features I was missing, and to learn by building on that work.
 
 **Testing wanted.** This is a release candidate. The most useful things to try: (1) load a mix of videos, audio and pictures into one grid; (2) remap a few keys and mouse buttons in Shortcuts; (3) save and reopen a `.gpls` playlist. Report problems on the [issues page](https://github.com/XDevMatt/alabaster-gridplayer/issues) after checking [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Credit and license
 
 GridPlayer Alabaster is a modified version of
-[GridPlayer](https://github.com/vzhd1701/gridplayer) 0.5.5 by Vlad
-(vzhd1701). Credit for GridPlayer, and for most of what this program does,
-goes to Vlad. Alabaster changes are by XDevMatt.
+[GridPlayer](https://github.com/vzhd1701/gridplayer) 0.5.5 by vzhd1701.
+Credit for GridPlayer, and for most of what this program does, goes to
+vzhd1701. Alabaster changes are by XDevMatt.
 
 - Licensed under the GNU General Public License version 3, the same as
   GridPlayer. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
@@ -56,6 +88,7 @@ The full documentation is in [`docs/`](docs/index.md) on `main`:
 | [Configuration and files](docs/reference/configuration.md) | Data folder, command line, playlists, per-cell profiles. |
 | [Plugins and streaming](docs/PLUGINS-AND-STREAMING.md) | yt-dlp, browser cookies, HLS/DASH, separate audio, SponsorBlock, SubtitleCat.com. |
 | [Known limitations](docs/KNOWN-LIMITATIONS.md) | What does not work or is rough. |
+| [Build log](docs/build-log.md) | Dated notes of recent work, newest first. |
 | [Future features](docs/FUTURE.md) | What is planned but not built. |
 
 ## What Alabaster changes
@@ -446,12 +479,6 @@ translations, and text added by Alabaster is English only.
   </tbody>
 </table>
 <!-- CROWDIN-CONTRIBUTORS-END -->
-
-## How it's made
-
-XDevMatt: where Matt (Monster Energy edition) and America-first Superintelligence (Grok Bot & Grok Build 4.7) stop pretending there's a clean line between them. Collaborative work, proudly hybrid.
-
-GridPlayer Alabaster is maintained by XDevMatt as a solo open-source project. Day-to-day design, coding, testing, packaging, and documentation are done with [Grok Build](https://grok.com/) (the coding agent, in the editor and on the machine) and [Grok Bot](https://grok.com/) (an assistant that works on its own computer). They are the development team for this fork: reading logs, landing fixes, writing tests, and preparing portable Windows builds. Upstream GridPlayer remains Vlad's (vzhd1701). Alabaster's changes are the work of this collaboration.
 
 ## License
 
