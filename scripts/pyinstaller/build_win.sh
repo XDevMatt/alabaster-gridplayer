@@ -25,13 +25,34 @@ REQUIREMENTS="$BUILD_DIR/requirements.txt"
 
 # curl-cffi has no 32-bit Windows wheel, and its sdist builds against a
 # libcurl DLL that nothing bundles, so yt-dlp goes without browser
-# impersonation in that build
+# impersonation in that build. The hash lines that belong to it go too,
+# or --require-hashes would refuse the file.
 if [ "$BUILD_ARCH" = "win32" ]; then
     REQUIREMENTS="$BUILD_DIR/requirements-win32.txt"
-    grep -v "^curl-cffi==" "$BUILD_DIR/requirements.txt" > "$REQUIREMENTS"
+    python - "$BUILD_DIR/requirements.txt" "$REQUIREMENTS" << 'PY'
+import sys
+from pathlib import Path
+
+source, dest = Path(sys.argv[1]), Path(sys.argv[2])
+kept = []
+skip = False
+for line in source.read_text(encoding="utf-8").splitlines(keepends=True):
+    stripped = line.strip()
+    starts_package = (
+        stripped
+        and not line.startswith((" ", "\t"))
+        and not stripped.startswith("#")
+        and not stripped.startswith("--hash")
+    )
+    if starts_package:
+        skip = stripped.startswith("curl-cffi==")
+    if not skip:
+        kept.append(line)
+dest.write_text("".join(kept), encoding="utf-8")
+PY
 fi
 
-pip install -r "$REQUIREMENTS"
+pip install --require-hashes -r "$REQUIREMENTS"
 pip install pyinstaller=="$PYINSTALLER_VERSION"
 
 # Copy icons to build dir
