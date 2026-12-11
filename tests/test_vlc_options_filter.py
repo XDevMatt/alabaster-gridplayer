@@ -25,6 +25,12 @@ def test_listener_flags_are_dropped():
     assert dropped == ["--avcodec-hw=any"]
 
 
+def test_short_interface_and_vlm_are_dropped():
+    assert filter_vlc_options(
+        ["-I=telnet", "-Ihttp", "--vlm-conf=/tmp/x", "--avcodec-hw=any"]
+    ) == ["--avcodec-hw=any"]
+
+
 def test_no_lua_is_forced_last():
     assert with_no_lua_last(["--no-lua", "--lua", "--quiet"])[-1] == "--no-lua"
     assert with_no_lua_last(["--quiet"])[-1] == "--no-lua"
