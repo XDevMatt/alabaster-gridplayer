@@ -53,7 +53,15 @@ PY
 fi
 
 pip install --require-hashes -r "$REQUIREMENTS"
-pip install pyinstaller=="$PYINSTALLER_VERSION"
+# Windows wheels plus the sdist. pip accepts the file it actually downloads.
+cat > "$BUILD_DIR/pyinstaller-req.txt" << EOF
+pyinstaller==${PYINSTALLER_VERSION} \\
+    --hash=sha256:46a3e30a118341a1ec20667a5a95aa7e0aa8c4fa129893c0151b3eb3f801a722 \\
+    --hash=sha256:500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b \\
+    --hash=sha256:31df3cc4261e804a53d358b7897c293ec8b88b167a7cca06c78018085c855f97 \\
+    --hash=sha256:05eb2f5615503e72939a7224d68b4aff572c6b0438ee4a17d0a4b481f399362d
+EOF
+pip install --require-hashes -r "$BUILD_DIR/pyinstaller-req.txt"
 
 # Copy icons to build dir
 cp "$RESOURCES_DIR/icons/main/sys/windows.ico" "$BUILD_DIR/main.ico"
@@ -79,6 +87,31 @@ if [ ! -d "$VLC_EMBED_SRC" ]; then
     if [ ! -f "$BUILD_DIR/vlc.zip" ]; then
         wget -q -O "$BUILD_DIR/vlc.zip.part" "$VLC_URL"
         mv "$BUILD_DIR/vlc.zip.part" "$BUILD_DIR/vlc.zip"
+    fi
+
+    # Published beside the zip as vlc-3.0.24-$BUILD_ARCH.zip.sha256
+    case "$BUILD_ARCH" in
+        win64) VLC_SHA256=fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323 ;;
+        win32) VLC_SHA256=8511356afd680817f3aea624c63032d0936f3d77b2175fb36c8fc16adf9744e8 ;;
+        *) echo "No VLC hash for $BUILD_ARCH" >&2; exit 1 ;;
+    esac
+    if ! python - "$BUILD_DIR/vlc.zip" "$VLC_SHA256" << 'PY'
+import hashlib
+import pathlib
+import sys
+
+path, expected = pathlib.Path(sys.argv[1]), sys.argv[2]
+digest = hashlib.sha256()
+with path.open("rb") as handle:
+    for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+        digest.update(chunk)
+got = digest.hexdigest()
+if got != expected:
+    sys.exit(f"VLC zip hash {got} != {expected}")
+PY
+    then
+        rm -f "$BUILD_DIR/vlc.zip"
+        exit 1
     fi
 
     unzip -oq "$BUILD_DIR/vlc.zip" -d "$BUILD_DIR"
