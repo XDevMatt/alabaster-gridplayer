@@ -806,9 +806,7 @@ if env.IS_WINDOWS:
 
         try:
             token = wintypes.HANDLE()
-            if not kernel32.OpenProcessToken(
-                process, TOKEN_QUERY, ctypes.byref(token)
-            ):
+            if not kernel32.OpenProcessToken(process, TOKEN_QUERY, ctypes.byref(token)):
                 return None
             try:
                 return _sid_of_token(token)

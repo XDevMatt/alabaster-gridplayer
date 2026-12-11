@@ -7,10 +7,12 @@ manual read of the instance pipe, playlist parser, URL resolution,
 subprocess calls, network clients, and file-association / command-line
 handling.
 
-Playback behavior was left alone except for two narrow guards (stream
-probes no longer open `file://`, and a playlist user-agent or referrer
-cannot carry a newline). Everything else below that would change
-playback is a recommendation.
+Playback behavior was left alone except for narrow guards: stream probes
+no longer open `file://` or follow a redirect off http, a playlist
+user-agent or referrer cannot carry a newline, and a playlist or list
+entry on another computer is dropped instead of opened. A drive letter
+mapped to a share still plays. There is no switch that puts UNC entries
+back. That trade-off is also in `docs/KNOWN-LIMITATIONS.md`.
 
 ## Tools
 
@@ -27,26 +29,34 @@ pin 6.22.3.
 
 ## Counts
 
-| Severity | Count | Fixed in this pass | Left |
+After the 11 December follow-up. The first pass had counted UNC-LIST as
+Medium and left it open; that row is High and fixed.
+
+| Severity | Count | Fixed | Left |
 | --- | --- | --- | --- |
-| High | 3 | 1 | 2 |
-| Medium | 2 | 1 | 1 |
-| Low | 4 | 1 | 3 |
-| Info | 8 | 0 | 8, all accepted or false positive |
+| High | 4 | 2 | 2 |
+| Medium | 2 | 2 | 0 |
+| Low | 8 | 6 | 2, both accepted with no code change |
+| Info | 8 | 0 | 8, accepted or false positive |
 
 ## Findings
 
 | ID | Severity | File | Status |
 | --- | --- | --- | --- |
-| BROTLI | High | `uv.lock` (`brotli`) | Fixed |
+| BROTLI | High | `uv.lock`, `pyproject.toml`, `justfile` | Fixed |
 | QT-WIN | High | `pyproject.toml` | Recommendation |
 | VLC-FLATPAK | High | `scripts/flatpak/libvlc/libvlc.yml` | Recommendation |
-| UNC-LIST | Medium | `gridplayer/utils/list_navigator.py`, `gridplayer/utils/list_files.py` | Recommendation |
+| UNC-LIST | High | `gridplayer/models/video_uri.py`, `gridplayer/utils/list_files.py` | Fixed |
 | PROBE | Medium | `gridplayer/utils/url_resolve/stream_detect.py` | Fixed |
+| PIPE-SID | Medium | `gridplayer/utils/single_instance.py` | Fixed |
 | HEADER | Low | `gridplayer/models/media_list.py`, `gridplayer/vlc_player/player_base.py` | Fixed |
-| PROXY | Low | `gridplayer/utils/stream_proxy/server.py` | Recommendation |
-| VLC-OPT | Low | `gridplayer/vlc_player/player_base.py` | Recommendation |
-| VLC-BOX | Low | `gridplayer/utils/vlc_options_filter.py` | Recommendation |
+| PROXY | Low | `gridplayer/utils/stream_proxy/server.py` | Accepted |
+| VLC-OPT | Low | `gridplayer/vlc_player/player_base.py` | Accepted |
+| VLC-BOX | Low | `gridplayer/utils/vlc_options_filter.py` | Fixed |
+| PIPE-READ | Low | `gridplayer/utils/single_instance.py` | Fixed |
+| PROBE-REDIRECT | Low | `gridplayer/utils/url_resolve/stream_detect.py` | Fixed |
+| PLAYLIST-SIZE | Low | `gridplayer/models/playlist.py` | Fixed |
+| HYGIENE | Low | `scripts/pyinstaller/build_win.sh`, `.github/workflows/security.yml` | Fixed |
 | VLC-WIN | Info | `scripts/pyinstaller/build_win.sh` | Accepted |
 | PYINST | Info | `scripts/pyinstaller/build_win.sh`, `build_mac.sh` | Accepted |
 | DEPS | Info | `uv.lock` | Accepted |
@@ -60,10 +70,13 @@ pin 6.22.3.
 
 `brotli` 1.2.0 (pulled in by yt-dlp) is CVE-2026-111497 / GHSA-9v8h-qqgm-4m35,
 an out-of-bounds write in the decoder, fixed in 1.2.1. A site the player
-fetches can send a Brotli body. The lock now pins 1.2.1. `brotlicffi`
-1.2.0.2 is the non-CPython build of the same library; the Windows
-portable build is CPython and installs `brotli`, and pip-audit did not
-report `brotlicffi`.
+fetches can send a Brotli body. `pyproject.toml` requires `brotli>=1.2.1`,
+the lock pins 1.2.1, and the Windows build installs `uv export --frozen`
+of that lock, with hashes. `brotlicffi` is the same decoder for
+non-CPython (`implementation_name != 'cpython'`), so the Windows
+portable build does not install it. GitLab lists the same advisory
+against `brotlicffi` 1.2.0.2. The lock now pins `brotlicffi` 1.2.1.0.
+pip-audit did not report `brotlicffi` on its own.
 
 ### QT-WIN, recommendation
 
@@ -75,7 +88,10 @@ CVE-2025-5455 (data-URL handling) as fixed in 5.15.19. Public 5.15
 backport notes also cover later issues, including CVE-2026-105943
 (NTLM target name in `QAuthenticator` on Windows). Swapping Qt is a
 playback and UI change, and there is no drop-in Windows wheel. Leave
-the pin until a Windows build of a later 5.15 exists.
+the pin until a Windows build of a later 5.15 exists. The follow-up
+read found no QtNetwork use. `QImageReader`, `QPixmap`, and
+`QSvgWidget` are used, so image parsers are the relevant surface.
+Whether the 5.15.2 wheel bundles OpenSSL 1.1.1 was not checked.
 
 ### VLC-FLATPAK, recommendation
 
@@ -98,18 +114,21 @@ That is the release the bulletin above tells people to upgrade to.
 portable zip's third-party note. The executable manifest asks for
 `asInvoker`.
 
-### UNC-LIST, recommendation
+### UNC-LIST, fixed
 
 Paste, drag-and-drop, and the single-instance pipe already refuse a
 path on another computer (`is_remote_share`) without stating it, because
 stating `\\host\share` on Windows can send a credential. A `.gpls`,
-M3U, PLS, or XSPF entry is not held to that rule. `entry_uri` turns
-`file://host/...` into a UNC path, and `is_item_there` /
-`Path.is_file()` runs while a cell walks a list. Skipping those paths
-would also skip a list the owner pointed at a NAS. Decide that on
-purpose: treat remote shares like links (do not stat them while
-searching for a missing file) and still hand the one the user plays to
-VLC, or keep today's behavior and document it.
+M3U, PLS, or XSPF entry was not held to that rule, and list walking
+called `Path.is_file()` on it. The first pass called this Medium and
+suggested still handing the played item to VLC. Lists auto-advance, so
+that would still contact the host. `parse_uri` now allows only
+`URL_ALLOWED_SCHEMES`, plus a local path or a `file://` URL on this
+computer. `\\host\share`, `//host/...`, `file://host/...`, and
+`smb://` are dropped at parse time and are not looked at while a list
+is loaded or walked. A mapped drive letter still plays. A NAS reached
+only by a UNC path in a playlist or list no longer opens. That is
+recorded in `docs/KNOWN-LIMITATIONS.md`. There is no bypass.
 
 ### PROBE, fixed
 
@@ -130,33 +149,34 @@ removed and the value stays one line, in `HttpHeaders` and again at the
 VLC option. Ordinary values, including a referrer that contains `:`,
 are unchanged.
 
-### PROXY, recommendation
+### PROXY, accepted
 
 The stream proxy listens on `127.0.0.1` and an ephemeral port. Simple
 streams put the upstream URL in the query string beside a session id.
-The id is a UUID derived from the process-local hash of the session
-object, so it is not something another process can guess. A process
-that can already read the URL VLC was given can change the `url`
-parameter and reuse that session, cookies included. Closing that means
-registering every upstream URL and refusing a query URL that was not
-registered. That is a playback path; it was not changed here.
+The id is `uuid3` of a random namespace and `hash(obj)`, so another
+process cannot guess it. There is no Host-header check. The socket is
+bound to loopback, so the Host header does not decide who can connect.
+A process that can already read the URL VLC was given can change the
+`url` parameter and reuse that session. Registering every upstream URL
+would be a playback change, and it was not made. The follow-up read
+agreed with that conclusion.
 
-### VLC-OPT, recommendation
+### VLC-OPT, accepted
 
-Header values are one line after HEADER, and `:` is left in them
-because a referrer is a URL. VLC's chain parser treats an unquoted
-comma, and in some call paths an unquoted colon, as syntax. Quoting
-the value would close that only if this libVLC unquotes it. A quote
-that VLC stores literally would break referrers. Confirm against the
-bundled 3.0.24 with a real-app run before quoting.
+Header values are one line after HEADER. The follow-up read found
+nothing further to exploit: each `add_option` is one string, and the
+newline and NUL are already gone. Quoting the value was not done,
+because a quote this libVLC stored literally would break referrer URLs.
 
-### VLC-BOX, recommendation
+### VLC-BOX, fixed
 
 `misc/vlc_options` drops listeners, `--sout`, and Lua, and the instance
-is started with `--no-lua`. Flags that write a file (`--demuxdump-file`
-and similar) are still accepted. The box is the owner's own settings.
-Extending the deny list needs a pass over the flags people actually
-use for decoding, so a real-app run should come with it.
+is started with `--no-lua`. `-I` (including `-I=http` and `-Ihttp`) and
+`--vlm-conf` are dropped too. An allowlist was not used: owners already
+set decoder flags such as `--avcodec-hw`, `--freetype-color`, and
+`--aout`, and an allowlist would have dropped those. Flags that write a
+file (`--demuxdump-file` and similar) are still accepted. The box is
+the owner's own settings, and it is not a playlist field.
 
 ### PYINST and DEPS, accepted
 
@@ -283,3 +303,29 @@ and the PyInstaller pin from the two build scripts, which must match),
 Bandit, gitleaks over full history, and CodeQL for Python.
 `.github/dependabot.yml` opens weekly updates for the `uv` ecosystem and
 for GitHub Actions, five pull requests at a time.
+
+## Follow-up, 11 December 2026
+
+Claude (Anthropic) reviewed this pull request read-only, through GitHub
+read access. Claude provides QA assurance only and contributes no code
+directly. The findings in that read are Claude's. The code that followed
+was written here, not by Claude.
+
+Agreed and fixed: UNC and `smb://` entries dropped at parse time, with
+no stat while loading or walking a list; the Windows pipe server's user
+SID checked after connect, a mismatch treated as no primary; one read
+deadline for a pipe client's whole message; stream-probe redirects
+re-checked and kept on http or https; `-I` and `--vlm-conf` added to the
+VLC options deny list; `brotli>=1.2.1` and a frozen hashed export so the
+Windows build installs the lock CI audits; SHA-256 on the VLC zip, the
+PyInstaller artifacts, and the gitleaks tarball, with checkout pinned by
+commit; `SECURITY.md`; a 512 MB cap on `Playlist.read` before the file
+is read; the Inkscape export path in `playlist_src.svg` no longer names
+a home directory. Upstream author credit was left as it is.
+
+Disagreed, and left: an allowlist of every VLC option, because it would
+drop decoder flags owners already use (see VLC-BOX). Quoting VLC header
+values, because the follow-up itself found no remaining exploit once
+each option is one string (see VLC-OPT). The stream-proxy conclusion
+stands (see PROXY). Qt 5.15.2 on Windows stays a recommendation (see
+QT-WIN). Flatpak libVLC 3.0.23 stays a recommendation (see VLC-FLATPAK).

@@ -1,8 +1,7 @@
 # Security
 
-Report a vulnerability privately through GitHub Security Advisories:
-
-https://github.com/XDevMatt/alabaster-gridplayer/security/advisories/new
+Report a vulnerability privately through
+[GitHub Security Advisories](https://github.com/XDevMatt/alabaster-gridplayer/security/advisories/new).
 
 Please do not open a public issue for a vulnerability that is not yet public.
 

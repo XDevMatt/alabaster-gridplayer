@@ -44,6 +44,11 @@ cloud agents and Grok Bot do most of the implementation: code, tests, docs,
 and the Windows portable build. XDevMatt reviews every merge. Upstream
 GridPlayer remains vzhd1701's project.
 
+QA includes an independent, read-only review by Claude (Anthropic), using
+read access to this GitHub repository. Claude provides QA assurance only
+and contributes no code directly. The 11 December 2026 follow-up on the
+security review is Claude's.
+
 **Why this exists.** I wanted a video wall player that did what I needed. The alternatives were either poor or paid, and vzhd1701's GridPlayer 0.5.5 was the first open-source one that worked well. Alabaster started as my way to add the features I was missing, and to learn by building on that work.
 
 **Testing wanted.** This is a release candidate. The most useful things to try: (1) load a mix of videos, audio and pictures into one grid; (2) remap a few keys and mouse buttons in Shortcuts; (3) save and reopen a `.gpls` playlist. Report problems on the [issues page](https://github.com/XDevMatt/alabaster-gridplayer/issues) after checking [Known limitations](docs/KNOWN-LIMITATIONS.md).
