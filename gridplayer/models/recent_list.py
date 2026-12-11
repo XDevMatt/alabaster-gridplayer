@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Generic, TypeVar
 
-from gridplayer.models.video_uri import VideoURI, parse_uri
+from gridplayer.models.video_uri import UnplayableUri, VideoURI, parse_uri
 
 T = TypeVar("T")
 
@@ -33,6 +33,13 @@ class RecentList(Generic[T]):
             self._list = self._list[:limit]
 
 
+def _recent_uri(uri):
+    try:
+        return parse_uri(str(uri))
+    except UnplayableUri:
+        return None
+
+
 class RecentListVideos(RecentList[VideoURI]):
     def __init__(self, uris: list[VideoURI] | None = None):
         super().__init__()
@@ -41,7 +48,9 @@ class RecentListVideos(RecentList[VideoURI]):
             return
 
         for uri in uris:
-            self._list.append(parse_uri(str(uri)))
+            parsed = _recent_uri(uri)
+            if parsed is not None:
+                self._list.append(parsed)
 
 
 class RecentListPlaylists(RecentList[Path]):

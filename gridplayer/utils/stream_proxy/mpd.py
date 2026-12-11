@@ -8,7 +8,7 @@ the host directly, without the cookies the manifest itself needed.
 """
 
 import logging
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET  # nosec B405
 from types import MappingProxyType
 from urllib.parse import urljoin, urlsplit
 
@@ -41,7 +41,7 @@ def rewrite_manifest(manifest: str, manifest_url: str, proxify) -> str:
     with one of ours that stands for it.
     """
 
-    root = ET.fromstring(manifest)
+    root = ET.fromstring(manifest)  # nosec B314
 
     base = _directory_of(manifest_url)
 

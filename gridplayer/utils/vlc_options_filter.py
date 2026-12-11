@@ -24,6 +24,7 @@ _BLOCKED_NAMES = frozenset(
         "--http-src",
         "--http-password",
         "--telnet-password",
+        "--vlm-conf",
     }
 )
 
@@ -39,6 +40,7 @@ _BLOCKED_PREFIXES = (
     "--rc-",
     "--satip",
     "--srt-",
+    "--vlm",
 )
 
 _BLOCKED_INTF = frozenset({"http", "https", "telnet", "rc", "lua", "luarc", "luahttp"})
@@ -76,6 +78,11 @@ def _is_blocked(opt: str) -> bool:
     if any(
         name_l == prefix or name_l.startswith(prefix) for prefix in _BLOCKED_PREFIXES
     ):
+        return True
+
+    # -I is --intf, including -I=http and the glued -Ihttp. An allowlist
+    # would drop decoder flags owners already set (--avcodec-hw, --aout).
+    if name_l == "-i" or (name_l.startswith("-i") and not name_l.startswith("--")):
         return True
 
     if name_l in {"--intf", "--extraintf", "--control"}:

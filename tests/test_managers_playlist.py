@@ -1389,6 +1389,15 @@ def test_playlist_parse_header_plus_json_uses_legacy_path():
     assert parsed.disable_overlay is None
 
 
+def test_playlist_read_refuses_a_file_over_the_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr("gridplayer.models.playlist.MAX_PLAYLIST_BYTES", 32)
+    path = tmp_path / "big.gpls"
+    path.write_text("#GRIDPLAYER\n" + ("x" * 100), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="larger than"):
+        Playlist.read(path)
+
+
 def test_playlist_read_strips_utf8_bom(tmp_path):
     path = tmp_path / "bom.gpls"
     body = Playlist(videos=[], disable_overlay=True).dumps()

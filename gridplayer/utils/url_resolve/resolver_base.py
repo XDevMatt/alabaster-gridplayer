@@ -1,5 +1,6 @@
 import logging
 from abc import ABC, abstractmethod
+from urllib.parse import urlsplit
 
 from gridplayer.models.chapter import Chapter
 from gridplayer.models.media_list import ItemDetails
@@ -86,6 +87,12 @@ class DirectResolver(ResolverBase):
 
     @property
     def is_live(self) -> bool:
+        # urllib opens file:// as a local file. A file URL is not an HTTP
+        # live stream; other schemes still go through the probe and fail
+        # it the way they did.
+        if urlsplit(self.url).scheme.lower() == "file":
+            return False
+
         try:
             return is_http_live_stream(self.url, session_headers=self.headers)
         except (OSError, BadURLException):

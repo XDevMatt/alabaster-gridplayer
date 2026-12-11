@@ -58,7 +58,7 @@ class VideoFrameDummy(VideoFrameVLC):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
-        self._color = QColor(random.choice(QColor.colorNames()))
+        self._color = QColor(random.choice(QColor.colorNames()))  # nosec B311
 
         self._fake_media_track = Media(
             length=FAKE_VIDEO_LENGTH,

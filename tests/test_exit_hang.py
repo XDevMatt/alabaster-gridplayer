@@ -217,7 +217,7 @@ class TestReadingThePipe:
         start = time.monotonic()
 
         with pytest.raises(TimeoutError):
-            si._read_pipe_exact(lambda: 0, lambda k: b"", 4, timeout=0.2)
+            si._read_pipe_exact(lambda: 0, lambda k: b"", 4, time.monotonic() + 0.2)
 
         assert time.monotonic() - start < 1.0
 
@@ -235,18 +235,18 @@ class TestReadingThePipe:
             del buffer[:k]
             return out
 
-        assert si._read_pipe_exact(peek, read, 4, timeout=2) == b"abcd"
+        assert si._read_pipe_exact(peek, read, 4, time.monotonic() + 2) == b"abcd"
 
     def test_a_client_gone_is_the_end(self):
         def peek():
             raise EOFError
 
         with pytest.raises(EOFError):
-            si._read_pipe_exact(peek, lambda k: b"", 4, timeout=2)
+            si._read_pipe_exact(peek, lambda k: b"", 4, time.monotonic() + 2)
 
     def test_a_read_of_nothing_is_the_end(self):
         with pytest.raises(EOFError):
-            si._read_pipe_exact(lambda: 4, lambda k: b"", 4, timeout=2)
+            si._read_pipe_exact(lambda: 4, lambda k: b"", 4, time.monotonic() + 2)
 
 
 @pytest.mark.skipif(not env.IS_WINDOWS, reason="Windows named pipe")

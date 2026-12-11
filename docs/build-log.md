@@ -3,6 +3,18 @@
 A dated log of work that is already in this repository. Newest first.
 Add an entry when something lands; do not list plans.
 
+## 2026-12-11 — security follow-up
+
+Claude (Anthropic) did an independent read-only review of the security
+pass, through GitHub read access. Claude provides QA assurance only and
+contributes no code directly. The findings from that read are Claude's.
+The code changes that followed are in the security-review branch: remote
+shares dropped from playlists and lists, the Windows instance pipe checked
+against this user's SID, one read deadline per pipe client, stream-probe
+redirects kept on http, short VLC interface flags dropped, the locked
+brotli installed by the Windows build, hashes on the VLC zip, PyInstaller,
+and gitleaks, `SECURITY.md`, and a 512 MB cap on `Playlist.read`.
+
 ## 2026-12-07 — release label, and two real-app scenarios
 
 - About, `--version`, and the startup log read `version` from

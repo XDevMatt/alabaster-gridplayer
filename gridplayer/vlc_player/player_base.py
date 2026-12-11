@@ -17,6 +17,7 @@ from gridplayer.models.audio_device import (
 )
 from gridplayer.models.audio_selection import AudioExternal, track_of_file
 from gridplayer.models.chapter import Chapter
+from gridplayer.models.media_list import single_line_header
 from gridplayer.models.subtitle_selection import SubtitleExternal
 from gridplayer.models.subtitle_selection import track_of_file as subtitle_track_of_file
 from gridplayer.params import env
@@ -2436,8 +2437,9 @@ def _http_header_options(headers) -> list[str]:
 
     for name, value in headers.items():
         option = HTTP_HEADER_OPTIONS.get(name.lower())
+        text = single_line_header(value) if isinstance(value, str) else None
 
-        if option is not None and value:
-            options.append(f":{option}={value}")
+        if option is not None and text:
+            options.append(f":{option}={text}")
 
     return options

@@ -3,6 +3,7 @@ import re
 import signal
 from contextlib import suppress
 from multiprocessing.process import active_children
+from pathlib import Path
 
 from gridplayer.params import env
 
@@ -65,3 +66,19 @@ def is_remote_share(uri: str) -> bool:
         return True
 
     return host not in _LOCAL_HOSTS
+
+
+def local_file_is_there(path: Path) -> bool:
+    """Whether a local file is there.
+
+    A path on another computer is reported missing and not looked at.
+    Looking is what sends a password hash to that computer.
+    """
+
+    if is_remote_share(os.fspath(path)):
+        return False
+
+    try:
+        return path.is_file()
+    except OSError:
+        return False

@@ -1,0 +1,12 @@
+title = "Alabaster"
+
+[extend]
+useDefault = true
+
+# generic-api-key stays on. It also matches the action map's shortcut
+# strings ("Shift+PgDown", "Shift+Alt+Down") in history. Only a line that
+# is itself a shortcut is skipped.
+[[allowlists]]
+description = "Keyboard shortcut strings in the action map"
+regexTarget = "line"
+regexes = ['''"key"\s*:\s*"(?:(?:Ctrl|Shift|Alt|Meta)\+)+[A-Za-z0-9]+"''']
