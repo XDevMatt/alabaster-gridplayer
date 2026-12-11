@@ -109,6 +109,54 @@ def test_a_direct_file_url_is_not_a_live_http_stream(mocker):
     opened.assert_not_called()
 
 
+def test_a_redirect_off_http_is_not_followed(serving):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            self.send_response(HTTPStatus.FOUND)
+            self.send_header("Location", "file:///etc/passwd")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, format, *args):
+            """Quiet."""
+
+    server = serving(ThreadingHTTPServer(("127.0.0.1", 0), Handler))
+    address, port = server.server_address
+
+    with pytest.raises(urllib.error.URLError):
+        _open_url(f"http://{address}:{port}/go")
+
+
+def test_a_redirect_that_stays_on_http_is_followed(serving):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            if self.path == "/go":
+                self.send_response(HTTPStatus.FOUND)
+                self.send_header("Location", "/ok")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+
+            body = b"ok"
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):
+            """Quiet."""
+
+    server = serving(ThreadingHTTPServer(("127.0.0.1", 0), Handler))
+    address, port = server.server_address
+
+    with _open_url(f"http://{address}:{port}/go") as response:
+        assert response.read() == b"ok"
+
+
 def test_another_scheme_still_fails_the_live_check(mocker):
     opened = mocker.patch(
         "gridplayer.utils.url_resolve.stream_detect.urllib.request.urlopen"

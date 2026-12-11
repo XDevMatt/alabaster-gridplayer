@@ -15,6 +15,19 @@ PLAYLIST_READ_LIMIT = 2 * 1024 * 1024
 PROBE_TIMEOUT_S = 30
 
 
+class _HttpOnlyRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only while it stays on http or https."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        if urllib.parse.urlsplit(target).scheme.lower() not in {"http", "https"}:
+            raise urllib.error.URLError("redirect left http")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_HttpOnlyRedirect)
+
+
 def _headers(session_headers: dict[str, str] | None) -> dict[str, str]:
     headers = {"User-Agent": DEFAULT_USER_AGENT}
     if session_headers:
@@ -43,8 +56,8 @@ def _open_url(url: str, session=None, session_headers=None, extra_headers=None):
         )
 
     request = urllib.request.Request(url, headers=headers)
-    # scheme checked above: http or https
-    return urllib.request.urlopen(request, timeout=PROBE_TIMEOUT_S)  # nosec B310
+    # scheme checked above, and again on each redirect: http or https only
+    return _OPENER.open(request, timeout=PROBE_TIMEOUT_S)  # nosec B310
 
 
 def _read_limited(response, limit: int) -> bytes:
