@@ -91,3 +91,7 @@ known to be rough. Read it before reporting a problem.
 - Network requests happen only for links you open, lists and thumbnails you
   load, the checks you run from Settings,
   SponsorBlock (when on), and SubtitleCat.com (when on and you click).
+- A playlist or media-list entry on another computer (`\\host\share`,
+  `//host/...`, `file://host/...`, `smb://`) is left out and not looked at.
+  A drive letter mapped to a share still plays. There is no switch that
+  turns those UNC entries back on.

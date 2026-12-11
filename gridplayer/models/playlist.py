@@ -14,7 +14,7 @@ from gridplayer.models.grid_state import GridState
 from gridplayer.models.media_list import ListItem, MediaList
 from gridplayer.models.subtitle_selection import SubtitleExternal
 from gridplayer.models.video import Video, migrate_aspect, migrate_end_action
-from gridplayer.models.video_uri import parse_uri, relativize_uri
+from gridplayer.models.video_uri import UnplayableUri, parse_uri, relativize_uri
 from gridplayer.params.settings_bindings import GRID_STATE_ATTR
 from gridplayer.params.static import (
     AddMode,
@@ -43,6 +43,7 @@ from gridplayer.params.static import (
 )
 from gridplayer.settings import Settings
 from gridplayer.utils.list_refresh import linked_items, uri_key
+from gridplayer.utils.misc import local_file_is_there
 
 logger = logging.getLogger(__name__)
 
@@ -416,16 +417,15 @@ class Playlist(BaseModel):
         for idx, uri in enumerate(_parse_video_paths(playlist_in)):
             video_args = video_params.get(idx, {})
 
-            video_args["uri"] = parse_uri(uri, base_dir)
-            _resolve_dir_root(video_args, base_dir)
-            _resolve_external_files(video_args, "external_audio", base_dir)
-            _resolve_file_selection(video_args, "audio_selection", base_dir)
-            _resolve_external_files(video_args, "external_subtitles", base_dir)
-            _resolve_file_selection(video_args, "subtitle_selection", base_dir)
-
             try:
+                video_args["uri"] = parse_uri(uri, base_dir)
+                _resolve_dir_root(video_args, base_dir)
+                _resolve_external_files(video_args, "external_audio", base_dir)
+                _resolve_file_selection(video_args, "audio_selection", base_dir)
+                _resolve_external_files(video_args, "external_subtitles", base_dir)
+                _resolve_file_selection(video_args, "subtitle_selection", base_dir)
                 videos.append(Video(**video_args))
-            except ValidationError as e:
+            except (ValidationError, UnplayableUri) as e:
                 logger.error(f"Failed to add video '{uri}'")  # noqa: TRY400
                 logger.debug(e)
 
@@ -564,7 +564,11 @@ def _parsed_video_uri(video_args: dict, base_dir: Path | None):
 
     uri = parse_uri(video_args["uri"], base_dir)
 
-    if video_args.get("read_as_list") and isinstance(uri, Path) and not uri.is_file():
+    if (
+        video_args.get("read_as_list")
+        and isinstance(uri, Path)
+        and not local_file_is_there(uri)
+    ):
         return str(uri)
 
     return uri
@@ -680,19 +684,22 @@ def _parse_json_lists(lists_in: Any, base_dir: Path | None) -> list[MediaList]:
             list_args = dict(list_args)
             items = list_args.get("items")
             if isinstance(items, list):
-                list_args["items"] = [_resolved_item(item, base_dir) for item in items]
+                list_args["items"] = [
+                    item
+                    for item in (_resolved_item(each, base_dir) for each in items)
+                    if item is not None
+                ]
             removed = list_args.get("removed")
             if isinstance(removed, list):
-                list_args["removed"] = [
-                    parse_uri(uri, base_dir) if isinstance(uri, str) else uri
-                    for uri in removed
-                ]
+                list_args["removed"] = _without_unplayable(removed, base_dir)
             source = list_args.get("source")
             if isinstance(source, dict) and isinstance(source.get("location"), str):
-                list_args["source"] = {
-                    **source,
-                    "location": parse_uri(source["location"], base_dir),
-                }
+                try:
+                    location = parse_uri(source["location"], base_dir)
+                except UnplayableUri:
+                    list_args.pop("source", None)
+                else:
+                    list_args["source"] = {**source, "location": location}
             lists.append(MediaList(**list_args))
         except (TypeError, ValidationError, ValueError) as e:
             logger.error(f"Failed to read the list '{list_args.get('name')}'")  # noqa: TRY400
@@ -703,9 +710,33 @@ def _parse_json_lists(lists_in: Any, base_dir: Path | None) -> list[MediaList]:
 
 def _resolved_item(item: Any, base_dir: Path | None) -> Any:
     if isinstance(item, dict) and isinstance(item.get("uri"), str):
-        return {**item, "uri": parse_uri(item["uri"], base_dir)}
+        try:
+            return {**item, "uri": parse_uri(item["uri"], base_dir)}
+        except UnplayableUri:
+            logger.info("Left out a list item on another computer or of another kind")
+            return None
 
     return item
+
+
+def _parsed_or_none(uri, base_dir: Path | None):
+    try:
+        return parse_uri(str(uri), base_dir)
+    except UnplayableUri:
+        logger.info("Left out a path on another computer")
+        return None
+
+
+def _without_unplayable(uris: list, base_dir: Path | None) -> list:
+    kept = []
+
+    for uri in uris:
+        parsed = uri if not isinstance(uri, str) else _parsed_or_none(uri, base_dir)
+
+        if parsed is not None:
+            kept.append(parsed)
+
+    return kept
 
 
 def _parse_json_bookmarks(entries_in: Any, base_dir: Path | None) -> list:
@@ -736,7 +767,7 @@ def _parse_json_bookmarks(entries_in: Any, base_dir: Path | None) -> list:
             if isinstance(uri, str):
                 entry_args["uri"] = parse_uri(uri, base_dir)
             entries.append(FileBookmarks(**entry_args))
-        except (TypeError, ValidationError, ValueError) as e:
+        except (TypeError, ValidationError, ValueError, UnplayableUri) as e:
             logger.error(f"Failed to read the bookmarks of '{uri}'")  # noqa: TRY400
             logger.debug(e)
 
@@ -774,7 +805,10 @@ def _resolve_dir_root(video_args: dict, base_dir: Path | None) -> None:
     dir_root = video_args.get("dir_root")
 
     if isinstance(dir_root, str):
-        video_args["dir_root"] = parse_uri(dir_root, base_dir)
+        try:
+            video_args["dir_root"] = parse_uri(dir_root, base_dir)
+        except UnplayableUri:
+            video_args.pop("dir_root", None)
 
 
 def _dump_file_selection(
@@ -796,7 +830,10 @@ def _resolve_file_selection(video_args: dict, key: str, base_dir: Path | None) -
     if not isinstance(selection, dict) or selection.get("kind") != "external":
         return
 
-    selection["file"] = parse_uri(str(selection["file"]), base_dir)
+    try:
+        selection["file"] = parse_uri(str(selection["file"]), base_dir)
+    except UnplayableUri:
+        video_args.pop(key, None)
 
 
 def _resolve_external_files(video_args: dict, key: str, base_dir: Path | None) -> None:
@@ -805,7 +842,11 @@ def _resolve_external_files(video_args: dict, key: str, base_dir: Path | None) -
     if not files:
         return
 
-    video_args[key] = [parse_uri(str(file_path), base_dir) for file_path in files]
+    video_args[key] = [
+        parsed
+        for parsed in (_parsed_or_none(file_path, base_dir) for file_path in files)
+        if parsed is not None
+    ]
 
 
 def _dump_uri(uri: Path | str, relative: bool, base_dir: Path | None) -> str:
@@ -824,38 +865,48 @@ def _resolve_snapshot_uris(
         return
 
     for snapshot in snapshots.values():
+        kept_videos = []
+
         for video in snapshot.videos:
-            if isinstance(video.uri, str):
-                video.uri = parse_uri(video.uri, base_dir)
+            try:
+                if isinstance(video.uri, str):
+                    video.uri = parse_uri(video.uri, base_dir)
 
-            if video.dir_root is not None:
-                video.dir_root = Path(parse_uri(str(video.dir_root), base_dir))
+                if video.dir_root is not None:
+                    video.dir_root = Path(parse_uri(str(video.dir_root), base_dir))
 
-            if video.external_audio:
-                video.external_audio = [
-                    Path(parse_uri(str(file_path), base_dir))
-                    for file_path in video.external_audio
-                ]
+                if video.external_audio:
+                    video.external_audio = [
+                        Path(parse_uri(str(file_path), base_dir))
+                        for file_path in video.external_audio
+                    ]
 
-            if video.external_subtitles:
-                video.external_subtitles = [
-                    Path(parse_uri(str(file_path), base_dir))
-                    for file_path in video.external_subtitles
-                ]
+                if video.external_subtitles:
+                    video.external_subtitles = [
+                        Path(parse_uri(str(file_path), base_dir))
+                        for file_path in video.external_subtitles
+                    ]
 
-            selection = video.audio_selection
+                selection = video.audio_selection
 
-            if isinstance(selection, AudioExternal):
-                video.audio_selection = selection.model_copy(
-                    update={"file": Path(parse_uri(str(selection.file), base_dir))}
-                )
+                if isinstance(selection, AudioExternal):
+                    video.audio_selection = selection.model_copy(
+                        update={"file": Path(parse_uri(str(selection.file), base_dir))}
+                    )
 
-            subtitles = video.subtitle_selection
+                subtitles = video.subtitle_selection
 
-            if isinstance(subtitles, SubtitleExternal):
-                video.subtitle_selection = subtitles.model_copy(
-                    update={"file": Path(parse_uri(str(subtitles.file), base_dir))}
-                )
+                if isinstance(subtitles, SubtitleExternal):
+                    video.subtitle_selection = subtitles.model_copy(
+                        update={"file": Path(parse_uri(str(subtitles.file), base_dir))}
+                    )
+            except UnplayableUri:
+                logger.info("Left out a snapshot entry on another computer")
+                continue
+
+            kept_videos.append(video)
+
+        snapshot.videos = kept_videos
 
 
 def _relativize_snapshot_uris(

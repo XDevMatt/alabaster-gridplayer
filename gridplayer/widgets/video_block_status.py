@@ -14,6 +14,7 @@ from gridplayer.dialogs.error_details import (
     code_rows,
 )
 from gridplayer.utils.list_errors import ReadErrorKind
+from gridplayer.utils.misc import is_remote_share
 from gridplayer.utils.qt import translate
 from gridplayer.utils.video_errors import (
     ShownError,
@@ -56,7 +57,7 @@ class StatusControl(VideoBlockPart):
         uri = self._block.video_params.uri
 
         if self._block.video_params.is_local_file:
-            if not uri.exists():
+            if is_remote_share(str(uri)) or not uri.exists():
                 return file_error(ReadErrorKind.MISSING, uri)
 
             return player_error(message, vlc_lines)

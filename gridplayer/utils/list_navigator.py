@@ -16,6 +16,7 @@ from gridplayer.params.static import ListEndAction
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.utils.bookmarks import file_key
 from gridplayer.utils.folder_navigator import FolderStep
+from gridplayer.utils.misc import local_file_is_there
 from gridplayer.utils.next_file import (
     MAX_MISSING_FILES,
     ShuffleBag,
@@ -37,10 +38,7 @@ def is_item_there(item: ListItem) -> bool:
     if not isinstance(item.uri, Path):
         return True
 
-    try:
-        return item.uri.is_file()
-    except OSError:
-        return False
+    return local_file_is_there(item.uri)
 
 
 def list_place(

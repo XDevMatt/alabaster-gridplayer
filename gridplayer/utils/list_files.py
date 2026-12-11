@@ -17,7 +17,6 @@ import os
 import re
 import sys
 import urllib.parse
-import urllib.request
 import xml.etree.ElementTree as ET  # nosec B405
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,7 +28,7 @@ from gridplayer.models.media_list import (
     shared_http_headers,
     shared_item_shape,
 )
-from gridplayer.models.video_uri import URL_ALLOWED_SCHEMES, parse_uri
+from gridplayer.models.video_uri import UnplayableUri, parse_uri
 from gridplayer.params.extensions import (
     SUPPORTED_LIST_EXT,
     SUPPORTED_M3U_EXT,
@@ -38,6 +37,7 @@ from gridplayer.params.extensions import (
 )
 from gridplayer.utils.aspect_calc import parse_aspect_ratio
 from gridplayer.utils.list_progress import ReadingEnough
+from gridplayer.utils.misc import is_remote_share
 
 _log = logging.getLogger(__name__)
 
@@ -404,44 +404,33 @@ def parse_xspf(text: str, base_dir: Path | None) -> ReadList:
 
 def entry_uri(entry: str, base_dir: Path | None) -> Path | str | None:
     """Where an entry of a list is: a link, or a file, one written relative
-    to the list being where the list is. None for what is neither, or a
-    link of a kind there is no playing."""
+    to the list being where the list is. None for what is neither, a link
+    of a kind there is no playing, or a path on another computer. That
+    path is not looked at."""
 
     entry = entry.strip()
 
     if not entry:
         return None
 
-    if entry.lower().startswith("file:"):
-        return _file_url_path(entry)
-
-    if "://" in entry:
-        scheme = entry.split("://", 1)[0].lower()
-
-        if scheme not in URL_ALLOWED_SCHEMES:
-            _log.debug(f"List entry of a kind there is no playing: {entry}")
-            return None
-
-        return entry
+    if is_remote_share(entry):
+        _log.debug("List entry on another computer left out")
+        return None
 
     # one written relative to a list read from a link stays so: nowhere
-    # to find it from
-    if base_dir is None:
+    # to find it from. A remote share was already refused above.
+    if (
+        "://" not in entry
+        and not entry.lower().startswith("file:")
+        and base_dir is None
+    ):
         return Path(entry)
 
-    return parse_uri(entry, base_dir)
-
-
-def _file_url_path(entry: str) -> Path | None:
-    parsed = urllib.parse.urlparse(entry)
-
-    path = urllib.request.url2pathname(parsed.path)
-
-    if parsed.netloc and parsed.netloc.lower() != "localhost":
-        # a file on another machine: \\host\share\file
-        path = f"//{parsed.netloc}{urllib.parse.unquote(parsed.path)}"
-
-    return Path(path) if path else None
+    try:
+        return parse_uri(entry, base_dir)
+    except UnplayableUri:
+        _log.debug(f"List entry of a kind there is no playing: {entry}")
+        return None
 
 
 def _item(uri: Path | str, fields: dict) -> ListItem:
