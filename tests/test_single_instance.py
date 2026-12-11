@@ -2,6 +2,7 @@
 
 import os
 import pickle
+import socket
 import threading
 import time
 import uuid
@@ -98,6 +99,34 @@ def test_allowed_url_is_kept():
     assert si.validate_open_items(["https://example.com/a.mp4"]) == [
         "https://example.com/a.mp4"
     ]
+
+
+def test_header_and_body_share_one_deadline():
+    seen = []
+
+    class Client:
+        def recv_exact(self, n, deadline):
+            seen.append(deadline)
+            if len(seen) == 1:
+                return (2).to_bytes(4, "big")
+            return b"{}"
+
+    assert si._recv_payload(Client()) == b"{}"
+    assert seen[0] == seen[1]
+
+
+def test_a_read_past_the_deadline_waits_no_further():
+    left, right = socket.socketpair()
+    client = si._UnixSocketClient(left)
+
+    try:
+        started = time.monotonic()
+        with pytest.raises(TimeoutError):
+            client.recv_exact(4, started - 1)
+        assert time.monotonic() - started < 0.5
+    finally:
+        client.close()
+        right.close()
 
 
 def test_the_same_sid_is_this_user():

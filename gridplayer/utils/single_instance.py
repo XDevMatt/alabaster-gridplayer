@@ -473,7 +473,9 @@ def _peer_pid(client) -> int | None:
 
 
 def _recv_payload(client) -> bytes:
-    header = _recv_exact(client, LENGTH_BYTES)
+    # One deadline for the whole message. A byte at a time must not reset it.
+    deadline = time.monotonic() + CLIENT_READ_TIMEOUT_S
+    header = _recv_exact(client, LENGTH_BYTES, deadline)
     if header[0] == PICKLE_PREFIX:
         raise ProtocolError("pickle is not accepted")
 
@@ -481,11 +483,11 @@ def _recv_payload(client) -> bytes:
     if length < 1 or length > MAX_PAYLOAD_BYTES:
         raise ProtocolError("invalid payload length")
 
-    return _recv_exact(client, length)
+    return _recv_exact(client, length, deadline)
 
 
-def _recv_exact(client, n: int) -> bytes:
-    return client.recv_exact(n)
+def _recv_exact(client, n: int, deadline: float) -> bytes:
+    return client.recv_exact(n, deadline)
 
 
 def _send_bytes(client, data: bytes) -> None:
@@ -498,16 +500,15 @@ def _connect_client(name: str):
     return _UnixSocketClient.connect(name)
 
 
-def _read_pipe_exact(peek, read, n: int, timeout: float) -> bytes:
-    """n bytes from a pipe, given up on after timeout seconds of waiting.
+def _read_pipe_exact(peek, read, n: int, deadline: float) -> bytes:
+    """n bytes from a pipe, given up on once deadline (monotonic time) passes.
 
     peek() is how many bytes can be read right now (EOFError once the other
     end is gone); read(k) reads k of them, which then cannot block. A
     synchronous Windows pipe read cannot be given a timeout itself, so the
-    wait happens here instead.
+    wait happens here instead. The deadline is the message's, not this read's.
     """
 
-    deadline = time.monotonic() + timeout
     chunks = bytearray()
 
     while len(chunks) < n:
@@ -584,10 +585,22 @@ class _UnixSocketClient:
             raise
         return cls(sock)
 
-    def recv_exact(self, n: int) -> bytes:
+    def recv_exact(self, n: int, deadline: float | None = None) -> bytes:
+        if deadline is None:
+            deadline = time.monotonic() + CLIENT_READ_TIMEOUT_S
+
         chunks = bytearray()
         while len(chunks) < n:
-            piece = self._sock.recv(n - len(chunks))
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("pipe client sent nothing in time")
+
+            self._sock.settimeout(remaining)
+            try:
+                piece = self._sock.recv(n - len(chunks))
+            except TimeoutError as e:
+                raise TimeoutError("pipe client sent nothing in time") from e
+
             if not piece:
                 raise EOFError
             chunks.extend(piece)
@@ -926,8 +939,10 @@ if env.IS_WINDOWS:
 
             return cls(handle, peer_pid=peer_pid)
 
-        def recv_exact(self, n: int) -> bytes:
-            return _read_pipe_exact(self._peek, self._read, n, CLIENT_READ_TIMEOUT_S)
+        def recv_exact(self, n: int, deadline: float | None = None) -> bytes:
+            if deadline is None:
+                deadline = time.monotonic() + CLIENT_READ_TIMEOUT_S
+            return _read_pipe_exact(self._peek, self._read, n, deadline)
 
         def _peek(self) -> int:
             available = wintypes.DWORD(0)
