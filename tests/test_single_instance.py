@@ -100,6 +100,44 @@ def test_allowed_url_is_kept():
     ]
 
 
+def test_the_same_sid_is_this_user():
+    assert si.same_pipe_user("S-1-5-21-1", "S-1-5-21-1")
+
+
+def test_a_different_sid_is_not_this_user():
+    assert not si.same_pipe_user("S-1-5-21-1", "S-1-5-21-2")
+    assert not si.same_pipe_user(None, "S-1-5-21-1")
+    assert not si.same_pipe_user("S-1-5-21-1", None)
+
+
+def test_a_pipe_owned_by_someone_else_is_not_the_primary(monkeypatch):
+    closed = []
+    sent = []
+    client = type("Client", (), {"close": lambda self: closed.append(1)})()
+
+    monkeypatch.setattr(si, "is_other_instance_running", lambda: True)
+    monkeypatch.setattr(si, "_connect_to_primary", lambda deadline: client)
+    monkeypatch.setattr(si, "_primary_is_ours", lambda connected: False)
+    monkeypatch.setattr(si, "_send_bytes", lambda *args: sent.append(args))
+
+    assert si.is_delegated_to_primary(["gridplayer", r"C:\clips\a.mp4"]) is False
+    assert sent == []
+    assert closed == [1]
+
+
+def test_a_pipe_owned_by_this_user_is_handed_the_files(monkeypatch):
+    sent = []
+    client = type("Client", (), {"close": lambda self: None, "peer_pid": 4})()
+
+    monkeypatch.setattr(si, "is_other_instance_running", lambda: True)
+    monkeypatch.setattr(si, "_connect_to_primary", lambda deadline: client)
+    monkeypatch.setattr(si, "_primary_is_ours", lambda connected: True)
+    monkeypatch.setattr(si, "_send_bytes", lambda *args: sent.append(args))
+
+    assert si.is_delegated_to_primary(["gridplayer", "https://example.com/a.mp4"])
+    assert sent
+
+
 def test_disallowed_scheme_is_dropped():
     assert si.validate_open_items(["file:///C:/Windows/notepad.exe"]) == []
     assert si.validate_open_items(["smb://host/share/a.mp4"]) == []
