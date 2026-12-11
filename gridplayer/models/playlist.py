@@ -50,6 +50,9 @@ logger = logging.getLogger(__name__)
 FORMAT_ID = "gridplayer-playlist"
 FORMAT_VERSION = 1
 
+# The same ceiling as a media list file, checked before the bytes are read.
+MAX_PLAYLIST_BYTES = 512 * 1024 * 1024
+
 VideosList = list[Video]
 
 
@@ -217,7 +220,15 @@ class Playlist(BaseModel):
 
     @classmethod
     def read(cls, filename: Path | str) -> "Playlist":
-        playlist_txt = Path(filename).read_text(encoding="utf-8-sig")
+        path = Path(filename)
+        size = path.stat().st_size
+
+        if size > MAX_PLAYLIST_BYTES:
+            raise ValueError(
+                f"Playlist is larger than {MAX_PLAYLIST_BYTES // 2**20} MB"
+            )
+
+        playlist_txt = path.read_text(encoding="utf-8-sig")
         return cls.parse(playlist_txt, base_dir=_playlist_base_dir(filename))
 
     @classmethod
