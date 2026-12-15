@@ -371,6 +371,8 @@ Agreed and fixed:
   `KNOWN-LIMITATIONS` no longer says UNC entries are "not looked at".
   They are left out, and the path is not queried.
 
-Nothing in the re-review was rejected. Qt 5.15.2 on Windows and Flatpak
-libVLC 3.0.23 stay recommendations. The optional pipe client QoS flag
-is a separate change.
+`CreateFileW` on the pipe client sets
+`SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION`, so a squatter cannot
+impersonate this process. That was the optional hardening in the
+re-review. Nothing in the re-review was rejected. Qt 5.15.2 on Windows
+and Flatpak libVLC 3.0.23 stay recommendations.

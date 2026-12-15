@@ -64,6 +64,13 @@ DELEGATE_TIMEOUT_S = 20.0
 DELEGATE_RETRY_S = 0.05
 # connections the socket holds before the player gets to them
 UNIX_BACKLOG = 128
+# CreateFileW flags for the pipe client. SECURITY_SQOS_PRESENT makes the
+# following bits a security quality of service. SECURITY_IDENTIFICATION
+# lets the server identify this process and not impersonate it, so a
+# squatter on the pipe name cannot act as us.
+SECURITY_SQOS_PRESENT = 0x00100000
+SECURITY_IDENTIFICATION = 0x00010000
+PIPE_CLIENT_FLAGS = SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION
 
 _log = logging.getLogger(__name__)
 
@@ -909,7 +916,7 @@ if env.IS_WINDOWS:
                 0,
                 None,
                 OPEN_EXISTING,
-                0,
+                PIPE_CLIENT_FLAGS,
                 None,
             )
             if handle == INVALID_HANDLE_VALUE:
@@ -924,7 +931,7 @@ if env.IS_WINDOWS:
                         0,
                         None,
                         OPEN_EXISTING,
-                        0,
+                        PIPE_CLIENT_FLAGS,
                         None,
                     )
                 if handle == INVALID_HANDLE_VALUE:

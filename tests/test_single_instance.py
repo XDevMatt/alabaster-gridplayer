@@ -167,6 +167,14 @@ def test_a_pipe_owned_by_this_user_is_handed_the_files(monkeypatch):
     assert sent
 
 
+def test_pipe_client_asks_only_to_be_identified():
+    assert si.SECURITY_SQOS_PRESENT == 0x00100000
+    assert si.SECURITY_IDENTIFICATION == 0x00010000
+    assert si.PIPE_CLIENT_FLAGS == (
+        si.SECURITY_SQOS_PRESENT | si.SECURITY_IDENTIFICATION
+    )
+
+
 def test_disallowed_scheme_is_dropped():
     assert si.validate_open_items(["file:///C:/Windows/notepad.exe"]) == []
     assert si.validate_open_items(["smb://host/share/a.mp4"]) == []
