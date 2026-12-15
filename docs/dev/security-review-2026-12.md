@@ -351,7 +351,7 @@ Agreed and fixed:
   That is written in `docs/KNOWN-LIMITATIONS.md`.
 - PyInstaller's dependencies are in the hashed requirements file.
   `pip install --require-hashes` of PyInstaller alone fails in a clean
-  environment.   CI installs the full list in a new venv on Linux,
+  environment. CI installs the full list in a new venv on Linux,
   Windows, and macOS.
 - `build.yml` and `test.yml` pin every action to a commit, with the tag
   in a comment.
