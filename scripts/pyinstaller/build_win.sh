@@ -83,7 +83,10 @@ if [ ! -d "$VLC_EMBED_SRC" ]; then
         mv "$BUILD_DIR/vlc.zip.part" "$BUILD_DIR/vlc.zip"
     fi
 
-    # Published beside the zip as vlc-3.0.24-$BUILD_ARCH.zip.sha256
+    # Copied from vlc-3.0.24-$BUILD_ARCH.zip.sha256 on get.videolan.org,
+    # the same host that serves the zip. Rechecked 2026-12-15. A detached
+    # signature, vlc-3.0.24-win64.zip.asc, is published beside the 64-bit
+    # zip; this script checks the SHA-256, not that signature.
     case "$BUILD_ARCH" in
         win64) VLC_SHA256=fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323 ;;
         win32) VLC_SHA256=8511356afd680817f3aea624c63032d0936f3d77b2175fb36c8fc16adf9744e8 ;;

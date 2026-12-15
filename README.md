@@ -46,8 +46,8 @@ GridPlayer remains vzhd1701's project.
 
 QA includes an independent, read-only review by Claude (Anthropic), using
 read access to this GitHub repository. Claude provides QA assurance only
-and contributes no code directly. The 11 December 2026 follow-up on the
-security review is Claude's.
+and contributes no code directly. The findings in the 11 December 2026
+and 15 December 2026 reads came from Claude. The code changes did not.
 
 **Why this exists.** I wanted a video wall player that did what I needed. The alternatives were either poor or paid, and vzhd1701's GridPlayer 0.5.5 was the first open-source one that worked well. Alabaster started as my way to add the features I was missing, and to learn by building on that work.
 

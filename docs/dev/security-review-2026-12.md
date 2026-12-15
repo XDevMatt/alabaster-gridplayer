@@ -125,10 +125,12 @@ suggested still handing the played item to VLC. Lists auto-advance, so
 that would still contact the host. `parse_uri` now allows only
 `URL_ALLOWED_SCHEMES`, plus a local path or a `file://` URL on this
 computer. `\\host\share`, `//host/...`, `file://host/...`, and
-`smb://` are dropped at parse time and are not looked at while a list
-is loaded or walked. A mapped drive letter still plays. A NAS reached
-only by a UNC path in a playlist or list no longer opens. That is
-recorded in `docs/KNOWN-LIMITATIONS.md`. There is no bypass.
+`smb://` are dropped at parse time. Loading and walking a list do not
+stat them. A mapped drive letter still plays. A NAS reached only by a
+UNC path in a playlist or list no longer opens. That is recorded in
+`docs/KNOWN-LIMITATIONS.md`. The 15 December re-review found that
+`\\.\UNC\...` and `\\?\GLOBALROOT\Device\Mup\...` still passed. Those
+forms are refused too.
 
 ### PROBE, fixed
 
@@ -329,3 +331,46 @@ values, because the follow-up itself found no remaining exploit once
 each option is one string (see VLC-OPT). The stream-proxy conclusion
 stands (see PROXY). Qt 5.15.2 on Windows stays a recommendation (see
 QT-WIN). Flatpak libVLC 3.0.23 stays a recommendation (see VLC-FLATPAK).
+
+## Re-review, 15 December 2026
+
+Claude reviewed commit a12eeed, again read-only. The findings are
+Claude's. The code below was written here.
+
+Agreed and fixed:
+
+- `\\.\` and `\\?\` are local only when they name a drive letter
+  (`X:\`). `UNC\`, `GLOBALROOT`, `Device\Mup`, a leading `\??\`, and
+  `file:////./UNC/...` are refused. A named pipe under `\\.\` is refused
+  too: the rule is "drive letter only", not "anything that is not a
+  share". The old paste test that treated `\\.\pipe\x` as local was
+  updated to that rule.
+- `file://[abc` makes `urlparse` raise `ValueError`. That drops the one
+  entry in an M3U and in a `.gpls`. The rest of the list stays.
+- A playlist opened from a UNC path has its relative entries refused.
+  That is written in `docs/KNOWN-LIMITATIONS.md`.
+- PyInstaller's dependencies are in the hashed requirements file.
+  `pip install --require-hashes` of PyInstaller alone fails in a clean
+  environment. CI installs the full list in a new venv on Linux and
+  Windows.
+- `build.yml` and `test.yml` pin every action to a commit, with the tag
+  in a comment.
+- The VLC zip SHA-256 values were compared again on 15 December 2026
+  with `vlc-3.0.24-win64.zip.sha256` and `vlc-3.0.24-win32.zip.sha256`
+  on get.videolan.org. They match. Those files are served from the same
+  host as the zip, so they are not a second source. The 64-bit zip
+  itself was downloaded and its SHA-256 matches the pin. Its detached
+  signature `vlc-3.0.24-win64.zip.asc` verifies against the VideoLAN
+  Release Signing Key 2026 (`A341 FD76 84DB C1FF D69B C25A 1D77 C0AE
+  835B 911E`), fetched from the Ubuntu keyserver. That key has no
+  trusted certification here, so the check shows the zip matches the
+  signature of that key, not that the key is VideoLAN's. The 32-bit zip
+  was compared with its `.sha256` file only. `build_win.sh` checks the
+  SHA-256, not the signature.
+- The README no longer says the December follow-up "is Claude's".
+  `KNOWN-LIMITATIONS` no longer says UNC entries are "not looked at".
+  They are left out, and the path is not queried.
+
+Nothing in the re-review was rejected. Qt 5.15.2 on Windows and Flatpak
+libVLC 3.0.23 stay recommendations. The optional pipe client QoS flag
+is a separate change.
