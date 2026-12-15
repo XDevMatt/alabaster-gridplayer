@@ -60,6 +60,8 @@ class TestShares:
             "//host/share/a.mp4",
             r"\\10.0.0.5\share\a.mp4",
             r"\\?\UNC\host\share\a.mp4",
+            r"\\.\UNC\evil\share\a.mp4",
+            r"\\.\pipe\x",
         ],
     )
     def test_on_another_computer(self, path):
@@ -70,7 +72,7 @@ class TestShares:
         [
             r"C:\Videos\a.mp4",
             r"\\?\C:\Videos\a.mp4",
-            r"\\.\pipe\x",
+            r"\\.\C:\Videos\a.mp4",
             r"\\localhost\c$\a.mp4",
             "a.mp4",
         ],

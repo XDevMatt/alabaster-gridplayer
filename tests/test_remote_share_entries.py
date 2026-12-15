@@ -21,6 +21,14 @@ SHARES = [
     "file://host/share/a.mp4",
     "smb://host/share/a.mp4",
     r"\\?\UNC\host\share\a.mp4",
+    r"\\.\UNC\evil\share\a.mp4",
+    r"\\?\GLOBALROOT\Device\Mup\evil\share\a.mp4",
+    r"\\?\Device\Mup\evil\share\a.mp4",
+    r"\??\UNC\host\share\a.mp4",
+    r"\??\GLOBALROOT\Device\Mup\evil\share\a.mp4",
+    "//./UNC/evil/s/a.mp4",
+    "file:////./UNC/evil/s/a.mp4",
+    "file://./UNC/evil/s/a.mp4",
 ]
 
 
@@ -53,6 +61,17 @@ class TestParseUri:
 
         assert not is_remote_share(r"Z:\clips\a.mp4")
         assert parse_uri(r"Z:\clips\a.mp4") == Path(r"Z:\clips\a.mp4").absolute()
+
+    @pytest.mark.parametrize(
+        "path",
+        [r"\\?\C:\Videos\a.mp4", r"\\.\C:\Videos\a.mp4", r"\??\C:\Videos\a.mp4"],
+    )
+    def test_a_device_path_to_a_drive_is_local(self, path):
+        assert not is_remote_share(path)
+
+    def test_a_relative_name_beside_a_share_is_refused(self):
+        with pytest.raises(UnplayableUri):
+            parse_uri("a.mp4", base_dir=Path(r"\\nas\videos"))
 
     def test_an_allowed_link_is_kept(self):
         assert parse_uri("https://example.com/a.mp4") == "https://example.com/a.mp4"
@@ -119,6 +138,35 @@ class TestPlaylist:
         )
 
         assert [video.uri for video in playlist.videos] == ["http://example.com/a.mp4"]
+
+    def test_a_broken_file_url_drops_that_line_only(self):
+        playlist = Playlist.parse(
+            "#GRIDPLAYER\nfile://[abc\nhttp://example.com/a.mp4\n"
+        )
+
+        assert [video.uri for video in playlist.videos] == ["http://example.com/a.mp4"]
+
+    def test_a_broken_file_url_in_json_drops_that_entry_only(self):
+        text = json.dumps(
+            {
+                "format": FORMAT_ID,
+                "version": 1,
+                "videos": [
+                    {"uri": "file://[abc"},
+                    {"uri": "https://example.com/a.mp4"},
+                ],
+            }
+        )
+
+        playlist = Playlist.parse(text)
+
+        assert [video.uri for video in playlist.videos] == ["https://example.com/a.mp4"]
+
+
+def test_a_broken_file_url_does_not_abort_an_m3u():
+    text = "#EXTM3U\nfile://[abc\nhttps://tv/1\n"
+
+    assert [item.uri for item in parse_m3u(text, BASE).items] == ["https://tv/1"]
 
 
 def test_walking_a_list_does_not_look_at_a_share(monkeypatch):

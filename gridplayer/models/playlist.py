@@ -436,7 +436,7 @@ class Playlist(BaseModel):
                 _resolve_external_files(video_args, "external_subtitles", base_dir)
                 _resolve_file_selection(video_args, "subtitle_selection", base_dir)
                 videos.append(Video(**video_args))
-            except (ValidationError, UnplayableUri) as e:
+            except (ValidationError, UnplayableUri, ValueError) as e:
                 logger.error(f"Failed to add video '{uri}'")  # noqa: TRY400
                 logger.debug(e)
 
@@ -723,7 +723,7 @@ def _resolved_item(item: Any, base_dir: Path | None) -> Any:
     if isinstance(item, dict) and isinstance(item.get("uri"), str):
         try:
             return {**item, "uri": parse_uri(item["uri"], base_dir)}
-        except UnplayableUri:
+        except (UnplayableUri, ValueError):
             logger.info("Left out a list item on another computer or of another kind")
             return None
 
@@ -733,7 +733,7 @@ def _resolved_item(item: Any, base_dir: Path | None) -> Any:
 def _parsed_or_none(uri, base_dir: Path | None):
     try:
         return parse_uri(str(uri), base_dir)
-    except UnplayableUri:
+    except (UnplayableUri, ValueError):
         logger.info("Left out a path on another computer")
         return None
 
@@ -778,7 +778,7 @@ def _parse_json_bookmarks(entries_in: Any, base_dir: Path | None) -> list:
             if isinstance(uri, str):
                 entry_args["uri"] = parse_uri(uri, base_dir)
             entries.append(FileBookmarks(**entry_args))
-        except (TypeError, ValidationError, ValueError, UnplayableUri) as e:
+        except (TypeError, ValidationError, ValueError) as e:
             logger.error(f"Failed to read the bookmarks of '{uri}'")  # noqa: TRY400
             logger.debug(e)
 
@@ -911,7 +911,7 @@ def _resolve_snapshot_uris(
                     video.subtitle_selection = subtitles.model_copy(
                         update={"file": Path(parse_uri(str(subtitles.file), base_dir))}
                     )
-            except UnplayableUri:
+            except (UnplayableUri, ValueError):
                 logger.info("Left out a snapshot entry on another computer")
                 continue
 

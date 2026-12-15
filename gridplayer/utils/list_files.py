@@ -428,7 +428,8 @@ def entry_uri(entry: str, base_dir: Path | None) -> Path | str | None:
 
     try:
         return parse_uri(entry, base_dir)
-    except UnplayableUri:
+    except (UnplayableUri, ValueError):
+        # ValueError: urlparse rejects a broken file:// line such as file://[abc
         _log.debug(f"List entry of a kind there is no playing: {entry}")
         return None
 

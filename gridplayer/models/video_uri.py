@@ -58,6 +58,10 @@ def parse_uri(uri: str, base_dir: Path | None = None):
     path = Path(text)
 
     if not path.is_absolute() and base_dir is not None:
+        # A relative name beside a playlist that itself lives on a share
+        # would be that share. Refuse it before the path is joined or looked at.
+        if is_remote_share(os.fspath(base_dir)):
+            raise UnplayableUri("remote share")
         # Collapse ".." without resolve(), so symlinks stay portable.
         path = Path(os.path.normpath(base_dir.absolute() / path))
     else:
@@ -73,10 +77,20 @@ def _local_file_url(text: str) -> Path:
     """A file:// URL on this computer. A host that is not this computer is
     refused, and no UNC path is built."""
 
-    parsed = urllib.parse.urlparse(text)
+    try:
+        parsed = urllib.parse.urlparse(text)
+    except ValueError as e:
+        raise UnplayableUri("bad file url") from e
+
     host = (parsed.hostname or "").lower()
 
     if host and host not in _LOCAL_FILE_HOSTS:
+        raise UnplayableUri("remote file")
+
+    # file:////./UNC/... has an empty host and a path that is still a share
+    if is_remote_share(parsed.path) or is_remote_share(
+        urllib.parse.unquote(parsed.path)
+    ):
         raise UnplayableUri("remote file")
 
     path = urllib.request.url2pathname(parsed.path)

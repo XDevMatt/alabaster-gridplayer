@@ -92,6 +92,11 @@ known to be rough. Read it before reporting a problem.
   load, the checks you run from Settings,
   SponsorBlock (when on), and SubtitleCat.com (when on and you click).
 - A playlist or media-list entry on another computer (`\\host\share`,
-  `//host/...`, `file://host/...`, `smb://`) is left out and not looked at.
-  A drive letter mapped to a share still plays. There is no switch that
-  turns those UNC entries back on.
+  `//host/...`, `file://host/...`, `smb://`, and the `\\.\UNC`,
+  `\\?\GLOBALROOT` and `\??\` spellings) is left out. The path is not
+  queried. A drive letter, including `\\?\C:\` and `\\.\C:\`, still plays,
+  and so does a letter mapped to a share. There is no switch that turns
+  UNC entries back on.
+- A playlist file that itself lives on a UNC path has its relative entries
+  refused. Those names would be files on that share. Put a drive letter
+  on the share, or write the entries as links, if they should open.
