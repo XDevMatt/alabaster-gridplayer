@@ -39,11 +39,11 @@ Grok Bot 1.7 or the Alabaster bot does this pass:
 
 - Check each claim against the code, not against the summary.
 - Confirm a fix in the built artifact, not only in the source. Compare
-  the build requirements with the lockfile. Inspect the zip, including
-  the installer and zip produced by
-  [PR #9](https://github.com/XDevMatt/alabaster-gridplayer/pull/9)'s
-  GitHub Actions build.
+  the build requirements with the lockfile. Inspect the installer and
+  zip from the GitHub Actions release build.
 - The reviewer who does G2 writes the Claude prompt for G3.
+- G2 runs again on every round of fixes, before the G4 re-review, not
+  only before G3.
 
 ## G3 Independent review
 
@@ -99,9 +99,13 @@ here.
 
 - Export frozen, hashed build dependencies (see PR #10: the Windows build
   must follow the lock, not a loose compile from `pyproject.toml`).
+- Hashed installs include every transitive dependency (for example
+  PyInstaller's own dependencies), proven by installing in a clean venv
+  and in CI.
 - SHA-256 every downloaded binary (see PR #10 and the review of the VLC
   zip, PyInstaller, and CI tool downloads).
-- Pin GitHub Actions by commit SHA.
+- Pin GitHub Actions by commit SHA in every workflow, especially
+  `build.yml`, which builds the shipped binary.
 - `SECURITY.md` is present (called out in the PR #10 review).
 - Scan the release zip for personal paths and secrets.
 - `BUILD.json` `source_commit` matches the commit that was built.
