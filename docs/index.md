@@ -35,6 +35,7 @@ without sharing settings.
 | Build it yourself | [Building from source](building.md) |
 | See recent work, newest first | [Build log](build-log.md) |
 | See what changed | [Changelog](changelog.md) |
+| See the usage-meter gallery | [Grok Bot usage](grok-bot-usage.md) |
 
 Short topic pages, one per feature, are listed on the
 [topic index](user-guide/index.md).
