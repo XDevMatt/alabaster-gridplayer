@@ -140,7 +140,7 @@ def open_folder(folder: Path) -> None:
 
 def _show_windows(place: Path, is_file: bool) -> None:
     if not is_file:
-        os.startfile(place)
+        os.startfile(place)  # nosec B606
         return
 
     ole32 = ctypes.WinDLL("ole32")
@@ -164,7 +164,7 @@ def _show_windows(place: Path, is_file: bool) -> None:
 
         if not item:
             _log.warning(f"The shell does not know {place}")
-            os.startfile(place.parent)
+            os.startfile(place.parent)  # nosec B606
             return
 
         try:
@@ -176,7 +176,7 @@ def _show_windows(place: Path, is_file: bool) -> None:
             _log.warning(
                 f"SHOpenFolderAndSelectItems failed with {result & 0xFFFFFFFF:#x}"
             )
-            os.startfile(place.parent)
+            os.startfile(place.parent)  # nosec B606
     finally:
         if is_com_joined:
             ole32.CoUninitialize()

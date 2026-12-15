@@ -1,0 +1,18 @@
+version: 2
+
+updates:
+  # uv.lock and pyproject.toml. PyInstaller is pinned in the build scripts
+  # and checked by the security workflow; it is not a lockfile dependency.
+  - package-ecosystem: uv
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5

@@ -516,7 +516,7 @@ class MediaInput:
         loop_start = self.video.loop_start or 0
         loop_end = self.video.loop_end or self.length
 
-        return random.randint(loop_start, loop_end)
+        return random.randint(loop_start, loop_end)  # nosec B311
 
 
 class NotPausedError(Exception):

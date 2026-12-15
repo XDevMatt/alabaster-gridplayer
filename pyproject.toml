@@ -45,6 +45,9 @@ dependencies = [
     # takes MSVC, and no marker can tell 32-bit Python from 64-bit on
     # Windows, so the 32-bit build strips it out in build_win.sh
     "yt-dlp[default,curl-cffi] (>=2026.07.04,<2027.0.0)",
+    # Floor for CVE-2026-111497. The Windows build installs from the frozen
+    # export of uv.lock, which pins the same release.
+    "brotli>=1.2.1",
     "pyobjc-core ; sys_platform == 'darwin'",
     "pyobjc-framework-Cocoa ; sys_platform == 'darwin'",
     # media keys in the background

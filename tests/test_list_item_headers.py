@@ -50,6 +50,26 @@ class TestVLC:
     def test_whatever_they_are_spelled(self):
         assert _http_header_options({"user-agent": "Box"}) == [":http-user-agent=Box"]
 
+    def test_a_newline_stays_inside_the_one_option(self):
+        headers = HttpHeaders(
+            user_agent="Box\r\nX-Injected: 1",
+            referrer="https://portal.example/\nhttps://other/",
+        )
+
+        assert headers.as_dict() == {
+            "User-Agent": "Box X-Injected: 1",
+            "Referer": "https://portal.example/ https://other/",
+        }
+        assert _http_header_options(headers.as_dict()) == [
+            ":http-user-agent=Box X-Injected: 1",
+            ":http-referrer=https://portal.example/ https://other/",
+        ]
+
+    def test_a_nul_does_not_reach_vlc(self):
+        assert _http_header_options({"User-Agent": "Box\x00/1"}) == [
+            ":http-user-agent=Box/1"
+        ]
+
 
 class TestResolving:
     def test_hands_them_to_the_resolver(self, mocker):

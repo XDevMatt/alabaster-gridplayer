@@ -1,0 +1,83 @@
+name: security
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+  schedule:
+    # Monday, after the weekly dependency window
+    - cron: "17 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+
+      - name: Audit locked runtime dependencies and PyInstaller
+        run: |
+          set -euo pipefail
+          uv python install 3.12
+          uv export --frozen --no-dev --no-emit-project --no-hashes --no-annotate -o /tmp/runtime-reqs.txt
+          uvx --python 3.12 pip-audit --requirement /tmp/runtime-reqs.txt --progress-spinner=off
+          win=$(sed -n 's/^PYINSTALLER_VERSION="\([^"]*\)"$/\1/p' scripts/pyinstaller/build_win.sh)
+          mac=$(sed -n 's/^PYINSTALLER_VERSION="\([^"]*\)"$/\1/p' scripts/pyinstaller/build_mac.sh)
+          test -n "$win"
+          test "$win" = "$mac"
+          printf 'pyinstaller==%s\n' "$win" > /tmp/pyinstaller-reqs.txt
+          uvx --python 3.12 pip-audit --requirement /tmp/pyinstaller-reqs.txt --progress-spinner=off
+
+  bandit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+
+      # Every rule stays on. Triaged lines carry a nosec comment; a new
+      # finding fails the job. Low-severity noise is triaged, not skipped.
+      - name: Bandit
+        run: |
+          uv python install 3.12
+          uvx --python 3.12 bandit -r gridplayer -q
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          set -euo pipefail
+          curl -sL -o gitleaks.tar.gz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+
+      - name: Scan the full history
+        run: gitleaks detect --source . --log-opts="--all" --redact --config .gitleaks.toml
+
+  codeql:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: python
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

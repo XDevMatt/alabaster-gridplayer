@@ -492,7 +492,10 @@ def _opener(opts: NetworkOpts):
     else:
         handlers.append(urllib.request.ProxyHandler())
 
-    context = None if opts.verify_tls else ssl._create_unverified_context()
+    # verification stays on unless the user turns it off for this network
+    context = (
+        None if opts.verify_tls else ssl._create_unverified_context()  # nosec B323
+    )
 
     if opts.force_ipv4:
         handlers.append(_IPv4HTTPHandler())

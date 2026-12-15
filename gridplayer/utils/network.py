@@ -47,7 +47,7 @@ RELAYABLE_SCHEMES = frozenset({"http", "https"})
 
 # what a client binds to in order to be held to IPv4. Binding to the
 # any-address of a family is how yt-dlp is told which one to use
-IPV4_SOURCE_ADDRESS = "0.0.0.0"
+IPV4_SOURCE_ADDRESS = "0.0.0.0"  # nosec B104
 
 # how much of a response is taken off the wire at a time while it is
 # being read up to a cap

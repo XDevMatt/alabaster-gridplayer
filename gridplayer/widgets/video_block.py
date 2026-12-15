@@ -2363,7 +2363,7 @@ class VideoBlock(QWidget):
     @only_initialized
     @only_seekable
     def seek_random(self, is_viewers=True):
-        random_ms = random.randint(self.loop_start, self.loop_end)
+        random_ms = random.randint(self.loop_start, self.loop_end)  # nosec B311
 
         self.seek(random_ms, is_viewers=is_viewers)
 

@@ -111,8 +111,9 @@ assert_target_python_arch
 # Reduce size by installing src version of pydantic
 export PIP_NO_BINARY="pydantic"
 
-pip install -r "$BUILD_DIR/requirements.txt"
-pip install pyinstaller=="$PYINSTALLER_VERSION"
+pip install --require-hashes -r "$BUILD_DIR/requirements.txt"
+# PyInstaller and every package it imports, each with a hash.
+pip install --require-hashes -r "$SCRIPT_DIR/pyinstaller-requirements.txt"
 assert_target_dependency_arch
 
 # Copy icons to build dir

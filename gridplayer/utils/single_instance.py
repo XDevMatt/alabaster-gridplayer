@@ -64,6 +64,13 @@ DELEGATE_TIMEOUT_S = 20.0
 DELEGATE_RETRY_S = 0.05
 # connections the socket holds before the player gets to them
 UNIX_BACKLOG = 128
+# CreateFileW flags for the pipe client. SECURITY_SQOS_PRESENT makes the
+# following bits a security quality of service. SECURITY_IDENTIFICATION
+# lets the server identify this process and not impersonate it, so a
+# squatter on the pipe name cannot act as us.
+SECURITY_SQOS_PRESENT = 0x00100000
+SECURITY_IDENTIFICATION = 0x00010000
+PIPE_CLIENT_FLAGS = SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION
 
 _log = logging.getLogger(__name__)
 
@@ -389,6 +396,34 @@ def _connect_to_primary(deadline: float):
         time.sleep(DELEGATE_RETRY_S)
 
 
+def same_pipe_user(server_sid: str | None, our_sid: str | None) -> bool:
+    """Whether the pipe server is this user.
+
+    A missing SID is not a match: another account's process often cannot
+    be asked who it is.
+    """
+
+    return bool(server_sid) and server_sid == our_sid
+
+
+def _primary_is_ours(client) -> bool:
+    """On Windows, the process listening on the pipe must be this user.
+
+    Another local user can create the fixed pipe name first. That is not
+    a running player of ours.
+    """
+
+    if not env.IS_WINDOWS:
+        return True
+
+    try:
+        ours = _current_user_sid()
+    except OSError:
+        return False
+
+    return same_pipe_user(_pipe_server_sid(client), ours)
+
+
 def is_delegated_to_primary(argv, timeout: float = DELEGATE_TIMEOUT_S):
     if not is_other_instance_running():
         return False
@@ -400,6 +435,10 @@ def is_delegated_to_primary(argv, timeout: float = DELEGATE_TIMEOUT_S):
         return False
 
     try:
+        if not _primary_is_ours(client):
+            _log.warning("Instance pipe belongs to another user")
+            return False
+
         _allow_foreground(_peer_pid(client))
         _send_bytes(
             client,
@@ -441,7 +480,9 @@ def _peer_pid(client) -> int | None:
 
 
 def _recv_payload(client) -> bytes:
-    header = _recv_exact(client, LENGTH_BYTES)
+    # One deadline for the whole message. A byte at a time must not reset it.
+    deadline = time.monotonic() + CLIENT_READ_TIMEOUT_S
+    header = _recv_exact(client, LENGTH_BYTES, deadline)
     if header[0] == PICKLE_PREFIX:
         raise ProtocolError("pickle is not accepted")
 
@@ -449,11 +490,11 @@ def _recv_payload(client) -> bytes:
     if length < 1 or length > MAX_PAYLOAD_BYTES:
         raise ProtocolError("invalid payload length")
 
-    return _recv_exact(client, length)
+    return _recv_exact(client, length, deadline)
 
 
-def _recv_exact(client, n: int) -> bytes:
-    return client.recv_exact(n)
+def _recv_exact(client, n: int, deadline: float) -> bytes:
+    return client.recv_exact(n, deadline)
 
 
 def _send_bytes(client, data: bytes) -> None:
@@ -466,16 +507,15 @@ def _connect_client(name: str):
     return _UnixSocketClient.connect(name)
 
 
-def _read_pipe_exact(peek, read, n: int, timeout: float) -> bytes:
-    """n bytes from a pipe, given up on after timeout seconds of waiting.
+def _read_pipe_exact(peek, read, n: int, deadline: float) -> bytes:
+    """n bytes from a pipe, given up on once deadline (monotonic time) passes.
 
     peek() is how many bytes can be read right now (EOFError once the other
     end is gone); read(k) reads k of them, which then cannot block. A
     synchronous Windows pipe read cannot be given a timeout itself, so the
-    wait happens here instead.
+    wait happens here instead. The deadline is the message's, not this read's.
     """
 
-    deadline = time.monotonic() + timeout
     chunks = bytearray()
 
     while len(chunks) < n:
@@ -552,10 +592,22 @@ class _UnixSocketClient:
             raise
         return cls(sock)
 
-    def recv_exact(self, n: int) -> bytes:
+    def recv_exact(self, n: int, deadline: float | None = None) -> bytes:
+        if deadline is None:
+            deadline = time.monotonic() + CLIENT_READ_TIMEOUT_S
+
         chunks = bytearray()
         while len(chunks) < n:
-            piece = self._sock.recv(n - len(chunks))
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("pipe client sent nothing in time")
+
+            self._sock.settimeout(remaining)
+            try:
+                piece = self._sock.recv(n - len(chunks))
+            except TimeoutError as e:
+                raise TimeoutError("pipe client sent nothing in time") from e
+
             if not piece:
                 raise EOFError
             chunks.extend(piece)
@@ -666,6 +718,13 @@ if env.IS_WINDOWS:
     )
     kernel32.OpenProcessToken.restype = wintypes.BOOL
     kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel32.OpenProcess.argtypes = (
+        wintypes.DWORD,
+        wintypes.BOOL,
+        wintypes.DWORD,
+    )
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
     kernel32.GetNamedPipeServerProcessId.argtypes = (
         wintypes.HANDLE,
         ctypes.POINTER(wintypes.DWORD),
@@ -705,6 +764,24 @@ if env.IS_WINDOWS:
     class TOKEN_USER(ctypes.Structure):
         _fields_ = [("User", SID_AND_ATTRIBUTES)]
 
+    def _sid_of_token(token) -> str:
+        size = wintypes.DWORD(0)
+        advapi32.GetTokenInformation(token, TokenUser, None, 0, ctypes.byref(size))
+        buf = ctypes.create_string_buffer(size.value)
+        if not advapi32.GetTokenInformation(
+            token, TokenUser, buf, size, ctypes.byref(size)
+        ):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+        user = TOKEN_USER.from_buffer(buf)
+        sid_str = wintypes.LPWSTR()
+        if not advapi32.ConvertSidToStringSidW(user.User.Sid, ctypes.byref(sid_str)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            return sid_str.value
+        finally:
+            kernel32.LocalFree(sid_str)
+
     def _current_user_sid() -> str:
         token = wintypes.HANDLE()
         if not kernel32.OpenProcessToken(
@@ -713,26 +790,39 @@ if env.IS_WINDOWS:
             raise ctypes.WinError(ctypes.get_last_error())
 
         try:
-            size = wintypes.DWORD(0)
-            advapi32.GetTokenInformation(token, TokenUser, None, 0, ctypes.byref(size))
-            buf = ctypes.create_string_buffer(size.value)
-            if not advapi32.GetTokenInformation(
-                token, TokenUser, buf, size, ctypes.byref(size)
-            ):
-                raise ctypes.WinError(ctypes.get_last_error())
-
-            user = TOKEN_USER.from_buffer(buf)
-            sid_str = wintypes.LPWSTR()
-            if not advapi32.ConvertSidToStringSidW(
-                user.User.Sid, ctypes.byref(sid_str)
-            ):
-                raise ctypes.WinError(ctypes.get_last_error())
-            try:
-                return sid_str.value
-            finally:
-                kernel32.LocalFree(sid_str)
+            return _sid_of_token(token)
         finally:
             kernel32.CloseHandle(token)
+
+    def _pipe_server_sid(client) -> str | None:
+        """The user who owns the process listening on this pipe.
+
+        None when that process cannot be asked, which is how another
+        account's pipe answers.
+        """
+
+        pid = getattr(client, "peer_pid", None)
+        if not pid:
+            return None
+
+        process = kernel32.OpenProcess(
+            PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid)
+        )
+        if not process:
+            return None
+
+        try:
+            token = wintypes.HANDLE()
+            if not kernel32.OpenProcessToken(process, TOKEN_QUERY, ctypes.byref(token)):
+                return None
+            try:
+                return _sid_of_token(token)
+            except OSError:
+                return None
+            finally:
+                kernel32.CloseHandle(token)
+        finally:
+            kernel32.CloseHandle(process)
 
     def _user_only_security_attributes():
         """A DACL that grants this user GENERIC_ALL and nobody else."""
@@ -826,7 +916,7 @@ if env.IS_WINDOWS:
                 0,
                 None,
                 OPEN_EXISTING,
-                0,
+                PIPE_CLIENT_FLAGS,
                 None,
             )
             if handle == INVALID_HANDLE_VALUE:
@@ -841,7 +931,7 @@ if env.IS_WINDOWS:
                         0,
                         None,
                         OPEN_EXISTING,
-                        0,
+                        PIPE_CLIENT_FLAGS,
                         None,
                     )
                 if handle == INVALID_HANDLE_VALUE:
@@ -854,8 +944,10 @@ if env.IS_WINDOWS:
 
             return cls(handle, peer_pid=peer_pid)
 
-        def recv_exact(self, n: int) -> bytes:
-            return _read_pipe_exact(self._peek, self._read, n, CLIENT_READ_TIMEOUT_S)
+        def recv_exact(self, n: int, deadline: float | None = None) -> bytes:
+            if deadline is None:
+                deadline = time.monotonic() + CLIENT_READ_TIMEOUT_S
+            return _read_pipe_exact(self._peek, self._read, n, deadline)
 
         def _peek(self) -> int:
             available = wintypes.DWORD(0)

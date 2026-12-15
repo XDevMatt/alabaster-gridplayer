@@ -35,6 +35,7 @@ from gridplayer.utils.folder_navigator import FolderNavigator, FolderStep
 from gridplayer.utils.list_errors import ReadErrorKind
 from gridplayer.utils.list_navigator import ListNavigator
 from gridplayer.utils.list_order import randomized, randomized_txt
+from gridplayer.utils.misc import local_file_is_there
 from gridplayer.utils.qt import count_txt, translate
 from gridplayer.utils.url_resolve.static import ResolvedList
 from gridplayer.utils.video_errors import ShownError, file_error
@@ -512,10 +513,7 @@ class NavigationControl(VideoBlockPart):
         if params.list_id is None or not isinstance(params.uri, Path):
             return False
 
-        try:
-            return not params.uri.is_file()
-        except OSError:
-            return True
+        return not local_file_is_there(params.uri)
 
     def go_on_from_gone_file(self):
         """The file the cell is on gone, its drive not plugged in: the next
@@ -645,7 +643,7 @@ class NavigationControl(VideoBlockPart):
         budget = [self.ASPECT_PROBE_BUDGET]
 
         def fits(path: Path) -> bool:
-            if not path.is_file():
+            if not local_file_is_there(path):
                 return False
             if budget[0] <= 0:
                 return True

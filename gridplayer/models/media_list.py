@@ -169,6 +169,21 @@ def merged_details(
     )
 
 
+def single_line_header(value: Any) -> Any:
+    """A header value on one line.
+
+    A playlist names the user agent and the referrer. A newline or a NUL
+    in either would leave this process as a second header, or a second
+    VLC option.
+    """
+
+    if not isinstance(value, str):
+        return value
+
+    text = " ".join(value.replace("\x00", "").splitlines()).strip()
+    return text or None
+
+
 class HttpHeaders(BaseModel):
     """What a channel list says to fetch a channel with: VLC's http access
     takes these two and no more."""
@@ -178,8 +193,16 @@ class HttpHeaders(BaseModel):
     user_agent: str | None = None
     referrer: str | None = None
 
+    @field_validator("user_agent", "referrer", mode="before")
+    @classmethod
+    def _one_line(cls, value: Any) -> str | None:
+        return single_line_header(value)
+
     def as_dict(self) -> dict[str, str]:
-        headers = {"User-Agent": self.user_agent, "Referer": self.referrer}
+        headers = {
+            "User-Agent": single_line_header(self.user_agent),
+            "Referer": single_line_header(self.referrer),
+        }
 
         return {name: value for name, value in headers.items() if value}
 
