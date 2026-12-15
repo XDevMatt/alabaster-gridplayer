@@ -53,15 +53,9 @@ PY
 fi
 
 pip install --require-hashes -r "$REQUIREMENTS"
-# Windows wheels plus the sdist. pip accepts the file it actually downloads.
-cat > "$BUILD_DIR/pyinstaller-req.txt" << EOF
-pyinstaller==${PYINSTALLER_VERSION} \\
-    --hash=sha256:46a3e30a118341a1ec20667a5a95aa7e0aa8c4fa129893c0151b3eb3f801a722 \\
-    --hash=sha256:500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b \\
-    --hash=sha256:31df3cc4261e804a53d358b7897c293ec8b88b167a7cca06c78018085c855f97 \\
-    --hash=sha256:05eb2f5615503e72939a7224d68b4aff572c6b0438ee4a17d0a4b481f399362d
-EOF
-pip install --require-hashes -r "$BUILD_DIR/pyinstaller-req.txt"
+# PyInstaller and every package it imports, each with a hash. A clean
+# environment has none of them yet, so the list cannot be PyInstaller alone.
+pip install --require-hashes -r "$SCRIPT_DIR/pyinstaller-requirements.txt"
 
 # Copy icons to build dir
 cp "$RESOURCES_DIR/icons/main/sys/windows.ico" "$BUILD_DIR/main.ico"
