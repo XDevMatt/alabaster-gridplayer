@@ -48,6 +48,11 @@ The starting point is `just build-win-package`. A tested, step-by-step
 Windows package recipe is not written yet; see
 [Building from source](docs/building.md).
 
+## Review and releases
+
+Releases and security-relevant merges follow the
+[code review and release gate process](docs/dev/review-process.md).
+
 ## License
 
 Contributions are under the GNU General Public License version 3 or later,
