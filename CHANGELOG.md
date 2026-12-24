@@ -6,6 +6,98 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Add **Where settings come from**: a playlist can use the player's settings instead of the settings stored in the `.gpls` file. Opening a playlist never writes the file; with **Player**, stored settings are left unused and removed on the next save ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
+- Add **Ask before quitting with unsaved changes** (off by default). When it is on and goes unanswered for 5 seconds, the playlist is saved as a new copy beside the original and the player closes ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
+- Mark a dirty playlist with a trailing `*` in the window title ([9c8bf4c](https://github.com/XDevMatt/alabaster-gridplayer/commit/9c8bf4c7dc12e7d9c88b933cb01b8cc7a83efb28))
+
+### Changed
+
+- Quitting never waits. With the save-on-quit question off and auto-save off, unsaved changes are discarded and the player closes at once. An auto-save choice still saves a named playlist in place ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b)), ([9c8bf4c](https://github.com/XDevMatt/alabaster-gridplayer/commit/9c8bf4c7dc12e7d9c88b933cb01b8cc7a83efb28))
+- Volume and mute no longer mark a playlist unsaved ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
+- About, `--version`, and the startup log read the release label from `gridplayer/BUILD.json` (`0.2beta_rc2`) ([1556e37](https://github.com/XDevMatt/alabaster-gridplayer/commit/1556e3741969868a45657fbfa054d722680c8f5e))
+
+### Fixed
+
+- Publish the single-instance Unix socket name only after the socket is listening, so a connect in the bind-to-listen gap is not refused ([f745e73](https://github.com/XDevMatt/alabaster-gridplayer/commit/f745e731aec3d023010941051454bacb54686355))
+
+## [0.2beta_rc2] - 2026-12-06
+
+### Added
+
+- Add the Cell Settings panel: every cell's options in one table, with an `[ALL]` column ([25b483a](https://github.com/XDevMatt/alabaster-gridplayer/commit/25b483a74673cb3a1e7c37a79fbda5e8e0ca5405))
+- Add subtitle search folders, searched after the video's own folder when a video loads ([7c68fc6](https://github.com/XDevMatt/alabaster-gridplayer/commit/7c68fc6ef1f2e48fb8b3fa45bba6d5f1678d4423))
+- Attach a matching sidecar subtitle as a video loads, and offer **Rename subtitle to match video** when the names differ ([7c68fc6](https://github.com/XDevMatt/alabaster-gridplayer/commit/7c68fc6ef1f2e48fb8b3fa45bba6d5f1678d4423))
+- Bind mouse Back and Forward to Play Previous File and Play Next File ([7c68fc6](https://github.com/XDevMatt/alabaster-gridplayer/commit/7c68fc6ef1f2e48fb8b3fa45bba6d5f1678d4423))
+- Write `hang.log` when the GUI thread is away for 8 seconds, and `crash-native.log` for a crash inside VLC or Qt ([7226ceb](https://github.com/XDevMatt/alabaster-gridplayer/commit/7226cebcc752e1729eb3be5fe967287a9b7f1991))
+
+### Changed
+
+- The Windows program file is `Alabaster.exe`, so it does not share a name with upstream GridPlayer's `GridPlayer.exe` ([c40213e](https://github.com/XDevMatt/alabaster-gridplayer/commit/c40213e949f5dc0765a24edb466a68692bf03a2b))
+- Ask Windows for per-monitor DPI awareness v2, so file pickers scale on every monitor ([50c6d85](https://github.com/XDevMatt/alabaster-gridplayer/commit/50c6d85895ef63907873484d3658fc15c2cca764))
+- About and `--version` show the fork label `0.2beta_rc1` ([8b8573a](https://github.com/XDevMatt/alabaster-gridplayer/commit/8b8573a34a885f2084f070441c80db4ed89da5d6))
+- Name GridPlayer Alabaster in the restart, tray, and VLC-missing text ([7f05b9a](https://github.com/XDevMatt/alabaster-gridplayer/commit/7f05b9abc376309ed37e7cd0ff145f2865618602))
+- Show the New Videos volume as a percent (stored as 0 to 1) ([aa29383](https://github.com/XDevMatt/alabaster-gridplayer/commit/aa29383d8bcf11f41f2f9054dabcb86f5ea9f50d))
+- New videos start on UTF-8 for subtitle text encoding ([7c68fc6](https://github.com/XDevMatt/alabaster-gridplayer/commit/7c68fc6ef1f2e48fb8b3fa45bba6d5f1678d4423))
+- Move subtitle search folders from New Videos to Player, and rewrite settings labels, tooltips, and grouping ([626fdd2](https://github.com/XDevMatt/alabaster-gridplayer/commit/626fdd245b7655646c4a74ff94b33c71b757afd8))
+- Default logs to DEBUG for the app, WARNING for VLC, and three 20 MB log files ([e3918ac](https://github.com/XDevMatt/alabaster-gridplayer/commit/e3918ac826c8e3065bd78cceaf688bfb33996944))
+- Hold a cell's next load while its context menu is open ([13fc5cd](https://github.com/XDevMatt/alabaster-gridplayer/commit/13fc5cde5518afaa15603c773434f2811844e7f3))
+- Name the file in a video's load error; a link is logged without its query ([432f701](https://github.com/XDevMatt/alabaster-gridplayer/commit/432f701017f285b6ce3d6c6e6e4797d169cd7916))
+- Log VLC's repeated thumbnail line once a minute, with a count of the lines left out ([9479d49](https://github.com/XDevMatt/alabaster-gridplayer/commit/9479d4967fc8644bf3bc976db860a17700cb1d80))
+
+### Fixed
+
+- Hold a leaving file on its last frame instead of letting VLC start it over, so Next or Shuffle no longer replays the start of the file that just ended. Loop This File and segment loops still repeat. A file switched off Loop leaves 1.5 s ahead of the length VLC gives, and an end action changed mid-file is followed ([4f222ff](https://github.com/XDevMatt/alabaster-gridplayer/commit/4f222ffa47e299c46f82bca633b057c2cdd76824)), ([4c91d35](https://github.com/XDevMatt/alabaster-gridplayer/commit/4c91d35d17a163eb2ead0e35a60d7181b356e5ce)), ([a457ebc](https://github.com/XDevMatt/alabaster-gridplayer/commit/a457ebcf6e5120f6c5fed253e81d46fd405e9bf4))
+- Show an attached subtitle, and keep a Settings encoding change from reopening cells that have no subtitle file ([7f05b9a](https://github.com/XDevMatt/alabaster-gridplayer/commit/7f05b9abc376309ed37e7cd0ff145f2865618602))
+- Save a SubtitleCat file that is UTF-8 apart from a few bytes as clean UTF-8, so one stray byte does not blank the rest ([cc924c5](https://github.com/XDevMatt/alabaster-gridplayer/commit/cc924c5e33b027d596fdea580857b336b7a894a0))
+- Drop load steps that come back after the player is released, and skip list and waiting-progress slots on a cell that is already closed ([7226ceb](https://github.com/XDevMatt/alabaster-gridplayer/commit/7226cebcc752e1729eb3be5fe967287a9b7f1991))
+- Release video drivers without blocking the screen thread ([981d01e](https://github.com/XDevMatt/alabaster-gridplayer/commit/981d01ee45aa7764bf5fc6b0d4c8b517a48d3820))
+
+## [0.2beta_rc1] - 2026-11-09
+
+First tagged prerelease of GridPlayer Alabaster. Built from GridPlayer 0.5.5 plus later upstream GridPlayer work that is still listed under **GridPlayer after 0.5.5** below. The Windows portable zip for this tag ran as `GridPlayer.exe`.
+
+### Added
+
+- Play pictures as slides, with **Files to Play** per cell and for `[ALL]`, and a slide duration ([96744e5](https://github.com/XDevMatt/alabaster-gridplayer/commit/96744e56925ad4624d31a952f7ba335898366d3c)), ([1f02307](https://github.com/XDevMatt/alabaster-gridplayer/commit/1f0230726450a36a7e75aa41ca687c377a3c6808))
+- Attach a subtitle file dropped on a cell to the video in that cell ([d571f91](https://github.com/XDevMatt/alabaster-gridplayer/commit/d571f911ecd1c45e92a7f691df7cff2929e1b379))
+- Toggle Loop This File with `Shift+L`; `[` and `]` set loop start and end ([82f9076](https://github.com/XDevMatt/alabaster-gridplayer/commit/82f9076730dcd8a62f2a306f7198fa1e6a6d5750))
+- Save per-cell profiles with the playlist under stable cell ids ([a12bb27](https://github.com/XDevMatt/alabaster-gridplayer/commit/a12bb27ebbcffaeaf0cc436bfda8e8a8fc4e611a))
+- Rotate to fit (optional): turn a video so it matches its cell ([2bda2dc](https://github.com/XDevMatt/alabaster-gridplayer/commit/2bda2dc823898e1e611570fe43ea4e9e162470d6))
+- Aspect filter per cell, with a default in Settings and the playlist and an `[ALL]` choice ([f38a3d0](https://github.com/XDevMatt/alabaster-gridplayer/commit/f38a3d0e7785c02b2b34b0bc49226b37ccaaf275)), ([623e2e5](https://github.com/XDevMatt/alabaster-gridplayer/commit/623e2e5a2aeec029765645b6a7b7d968e43ed9df))
+- Optional SubtitleCat.com search from a cell, off until enabled ([2261034](https://github.com/XDevMatt/alabaster-gridplayer/commit/22610340cbe1d3a1d254cc15803a52069f4efcd9))
+- Keep (`E`) in single-cell mode copies the playing file to a `_keep` folder beside its folder, then plays the next file ([bd27b13](https://github.com/XDevMatt/alabaster-gridplayer/commit/bd27b1314a71d957ac08b1055a0cb233dff9ef20))
+- Alabaster keys: `,` `.` `/` zoom, `[` `]` `\` loops, `M` mute all ([f73b653](https://github.com/XDevMatt/alabaster-gridplayer/commit/f73b6533c9bcad1725323dc48a598ae35a4943a9))
+- Own settings folder and single-instance pipe, so this fork runs next to upstream GridPlayer ([ddc294f](https://github.com/XDevMatt/alabaster-gridplayer/commit/ddc294fbda26f52df14352e61018c15ff45bb716))
+- Standalone Windows portable zip ([57f21b1](https://github.com/XDevMatt/alabaster-gridplayer/commit/57f21b1470933b6167c908213aa2a7d3cae68381))
+
+### Changed
+
+- Mute is volume 0% on every path, and the volume step defaults to 3% ([f5fc651](https://github.com/XDevMatt/alabaster-gridplayer/commit/f5fc6511478ee0428f1851f86e1d970316f50279))
+- Files to Play defaults to Videos only; a dropped picture is still taken ([1f02307](https://github.com/XDevMatt/alabaster-gridplayer/commit/1f0230726450a36a7e75aa41ca687c377a3c6808)), ([7b35e73](https://github.com/XDevMatt/alabaster-gridplayer/commit/7b35e73960c2e2e21e331d5a0525fefb566acb87))
+- Include subfolders is on by default ([915bcb9](https://github.com/XDevMatt/alabaster-gridplayer/commit/915bcb945dde571e15f11537058ce6a0cf085ce4))
+- Skip files open in other cells is on by default ([4350f83](https://github.com/XDevMatt/alabaster-gridplayer/commit/4350f83eef5b30bd0e17caccc07a562e1af59dbf))
+- A dropped or added folder follows Files to Play and Include subfolders ([0afbe59](https://github.com/XDevMatt/alabaster-gridplayer/commit/0afbe5915c65188c0f3c75905e410e8a409d9f2f)), ([84eae4f](https://github.com/XDevMatt/alabaster-gridplayer/commit/84eae4fbba2efdfc78b3e4f2e8e1cea40a1ddeaf))
+- Mouse side buttons still work when click events are disabled ([e4ec4ba](https://github.com/XDevMatt/alabaster-gridplayer/commit/e4ec4bacfdad4f84d1adaf1a1e53b5bc68ffa010))
+- yt-dlp uses cookies from a browser picked on the Cookies page; the stored cookie jar is removed ([780ef56](https://github.com/XDevMatt/alabaster-gridplayer/commit/780ef56aa9971c4d618cd46f22f21d4127257048))
+- Deno is found at the set folder or on PATH ([d3e79f5](https://github.com/XDevMatt/alabaster-gridplayer/commit/d3e79f50ba39404ee3ee144a205b5dffef0b077b))
+
+### Fixed
+
+- Load a snapshot onto the cells that are still there, instead of crashing ([0320e13](https://github.com/XDevMatt/alabaster-gridplayer/commit/0320e131c5f2b1b455d9c346a7859b9bab59d24e))
+- Next in a grid repaints the cell that moves on, rather than the whole window ([08892a3](https://github.com/XDevMatt/alabaster-gridplayer/commit/08892a3f08f98f6b6a0075c513819cf5067f8951))
+
+### Security
+
+- The single-instance file-open pipe uses JSON, not pickle ([59bb441](https://github.com/XDevMatt/alabaster-gridplayer/commit/59bb4416663aa72f61636fe3bc034e856cc0b55e))
+- The local stream proxy listener is removed ([1e88346](https://github.com/XDevMatt/alabaster-gridplayer/commit/1e8834628d3f0895d719613553497aa893b461c3))
+- VLC options are filtered, and `--no-lua` is always set ([7e25179](https://github.com/XDevMatt/alabaster-gridplayer/commit/7e2517912f9159074b9708121cf7b3867d5dce24))
+
+## GridPlayer after 0.5.5
+
+These entries are upstream GridPlayer work after 0.5.5. They are already in this tree. The commit links point at vzhd1701/gridplayer.
+
 ### Changed
 
 - Rename Aspect to View Mode: Fill, Fit and Stretch ([7c0247c](https://github.com/vzhd1701/gridplayer/commit/7c0247c1336ba973ce5b4a40b10f5a7dfbda967f))
@@ -448,7 +540,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Initial release
 
-[Unreleased]: https://github.com/vzhd1701/gridplayer/compare/v0.5.5...HEAD
+[Unreleased]: https://github.com/XDevMatt/alabaster-gridplayer/compare/v0.2beta_rc2...HEAD
+[0.2beta_rc2]: https://github.com/XDevMatt/alabaster-gridplayer/compare/v0.2beta_rc1...v0.2beta_rc2
+[0.2beta_rc1]: https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1
 [0.5.5]: https://github.com/vzhd1701/gridplayer/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/vzhd1701/gridplayer/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/vzhd1701/gridplayer/compare/v0.5.2...v0.5.3
