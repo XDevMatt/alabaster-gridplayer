@@ -224,7 +224,8 @@ file is selected. See [section 10](#10-subtitles).
 ### Layout
 
 Right-click, **Grid**. The same choices are in Settings, Defaults, Playlist,
-Grid.
+Grid. **F7** or right-click, **Quick Bar**, shows a slim bar of Auto, 3×1,
+2×2, 1×1, Cols / Rows, Fit / Fill, Rotate, and This Playlist vs Defaults.
 
 | Item | What it does |
 | --- | --- |
@@ -253,8 +254,10 @@ dropping to replace instead.
 
 Single mode shows one cell filling the window.
 
-- Double-click a cell, or right-click and choose **Enter Single Mode**.
-  Double-click again, or **Leave Single Mode**, to return to the grid.
+- Double-click the cell's title strip, or right-click and choose **Enter
+  Single Mode**. Double-click the title strip again, or **Leave Single
+  Mode**, to return to the grid.
+- Double-click the picture to switch that cell between Fit and Fill.
 - Other cells pause while hidden when **Pause background videos on single
   mode** is on (the default) and resume when you leave single mode.
 - In single mode, **Next Video** and **Previous Video** (media keys

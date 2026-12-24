@@ -20,7 +20,8 @@ the whole grid.
 | Previous file | `B`, `PgUp` | |
 | Random file | `Shift+N`, `Shift+PgDown` | |
 | Back to the previous random file | `Shift+B`, `Shift+PgUp` | |
-| Single Mode on / off | Double-click | |
+| Single Mode on / off | Title-strip double-click | |
+| Fit / Fill | Double-click the picture | |
 | Next / previous cell in Single Mode | | Media Next / Media Previous |
 | Keep (copy to `<folder>_keep`, play next; Single Mode only) | `E` | |
 | List window (single-cell list) | `L` | |

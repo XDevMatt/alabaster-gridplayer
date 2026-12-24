@@ -305,14 +305,16 @@ def test_set_pause_uninitialized_stopped_loads(mocker):
     block.video_driver.set_pause.assert_not_called()
 
 
-def test_set_pause_uninitialized_pause_is_noop(mocker):
+def test_set_pause_uninitialized_pause_is_kept(mocker):
     block = mocker.Mock()
     block._is_state_change_in_progress = False
     block.is_video_initialized = False
-    block.video_params = mocker.Mock()
+    block.video_params = mocker.Mock(is_stopped=False)
 
     VideoBlock.set_pause(block, True)
 
+    assert block._pending_pause is True
+    block._set_playback_state.assert_called_once_with(VideoInitialState.PAUSED)
     block._load_and_play.assert_not_called()
     block.video_driver.set_pause.assert_not_called()
 
@@ -323,6 +325,8 @@ def test_switch_video_stopped_same_file_loads(mocker):
     block.is_local_file = True
     block.video_params = mocker.Mock(uri=uri)
     block.is_video_initialized = False
+    block.is_pause_wanted = False
+    block.is_closing = False
 
     block.navigation = NavigationControl(block)
 
@@ -339,6 +343,8 @@ def test_switch_video_initialized_same_file_seeks(mocker):
     block.is_local_file = True
     block.video_params = mocker.Mock(uri=uri)
     block.is_video_initialized = True
+    block.is_pause_wanted = False
+    block.is_closing = False
     block.loop_start = 0
 
     block.navigation = NavigationControl(block)
@@ -354,6 +360,8 @@ def test_switch_video_stopped_other_file_starts_playback(mocker):
     block.is_local_file = True
     block.video_params = mocker.Mock(uri=Path("/tmp/a.mp4"))
     block.is_video_initialized = False
+    block.is_pause_wanted = False
+    block.is_closing = False
 
     block.navigation = NavigationControl(block)
 

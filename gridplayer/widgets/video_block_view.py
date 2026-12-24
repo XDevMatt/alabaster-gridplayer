@@ -327,6 +327,38 @@ class ViewControl(VideoBlockPart):
 
         self._block.video_driver.set_cell_view_mode(mode)
 
+    def apply_cell_view_mode(self, mode: VideoCellViewMode):
+        """Set Fit, Fill or Stretch, including while the cell is loading."""
+
+        params = self._block.video_params
+        if params is None:
+            return
+
+        params.cell_view_mode = mode
+        if self._block.video_driver is not None and self._block.is_video_initialized:
+            self._block.video_driver.set_cell_view_mode(mode)
+
+    def toggle_fit_fill(self):
+        """Fit the whole picture, or fill the cell: whichever it is not now.
+
+        Stretch is treated as Fill, so the next toggle shows the whole
+        picture. Kept on the cell even while it is still loading.
+        """
+
+        params = self._block.video_params
+        if params is None:
+            return
+
+        nxt = (
+            VideoCellViewMode.FILL
+            if params.cell_view_mode == VideoCellViewMode.FIT
+            else VideoCellViewMode.FIT
+        )
+        params.cell_view_mode = nxt
+
+        if self._block.video_driver is not None and self._block.is_video_initialized:
+            self._block.video_driver.set_cell_view_mode(nxt)
+
     @only_with_video_tacks
     def set_aspect_ratio(self, aspect_ratio: str, is_silent=False):
         """Show the picture in this shape, as it is shown: "16:9", or

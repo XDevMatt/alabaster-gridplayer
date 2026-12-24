@@ -98,6 +98,8 @@ _default_settings = {
     # how much a wheel notch or a volume key changes a cell's volume, in
     # whole percents, 1 to 25; see gridplayer.utils.volume
     "player/volume_step": 3,
+    # the slim bar of everyday grid, view and rotate controls
+    "player/show_quick_bar": False,
     # empty means the screenshots folder in the app data folder, worked out
     # when a screenshot is taken so it follows a portable or moved data dir
     "screenshots/dir": "",

@@ -79,6 +79,7 @@ Key = the name in `settings.ini` (section/name). Where:
 | Start in fullscreen mode | player/start_fullscreen | Off | Global | |
 | Disable screensaver while playing | player/inhibit_screensaver | On | Global | |
 | Control playback with media keys globally | player/media_keys_background | On | Global | |
+| Show the Quick Bar | player/show_quick_bar | Off | Global | F7 shows or hides it. Hidden in fullscreen. |
 | Rotate videos to fit their cells | player/auto_rotate | Off | Global | Alabaster. |
 | Turn direction | player/auto_rotate_direction | Rotate 90 (clockwise) | Global | |
 | Volume step per wheel notch or key press | player/volume_step | 3 (%) | Global | Was 5. A saved 5 is reset once to the new default. |

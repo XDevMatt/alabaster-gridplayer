@@ -73,7 +73,8 @@ class GridManager(ManagerBase):
         self._add_anchor = None
         self._reloading = False
 
-        self._grid = QGridLayout(self.parent())
+        host = getattr(self._ctx, "grid_host", None) or self.parent()
+        self._grid = QGridLayout(host)
         self._grid.setSpacing(0)
         self._grid.setContentsMargins(0, 0, 0, 0)
 
@@ -110,6 +111,14 @@ class GridManager(ManagerBase):
             "grid_cell_count": lambda: self.grid_dimensions.max_size,
             "set_grid_state": self.set_grid_state,
             "apply_grid_config": self.apply_grid_config,
+            "set_grid_auto": self.cmd_set_grid_auto,
+            "apply_grid_preset": self.cmd_apply_grid_preset,
+            "nudge_grid_cols": self.cmd_nudge_grid_cols,
+            "nudge_grid_rows": self.cmd_nudge_grid_rows,
+            "apply_grid_defaults_here": self.cmd_apply_grid_defaults_here,
+            "is_grid_fixed": lambda: self._is_fixed,
+            "grid_cols": lambda: self.grid_dimensions.cols,
+            "grid_rows": lambda: self.grid_dimensions.rows,
         }
 
     @property
@@ -310,6 +319,16 @@ class GridManager(ManagerBase):
 
     # --- Auto vs Fixed ---
 
+    def _writes_defaults(self) -> bool:
+        return bool(getattr(self._ctx, "grid_writes_defaults", False))
+
+    def _persist_grid(self, **values):
+        session = PlaylistSettings()
+        for key, value in values.items():
+            session.set(key, value)
+            if self._writes_defaults():
+                Settings().set(key, value)
+
     def cmd_set_grid_mode(self, mode):
         if self._mode == mode:
             return
@@ -323,8 +342,75 @@ class GridManager(ManagerBase):
 
         self._mode = mode
         self._flow.mode = _flow_mode(mode)
-        PlaylistSettings().set("playlist/grid_mode", mode)
+        self._persist_grid(**{"playlist/grid_mode": mode})
         self.layout_changed.emit()
+
+    def cmd_set_grid_auto(self):
+        self.cmd_set_grid_mode(GridMode.AUTO_ROWS)
+
+    def cmd_apply_grid_preset(self, cols: int, rows: int):
+        cols = max(1, int(cols))
+        rows = max(1, int(rows))
+        if not self._apply_fixed(rows, cols, preallocate=True):
+            return False
+
+        self._persist_grid(
+            **{
+                "playlist/grid_mode": GridMode.FIXED,
+                "playlist/grid_rows": rows,
+                "playlist/grid_cols": cols,
+                "playlist/grid_preallocate": True,
+            }
+        )
+        return True
+
+    def _ensure_fixed_for_nudge(self) -> bool:
+        if self._is_fixed:
+            return True
+
+        dims = self.grid_dimensions
+        return self.cmd_apply_grid_preset(dims.cols, dims.rows)
+
+    def cmd_nudge_grid_cols(self, delta: int):
+        if not self._ensure_fixed_for_nudge():
+            return
+        cols = max(1, self._grid_layout.max_cols + int(delta))
+        self.cmd_apply_grid_preset(cols, self._grid_layout.max_rows)
+
+    def cmd_nudge_grid_rows(self, delta: int):
+        if not self._ensure_fixed_for_nudge():
+            return
+        rows = max(1, self._grid_layout.max_rows + int(delta))
+        self.cmd_apply_grid_preset(self._grid_layout.max_cols, rows)
+
+    def cmd_apply_grid_defaults_here(self):
+        """Put the Defaults grid onto this playlist, so a saved .gpls
+        override does not keep the old layout after Defaults change."""
+
+        settings = Settings()
+        config = GridState(
+            mode=settings.get("playlist/grid_mode"),
+            is_fit=settings.get("playlist/grid_fit"),
+            size=settings.get("playlist/grid_size"),
+            video_order=list(self._flow.ids),
+            rows=settings.get("playlist/grid_rows"),
+            cols=settings.get("playlist/grid_cols"),
+            preallocate=settings.get("playlist/grid_preallocate"),
+            cells=list(self._grid_layout.cells),
+        )
+        if not self.apply_grid_config(config):
+            return
+
+        session = PlaylistSettings()
+        for key in (
+            "playlist/grid_mode",
+            "playlist/grid_size",
+            "playlist/grid_fit",
+            "playlist/grid_rows",
+            "playlist/grid_cols",
+            "playlist/grid_preallocate",
+        ):
+            session.reset(key)
 
     def cmd_ask_grid_size(self):
         size = QCustomSpinboxInput.get_int(
@@ -340,7 +426,7 @@ class GridManager(ManagerBase):
             return
 
         self._flow.size = size
-        PlaylistSettings().set("playlist/grid_size", size)
+        self._persist_grid(**{"playlist/grid_size": size})
         self.layout_changed.emit()
 
     def cmd_get_grid_size(self):
@@ -351,7 +437,7 @@ class GridManager(ManagerBase):
 
     def cmd_switch_is_grid_fit(self):
         self._flow.is_fit = not self._flow.is_fit
-        PlaylistSettings().set("playlist/grid_fit", self._flow.is_fit)
+        self._persist_grid(**{"playlist/grid_fit": self._flow.is_fit})
         self.layout_changed.emit()
 
     def cmd_get_fixed_grid_size(self):
@@ -366,8 +452,8 @@ class GridManager(ManagerBase):
         self._grid_layout.preallocate = not self._grid_layout.preallocate
         if not self._grid_layout.preallocate:
             self._grid_layout.compact_edges()
-        PlaylistSettings().set(
-            "playlist/grid_preallocate", self._grid_layout.preallocate
+        self._persist_grid(
+            **{"playlist/grid_preallocate": self._grid_layout.preallocate}
         )
         self.layout_changed.emit()
 

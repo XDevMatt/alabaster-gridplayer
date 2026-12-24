@@ -56,7 +56,8 @@ the second half are generated from `gridplayer/params/actions.py` and
 | Close cell | `Ctrl+F4` | — |
 | Open the cell's List window | `L` | — |
 | Randomize the cell's list | `Ctrl+Shift+N` | — |
-| Single mode | Double-click | — |
+| Single mode | Title-strip double-click | — |
+| Fit / Fill | Double-click the picture | — |
 | Next / previous cell in single mode | `Media Next` / `Media Previous` | — |
 | Shuffle grid | — | `Alt+R` |
 | Save snapshot 0-9 | — | `Ctrl+Alt+0`-`Ctrl+Alt+9` |
@@ -97,7 +98,8 @@ layout the maintainer uses, open the Shortcuts editor and assign:
 | Mouse action | Default command |
 | --- | --- |
 | Click | Play / pause the cell |
-| Double-click | Enter or leave single mode |
+| Double-click the picture | Fit / Fill the cell |
+| Double-click the title strip | Enter or leave single mode |
 | Right-click | Opens the cell, grid and program menu |
 | Wheel up / down | Volume up / down (one step, 3% by default) |
 | `Ctrl` + wheel | Zoom in / out |
@@ -124,7 +126,8 @@ internal name, useful when searching the Shortcuts editor or reading
 | Command | Keys | Menu path | Editor id |
 | --- | --- | --- | --- |
 | Play / Pause | `Ctrl+Space`, `Click` | Cell menu | `Play / Pause` |
-| Enter Single Mode / Leave Single Mode | `Double Click` | Cell menu | `Single Mode ON / OFF` |
+| Enter Single Mode / Leave Single Mode | Title-strip double-click | Cell menu | `Single Mode ON / OFF` |
+| Fit / Fill | `Double Click` | Cell menu > Video > View Mode | `View Mode Fit / Fill` |
 | Previous Video | `Media Previous` | Cell menu | `Previous Video` |
 | Next Video | `Media Next` | Cell menu | `Next Video` |
 | Play Previous File | `PgUp`, `B`, `Back-Click` | Cell menu > Playback | `Play Previous File` |

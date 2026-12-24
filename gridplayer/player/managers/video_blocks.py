@@ -193,9 +193,11 @@ class VideoBlocksManager(ManagerBase):
     all_set_shift_past_edges = pyqtSignal(bool)
 
     all_set_cell_view_mode = pyqtSignal(VideoCellViewMode)
+    all_toggle_fit_fill = pyqtSignal()
     all_set_aspect_ratio = pyqtSignal(str)
     all_set_aspect_ratio_own = pyqtSignal()
     all_set_transform = pyqtSignal(VideoTransform)
+    all_rotate_step = pyqtSignal()
     all_take_screenshot = pyqtSignal(bool)
     all_set_auto_reload_timer = pyqtSignal(int)
     all_set_audio_channel_mode = pyqtSignal(AudioChannelMode)
@@ -261,6 +263,8 @@ class VideoBlocksManager(ManagerBase):
         return {
             "all": self.cmd_all,
             "all_play_pause": self.cmd_all_play_pause,
+            "all_toggle_fit_fill": self.cmd_all_toggle_fit_fill,
+            "all_rotate_step": self.cmd_all_rotate_step,
             "all_play": self.cmd_all_play,
             "all_pause": self.cmd_all_pause,
             "all_mute_unmute": self.cmd_all_mute_unmute,
@@ -333,6 +337,12 @@ class VideoBlocksManager(ManagerBase):
 
         if command in _VIEW_COMMANDS:
             self._refresh_synced_view()
+
+    def cmd_all_toggle_fit_fill(self):
+        self.all_toggle_fit_fill.emit()
+
+    def cmd_all_rotate_step(self):
+        self.all_rotate_step.emit()
 
     def cmd_all_play_pause(self):
         is_at_least_one_unpaused = bool(self._ctx.video_blocks.unpaused)
@@ -963,6 +973,8 @@ class VideoBlocksManager(ManagerBase):
             (self.all_shift_reset, vb.view.shift_reset),
             (self.all_set_shift_past_edges, vb.view.set_shift_past_edges),
             (self.all_set_cell_view_mode, vb.view.set_cell_view_mode),
+            (self.all_toggle_fit_fill, vb.view.toggle_fit_fill),
+            (self.all_rotate_step, vb.rotate_step),
             (self.all_set_aspect_ratio, vb.view.set_aspect_ratio),
             (self.all_set_aspect_ratio_own, vb.view.set_aspect_ratio_own),
             (self.all_set_transform, vb.set_transform),
