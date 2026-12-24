@@ -156,10 +156,6 @@ def grid_values_from_state(grid_state) -> dict:
     return {key: getattr(grid_state, attr) for key, attr in GRID_STATE_ATTR.items()}
 
 
-def grid_defaults() -> dict:
-    return {key: Settings().get(key) for key in GRID_STATE_ATTR}
-
-
 def grid_overrides_from_state(grid_state) -> dict:
     """Keys the file actually stored, even when they match today's Settings."""
     live = grid_values_from_state(grid_state)

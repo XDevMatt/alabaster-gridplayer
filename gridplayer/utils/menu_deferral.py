@@ -23,10 +23,6 @@ _open_menus = 0
 _held: dict[int, object] = {}
 
 
-def is_menu_open() -> bool:
-    return _open_menus > 0
-
-
 def hold_while_menu_open(owner, func) -> bool:
     """True, and func held for when the menu has closed, if one is open;
     False where func is to be run now. Held again for the same owner, only
