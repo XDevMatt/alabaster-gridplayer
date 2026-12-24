@@ -25,7 +25,7 @@ jobs:
           uv run --locked --only-group dev rumdl check .
 
       - name: Repo guardrails
-        run: uv run --locked --only-group dev pytest tests/test_repo_guardrails.py
+        run: uv run --locked --only-group dev python tests/test_repo_guardrails.py
 
   test:
     strategy:

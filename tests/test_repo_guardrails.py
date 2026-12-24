@@ -48,12 +48,15 @@ ALLOWED_HOME_NAMES = frozenset(
     }
 )
 
+# A real account name, not regex syntax or a path fragment.
+HOME_NAME = r"[A-Za-z0-9._-]+|<[A-Za-z0-9._-]+>"
+
 HOME_PATH = re.compile(
-    r"""(?ix)
+    rf"""(?ix)
     (?:
-        [A-Z]:[\\/]Users[\\/](?P<win>[^\\/\s\"'<>]+)
-      | /Users/(?P<mac>[^/\s\"'<>]+)
-      | /home/(?P<unix>[^/\s\"'<>]+)
+        [A-Z]:[\\/]Users[\\/](?P<win>{HOME_NAME})
+      | /Users/(?P<mac>{HOME_NAME})
+      | /home/(?P<unix>{HOME_NAME})
     )
     """
 )
@@ -669,3 +672,28 @@ def test_ci_still_runs_lint_and_pytest():
 def test_vendored_vlc_binding_is_present():
     path = ROOT / "gridplayer" / "vlc_player" / "vlc.py"
     assert path.is_file(), "vendored gridplayer/vlc_player/vlc.py is missing"
+
+
+def main() -> int:
+    """Run the scans without pytest, so the CI lint job needs no Qt."""
+
+    checks = (
+        test_no_bundled_third_party_tool_binaries,
+        test_packaging_does_not_bundle_third_party_tools,
+        test_no_personal_home_paths_in_tracked_files,
+        test_personal_home_path_scanner_flags_real_names_and_allows_placeholders,
+        test_skip_and_xfail_markers_match_the_audited_allowlist,
+        test_unconditional_skip_markers_are_not_allowlisted,
+        test_quick_bar_stays_discrete_buttons_on_f7,
+        test_fork_identity_is_not_reverted_to_upstream,
+        test_plugins_stay_off_until_enabled,
+        test_ci_still_runs_lint_and_pytest,
+        test_vendored_vlc_binding_is_present,
+    )
+    for check in checks:
+        check()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
