@@ -16,10 +16,12 @@ Cookies are credentials. What comes back names hosts and counts, the same
 as the settings page, and never a value.
 """
 
+import copy
 import dataclasses
 import logging
 import re
 import shutil
+import threading
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -128,7 +130,7 @@ class YouTubeCheckup(Checkup):
 
         # a copy, because asking a jar what it would send clears what has
         # lapsed out of it, and this jar is the one still on screen
-        self._jar = jar
+        self._jar = _clone_cookie_jar(jar)
 
         self._are_cookies_enabled = are_cookies_enabled
 
@@ -759,6 +761,33 @@ def _minimum_version_hint(too_old: dict) -> str:
 
 def _version_text(runtime_class) -> str:
     return ".".join(str(part) for part in runtime_class.MIN_SUPPORTED_VERSION)
+
+
+def _clone_cookie_jar(jar):
+    """A jar the checkup can prune without touching the one it was given.
+
+    CookieJar.copy() is shallow: the cookie store is shared, and asking
+    either jar what it would send then drops lapsed cookies from both.
+    """
+
+    if jar is None:
+        return None
+
+    cookies = getattr(jar, "_cookies", None)
+    if cookies is None:
+        return jar
+
+    cloned = copy.copy(jar)
+    cloned._cookies = {
+        domain: {
+            path: {name: copy.copy(cookie) for name, cookie in names.items()}
+            for path, names in paths.items()
+        }
+        for domain, paths in cookies.items()
+    }
+    if getattr(jar, "_cookies_lock", None) is not None:
+        cloned._cookies_lock = threading.RLock()
+    return cloned
 
 
 def _youtube_domains(jar) -> list[tuple[str, int]]:
