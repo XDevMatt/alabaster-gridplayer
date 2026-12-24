@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="docs/images/alabaster-gridplayer.png" alt="GridPlayer Alabaster" width="480">
+  <img src="docs/images/alabaster-grid-hero.png" alt="GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams" width="960">
+</p>
+
+<p align="center">
+  <img src="docs/images/alabaster-gridplayer.png" alt="GridPlayer Alabaster" width="240">
 </p>
 
 # GridPlayer Alabaster
@@ -13,7 +17,8 @@ is VLC (libVLC), and the Windows portable build bundles it.
 [GridPlayer](https://github.com/vzhd1701/gridplayer) 0.5.5 by vzhd1701. The
 earlier candidate
 [v0.2beta_rc1](https://github.com/XDevMatt/alabaster-gridplayer/releases/tag/v0.2beta_rc1)
-remains available. The image above is the project logo.
+remains available. The capture at the top shows three videos playing in
+the grid. The emblem below it is the project logo.
 
 ## What Alabaster adds
 
@@ -126,10 +131,13 @@ includes), Alabaster adds or changes:
 
 ## Screenshots
 
-The image at the top of this page is the project logo, not a capture of the player.
+Three videos playing side by side in the grid:
 
-A screenshot of the grid in use will be added here. Until then, the
-[user guide](docs/USER-GUIDE.md) describes the features, and
+<p align="center">
+  <img src="docs/images/alabaster-grid-hero.png" alt="GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams" width="960">
+</p>
+
+The [user guide](docs/USER-GUIDE.md) describes the features, and
 [Folder navigation](docs/user-guide/navigation.md) has a diagram of how
 Next/Previous walk a folder tree.
 
