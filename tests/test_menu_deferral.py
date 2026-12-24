@@ -93,6 +93,38 @@ def test_a_failing_held_load_does_not_stop_the_rest():
     assert ran == ["b"]
 
 
+def test_putting_another_file_in_with_the_menu_open_is_held():
+    held = []
+    video = object()
+    cell = SimpleNamespace(
+        is_closing=False,
+        _set_video_if_alive=lambda vp: held.append(vp),
+    )
+
+    menu_deferral.menu_opened()
+    VideoBlock.set_video(cell, video)
+    menu_deferral.menu_closed()
+    _flush()
+
+    assert held == [video]
+
+
+def test_a_reload_with_the_menu_open_is_held():
+    held = []
+    cell = SimpleNamespace(
+        video_params=object(),
+        is_closing=False,
+        _reload_if_alive=lambda: held.append("reload"),
+    )
+
+    menu_deferral.menu_opened()
+    VideoBlock.reload(cell)
+    menu_deferral.menu_closed()
+    _flush()
+
+    assert held == ["reload"]
+
+
 def test_a_cell_starting_a_load_with_the_menu_open_does_not_start_it():
     held = []
     # any other attribute is an AttributeError: the load did not begin

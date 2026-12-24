@@ -213,6 +213,7 @@ PAGES = (
                 "player/start_fullscreen",
                 "player/inhibit_screensaver",
                 "player/media_keys_background",
+                "player/show_quick_bar",
             ),
             # Alabaster: Rotate to fit and the wheel's volume step
             Section(

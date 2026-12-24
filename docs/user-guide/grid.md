@@ -47,9 +47,10 @@ Single Mode shows one cell on its own, filling the window. The other cells
 are hidden, and they pause while hidden (setting **Pause background videos on
 single mode**, on by default). They play again when you leave Single Mode.
 
-- To turn it on, double-click the cell, or right-click it and choose
-  **Enter Single Mode**.
-- To go back to the grid, double-click again.
+- To turn it on, double-click the cell's title strip, or right-click it and
+  choose **Enter Single Mode**.
+- To go back to the grid, double-click the title strip again.
+- Double-click the picture to switch that cell between **Fit** and **Fill**.
 
 Single Mode is only offered when the grid has more than one cell or place.
 
@@ -59,7 +60,10 @@ Media Next / Media Previous keys switch to the next or previous cell.
 ## Change the grid layout
 
 Right-click anywhere in the grid and open the **Grid** menu. The same options
-are in Settings, Defaults, Playlist, Grid.
+are in Settings, Defaults, Playlist, Grid. **F7** (or right-click, **Quick
+Bar**) shows a slim bar of Auto, 3×1, 2×2, 1×1, Cols / Rows nudges, Fit /
+Fill, Rotate, and whether grid changes are for **This Playlist** or
+**Defaults**. **Use Defaults** puts the Defaults grid onto the open playlist.
 
 | Menu item | What it does |
 | --- | --- |

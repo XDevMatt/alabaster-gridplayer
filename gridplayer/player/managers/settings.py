@@ -44,6 +44,7 @@ class SettingsManager(ManagerBase):
     sponsorblock_changed = pyqtSignal()
     tray_settings_changed = pyqtSignal()
     auto_rotate_changed = pyqtSignal()
+    set_show_quick_bar = pyqtSignal(bool)
 
     @property
     def commands(self):
@@ -91,6 +92,7 @@ class SettingsManager(ManagerBase):
             "logging/log_level_vlc": self.set_log_level_vlc,
             "player/inhibit_screensaver": self.set_screensaver,
             "player/media_keys_background": self.set_media_keys_background,
+            "player/show_quick_bar": self.set_show_quick_bar,
             "player/recent_list_enabled": self.set_recent_list_enabled,
             "player/keymap": self.keymap_changed,
             "playlist/disable_mouse_click_events": self.set_disable_mouse_click_events,

@@ -95,7 +95,8 @@ Keys act on the cell under the mouse pointer.
 | Mute or unmute all cells | Press `M`. |
 | Keep a file (single mode) | Press `E`: copies it to `<folder>_keep` and plays the next file. |
 | Loop part of a video | `[` start, `]` end, `\` reset. `Shift+L` loops the whole file. |
-| Show one cell on its own | Double-click the cell. Double-click again to go back. |
+| Show one cell on its own | Double-click the cell's title strip. Double-click it again to go back. |
+| Fit or Fill the picture | Double-click the picture. |
 | See every command and key | Right-click, then choose **Shortcuts**. |
 
 For the full key list, see [Keyboard and mouse shortcuts](reference/keyboard-shortcuts.md).

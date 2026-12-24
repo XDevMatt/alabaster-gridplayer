@@ -7,7 +7,7 @@ These act on the cell under the pointer.
 | Mouse | Does |
 | --- | --- |
 | Click | Play / pause the cell |
-| Double-click | Single Mode on / off |
+| Double-click the picture | Fit / Fill for that cell |
 | Double-click the cell's title strip | Single Mode on / off for that cell, whatever double-click is set to |
 | Wheel up / down | Volume up / down (3% per notch) |
 | `Ctrl` + wheel | Zoom in / out |

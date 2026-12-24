@@ -51,7 +51,7 @@ from gridplayer.params.static import (
 from gridplayer.playlist_settings import PlaylistSettings
 from gridplayer.settings import Settings
 from gridplayer.utils.drop_zone import DropIndicator
-from gridplayer.utils.keymap import is_side_button
+from gridplayer.utils.keymap import MouseButtonSequence, is_side_button
 from gridplayer.utils.libvlc_options_parser import (
     get_vlc_options,
     is_deinterlace_reload_needed,
@@ -215,6 +215,14 @@ class VideoBlock(QWidget):
         # paused or not, whichever the change in progress is heading for
         self._pause_moving_to = False
 
+        # Qt delivers a Click on the first release of a double-click, then
+        # another release after the double-click. The first Click still
+        # runs at once; the double-click undoes a Play / Pause it caused,
+        # and the trailing release is swallowed so it does not toggle again.
+        self._swallow_next_release = False
+        self._pause_before_click: bool | None = None
+        self._click_toggled_pause = False
+
         # last time update seen, to tell a finished pass from a running one
         self._last_time = None
 
@@ -360,7 +368,28 @@ class VideoBlock(QWidget):
 
         self.video_driver.hide()
 
+    def _keep_pause_intent(self):
+        """Write the latest pause request onto the video, so a reload or
+        the next file still knows it after the driver is let go."""
+
+        if self.video_params is None or self.video_params.is_stopped:
+            return
+
+        wanted = None
+        if self._pending_pause is not None:
+            wanted = self._pending_pause
+        elif self._is_state_change_in_progress:
+            wanted = self._pause_moving_to
+
+        if wanted is None:
+            return
+
+        self._set_playback_state(
+            VideoInitialState.PAUSED if wanted else VideoInitialState.PLAYING
+        )
+
     def _destroy_video_driver(self):
+        self._keep_pause_intent()
         self._is_state_change_in_progress = False
         self._pending_pause = None
         self._in_progress_timer.stop()
@@ -607,7 +636,17 @@ class VideoBlock(QWidget):
         self.recovery.schedule_skip()
         self.status.show_error_card(tries)
 
+    def _reload_if_alive(self):
+        if sip.isdeleted(self) or self.video_params is None or self.is_closing:
+            return
+
+        self.reload()
+
     def reload(self):
+        # a reload makes a new video surface, which closes an open menu
+        if hold_while_menu_open(self, self._reload_if_alive):
+            return
+
         self.recovery.stop_retry_countdown()
         self.stream.stop_adapting()
 
@@ -720,7 +759,17 @@ class VideoBlock(QWidget):
             event.ignore()
             return
 
+        if self._swallow_next_release is True:
+            self._swallow_next_release = False
+            event.accept()
+            return
+
+        pause_before = self.is_pause_wanted if self.video_params is not None else None
+        click_is_play_pause = self._click_is_play_pause(event)
+
         if self._dispatch_mouse_action(event):
+            self._pause_before_click = pause_before
+            self._click_toggled_pause = click_is_play_pause
             event.accept()
             return
 
@@ -732,6 +781,11 @@ class VideoBlock(QWidget):
         ):
             event.ignore()
             return
+
+        # The first release of this double-click already ran Click. Undo a
+        # Play / Pause it caused, and ignore the release that follows.
+        self._swallow_next_release = True
+        self._undo_click_play_pause()
 
         # On the title strip it is single mode for this cell, in or out,
         # whatever a double click on the picture is set to do.
@@ -747,6 +801,34 @@ class VideoBlock(QWidget):
             return
 
         event.ignore()
+
+    def _click_is_play_pause(self, event) -> bool:
+        try:
+            actions_manager = self._ctx.actions_manager
+        except (AttributeError, KeyError):
+            return False
+
+        try:
+            seq = MouseButtonSequence.from_event(event)
+        except ValueError:
+            return False
+
+        return actions_manager.action_for_mouse_sequence(seq) == "Play / Pause"
+
+    def _undo_click_play_pause(self):
+        if not self._click_toggled_pause or self._pause_before_click is None:
+            self._click_toggled_pause = False
+            return
+
+        wanted = self._pause_before_click
+        self._click_toggled_pause = False
+        self._pause_before_click = None
+
+        if self.video_params is None or self.is_pause_wanted == wanted:
+            return
+
+        self.set_pause(wanted)
+        self.sync_pause.emit(wanted)
 
     def _dispatch_mouse_action(self, event) -> bool:
         try:
@@ -1630,6 +1712,17 @@ class VideoBlock(QWidget):
 
         # gone before the cell is painted as its player is let go
         self.video_status.hide()
+        # letting the native window go while the menu is open closes it
+        if hold_while_menu_open(self, self._stop_playback_if_alive):
+            return
+        self._destroy_video_driver()
+        self.show_overlay()
+
+    def _stop_playback_if_alive(self):
+        if sip.isdeleted(self) or self.video_params is None or self.is_closing:
+            return
+        if not self.video_params.is_stopped:
+            return
         self._destroy_video_driver()
         self.show_overlay()
 
@@ -1826,7 +1919,21 @@ class VideoBlock(QWidget):
 
         self.set_video(snapshot.model_copy())
 
+    def _set_video_if_alive(self, video_params: Video):
+        if sip.isdeleted(self) or self.is_closing:
+            return
+
+        self.set_video(video_params)
+
     def set_video(self, video_params: Video):
+        # Putting another file in, or opening this one again, lets the
+        # current player go and makes a new surface: held while the menu
+        # is open, so the menu is not closed under the pointer.
+        if hold_while_menu_open(
+            self, lambda vp=video_params: self._set_video_if_alive(vp)
+        ):
+            return
+
         is_first_video = self.video_params is None
         is_reopen = is_reopen_needed(self.video_params, video_params)
 
@@ -2115,8 +2222,29 @@ class VideoBlock(QWidget):
 
         self.video_driver.adjust_view()
 
+        # a pause asked for while it was loading, or kept from the file
+        # before this one, is sent now: VLC starts playing unless the
+        # media input already said paused, and a request that arrived
+        # after that input was sent would otherwise be lost
+        self._apply_kept_pause()
+
         # turned to fit the cell, if it is to be: opened again for it
         self.auto_rotate.on_loaded()
+
+    def _apply_kept_pause(self):
+        if self.video_params is None or not self.is_video_initialized:
+            return
+
+        wanted = self.is_pause_wanted
+        self._pending_pause = None
+
+        if wanted:
+            self._set_playback_state(VideoInitialState.PAUSED)
+            self.video_driver.set_pause(True)
+            return
+
+        if self.video_params.is_paused and not self.video_params.is_stopped:
+            self.set_pause(False)
 
     def _picture_shown(self):
         """Take the loading status off the video, now there is a picture.
@@ -2146,6 +2274,25 @@ class VideoBlock(QWidget):
         self.auto_rotate.on_picked()
 
         self.reload()
+
+    def rotate_step(self):
+        """Turn the picture 90° clockwise from wherever it is now."""
+
+        order = (
+            VideoTransform.NONE,
+            VideoTransform.ROTATE_90,
+            VideoTransform.ROTATE_180,
+            VideoTransform.ROTATE_270,
+        )
+        current = (
+            self.video_params.transform if self.video_params else VideoTransform.NONE
+        )
+        try:
+            nxt = order[(order.index(current) + 1) % len(order)]
+        except ValueError:
+            nxt = VideoTransform.ROTATE_90
+
+        self.set_transform(nxt)
 
     @only_with_video_tacks
     def set_deinterlace(self, deinterlace: VideoDeinterlace):
@@ -2569,8 +2716,23 @@ class VideoBlock(QWidget):
             return
 
         if not self.is_video_initialized:
-            if not paused:
-                self._load_and_play()
+            if self.video_params is None:
+                return
+
+            if self.video_params.is_stopped:
+                if not paused:
+                    self._load_and_play()
+                return
+
+            # Still loading, resolving, or waiting for its list: keep the
+            # request. Dropping a pause here is how Space, then Single
+            # Mode, leaves a background cell playing once it is ready.
+            self._pending_pause = paused
+            self._set_playback_state(
+                VideoInitialState.PAUSED if paused else VideoInitialState.PLAYING
+            )
+            if not paused and self.video_driver is None:
+                self._start_load()
             return
 
         if self.video_params.is_paused == paused:

@@ -12,6 +12,8 @@ add `Shift` for every cell.
 - **Fit**: the whole picture, with bars.
 - **Stretch**: covers the cell, changing the picture's shape.
 
+Double-click the picture to switch that cell between Fit and Fill.
+
 ## Zoom
 
 | Do | Key |

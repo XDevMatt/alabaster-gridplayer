@@ -64,6 +64,10 @@ def _block(mocker, *, is_on_title, is_disable_clicks=False):
     )
     block.overlay.is_title_at.return_value = is_on_title
     block._dispatch_mouse_action.return_value = True
+    block._swallow_next_release = False
+    block._click_toggled_pause = False
+    block._pause_before_click = None
+    block._undo_click_play_pause = lambda: None
     return block
 
 

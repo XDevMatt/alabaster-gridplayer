@@ -44,7 +44,7 @@ ACTIONS = MappingProxyType(
                 translate("Actions", "Enter Single Mode"),
                 translate("Actions", "Leave Single Mode"),
             ),
-            "keys": ["Double Click"],
+            "keys": [],
             "icon": ("single-mode-on", "single-mode-off"),
             "toggle": "is_single_mode",
             "show_if": "is_single_mode_available",
@@ -931,6 +931,21 @@ ACTIONS = MappingProxyType(
             "is_choice": True,
             "show_if": "is_active_has_video",
         },
+        "View Mode Fit / Fill": {
+            "title": (
+                translate("View Mode", "Fit"),
+                translate("View Mode", "Fill"),
+            ),
+            "keys": ["Double Click"],
+            "icon": ("view-mode-fit", "view-mode-fill"),
+            "toggle": (
+                "is_active_param_set_to",
+                "cell_view_mode",
+                VideoCellViewMode.FIT,
+            ),
+            "func": ("active", "view.toggle_fit_fill"),
+            "show_if": "is_active_has_video",
+        },
         "View Mode Fill": {
             "title": translate("View Mode", "Fill"),
             "icon": "view-mode-fill",
@@ -997,6 +1012,12 @@ ACTIONS = MappingProxyType(
                 "show_if": "is_active_has_video",
             }
             for ratio in ASPECT_RATIO_PRESETS
+        },
+        "Rotate": {
+            "title": translate("Transform", "Rotate"),
+            "icon": "rotate",
+            "func": ("active", "rotate_step"),
+            "show_if": "is_active_has_video",
         },
         "Rotate 90": {
             "title": translate("Transform", "Rotate 90"),
@@ -2335,6 +2356,12 @@ ACTIONS = MappingProxyType(
             "func": ("all", "set_anchor", VideoAnchor.BOTTOM_RIGHT),
             "show_if": "is_any_videos_have_video",
         },
+        "View Mode Fit / Fill [ALL]": {
+            "title": translate("View Mode", "Fit / Fill"),
+            "icon": "view-mode",
+            "func": "all_toggle_fit_fill",
+            "show_if": "is_any_videos_have_video",
+        },
         "View Mode Fill [ALL]": {
             "title": translate("View Mode", "Fill"),
             "icon": "view-mode-fill",
@@ -2367,6 +2394,12 @@ ACTIONS = MappingProxyType(
                 "show_if": "is_any_videos_have_video",
             }
             for ratio in ASPECT_RATIO_PRESETS
+        },
+        "Rotate [ALL]": {
+            "title": translate("Transform", "Rotate"),
+            "icon": "rotate",
+            "func": "all_rotate_step",
+            "show_if": "is_any_videos_have_video",
         },
         "Rotate 90 [ALL]": {
             "title": translate("Transform", "Rotate 90"),
@@ -2918,6 +2951,13 @@ ACTIONS = MappingProxyType(
             "check_if": "is_overlay_hide_on_timeout",
         },
         # Program
+        "Quick Bar": {
+            "title": translate("Actions", "Quick Bar"),
+            "key": "F7",
+            "icon": "playlist-settings",
+            "func": "toggle_quick_bar",
+            "check_if": "is_quick_bar_shown",
+        },
         "Fullscreen": {
             "title": translate("Actions", "Fullscreen"),
             "key": "F",

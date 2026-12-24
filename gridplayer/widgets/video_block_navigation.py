@@ -35,6 +35,7 @@ from gridplayer.utils.folder_navigator import FolderNavigator, FolderStep
 from gridplayer.utils.list_errors import ReadErrorKind
 from gridplayer.utils.list_navigator import ListNavigator
 from gridplayer.utils.list_order import randomized, randomized_txt
+from gridplayer.utils.menu_deferral import hold_while_menu_open
 from gridplayer.utils.qt import count_txt, translate
 from gridplayer.utils.url_resolve.static import ResolvedList
 from gridplayer.utils.video_errors import ShownError, file_error
@@ -700,17 +701,37 @@ class NavigationControl(VideoBlockPart):
 
         self.switch_to(new_video)
 
+    def _switch_to_if_alive(self, new_video: Path | str):
+        block = self._block
+        if block.video_params is None or block.is_closing:
+            return
+
+        self.switch_to(new_video)
+
     def switch_to(self, new_video: Path | str):
         """Put another file or link in the cell's place, the one after
         this one or before it, in the folder or on the list; the cell's
         settings stay as they are."""
 
+        if hold_while_menu_open(
+            self._block, lambda video=new_video: self._switch_to_if_alive(video)
+        ):
+            return
+
         if new_video == self._block.video_params.uri:
             if self._block.is_video_initialized:
                 self._block._seek_loop_start()
                 return
-            self._block._load_and_play()
+            if self._block.is_pause_wanted:
+                self._block._start_load()
+            else:
+                self._block._load_and_play()
             return
+
+        # a paused cell, by the viewer or by single mode, stays paused
+        # on the next file; forcing PLAYING is how a background cell
+        # woke up after Space and Single Mode
+        was_paused = self._block.is_pause_wanted
 
         self._block.bookmarker.close_manager()
 
@@ -721,7 +742,9 @@ class NavigationControl(VideoBlockPart):
         self._forget_files_of_previous_video()
         # its bookmarks, if it has any, come with the file: see bookmarks
         self._block.video_params.uri = new_video
-        self._block.video_params.playback_state = VideoInitialState.PLAYING
+        self._block.video_params.playback_state = (
+            VideoInitialState.PAUSED if was_paused else VideoInitialState.PLAYING
+        )
         self._block._title = None
         self._block._default_title = None
 

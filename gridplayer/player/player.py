@@ -20,6 +20,7 @@ from gridplayer.player.managers.menu import MenuManager
 from gridplayer.player.managers.mouse_hide import MouseHideManager
 from gridplayer.player.managers.pan import PanManager
 from gridplayer.player.managers.playlist import PlaylistManager
+from gridplayer.player.managers.quick_bar import QuickBarManager
 from gridplayer.player.managers.recent_list import RecentListManager
 from gridplayer.player.managers.screensaver import ScreensaverManager
 from gridplayer.player.managers.settings import SettingsManager
@@ -47,6 +48,7 @@ class Player(QWidget, ManagersManager):
             "video_driver": VideoDriverManager,
             "window_state": WindowStateManager,
             "video_blocks": VideoBlocksManager,
+            "quick_bar": QuickBarManager,
             "grid": GridManager,
             "playlist": PlaylistManager,
             "snapshots": SnapshotsManager,
@@ -81,6 +83,8 @@ class Player(QWidget, ManagersManager):
                 ("warning", "dialogs.warning"),
                 ("video_blocks.video_count_changed", "reload_video_grid"),
                 ("layout_changed", "reload_video_grid"),
+                ("layout_changed", "quick_bar.refresh"),
+                ("video_blocks.video_count_changed", "quick_bar.refresh"),
             ],
             "screensaver": [
                 ("video_blocks.playings_videos_count_changed", "screensaver_check")
@@ -163,6 +167,7 @@ class Player(QWidget, ManagersManager):
                     "auto_rotate_changed",
                     "video_blocks.apply_auto_rotate_settings",
                 ),
+                ("set_show_quick_bar", "quick_bar.set_shown"),
             ],
             "playlist": [
                 ("s.arguments_received", "process_arguments"),
@@ -290,6 +295,7 @@ class Player(QWidget, ManagersManager):
             "drag_n_drop",
             "active_block",
             "menu",
+            "quick_bar",
             # After other filters: only consumes when a mouse chord matches.
             # Receives events targeted at the Player (empty chrome), not VideoBlocks.
             "actions",

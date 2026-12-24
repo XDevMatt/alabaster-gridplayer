@@ -95,6 +95,15 @@ GENERAL_FIELDS: tuple[SettingField, ...] = (
         settings_key="player/media_keys_background",
         label=translate("SettingsDialog", "Control playback with media keys globally"),
     ),
+    CheckboxField(
+        settings_key="player/show_quick_bar",
+        label=translate("SettingsDialog", "Show the Quick Bar"),
+        tooltip=translate(
+            "SettingsDialog",
+            "A slim bar of grid, Fit / Fill, rotate and Defaults controls."
+            " Hidden in fullscreen. F7 shows or hides it.",
+        ),
+    ),
     # Alabaster: Rotate to fit, for every cell; see gridplayer.utils.auto_rotate
     CheckboxField(
         settings_key=auto_rotate.SETTING,

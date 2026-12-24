@@ -4,12 +4,11 @@
 
 These are the default shortcuts. They can be changed in Settings, on the Shortcuts page (also opened by Shortcuts on the right-click menu). Mouse entries such as `Click` or `Wheel` are mouse gestures from the same keymap.
 
-160 actions have a default shortcut.
+161 actions have a default shortcut.
 
 | Action | Internal name | Default keys |
 | --- | --- | --- |
 | Play / Pause | `Play / Pause` | `Ctrl+Space`, `Click` |
-| Single Mode ON / OFF | `Single Mode ON / OFF` | `Double Click` |
 | Previous Video | `Previous Video` | `Media Previous` |
 | Next Video | `Next Video` | `Media Next` |
 | Play Previous File | `Play Previous File` | `PgUp`, `B`, `Back-Click` |
@@ -65,6 +64,7 @@ These are the default shortcuts. They can be changed in Settings, on the Shortcu
 | Move Right | `Move Right` | `Alt+Right` |
 | Move Up | `Move Up` | `Alt+Up` |
 | Move Down | `Move Down` | `Alt+Down` |
+| View Mode Fit / Fill | `View Mode Fit / Fill` | `Double Click` |
 | Take Screenshot | `Take Screenshot` | `Alt+S` |
 | Later | `Audio Delay Later` | `K` |
 | Earlier | `Audio Delay Earlier` | `J` |
@@ -154,6 +154,7 @@ These are the default shortcuts. They can be changed in Settings, on the Shortcu
 | Load Snapshot (7) | `Load Snapshot (7)` | `Ctrl+7` |
 | Load Snapshot (8) | `Load Snapshot (8)` | `Ctrl+8` |
 | Load Snapshot (9) | `Load Snapshot (9)` | `Ctrl+9` |
+| Quick Bar | `Quick Bar` | `F7` |
 | Fullscreen | `Fullscreen` | `F` |
 | Leave Fullscreen or Minimize | `Leave Fullscreen or Minimize` | `Esc` |
 | Add Files | `Add - Files` | `Ctrl+A` |

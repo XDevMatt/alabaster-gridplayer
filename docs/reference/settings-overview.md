@@ -44,7 +44,7 @@ pages for the open playlist only.
 ## Pages
 
 - **General: Player**: color scheme, one instance, stay on top, start
-  maximized / fullscreen, screensaver, media keys, rotate to fit, volume
+  maximized / fullscreen, screensaver, media keys, Quick Bar, rotate to fit, volume
   step, tray, history, timeouts, memory, cache, screenshots.
 - **General: Subtitle Style**, **Shortcuts**, **Language**.
 - **Defaults: Playlist**: saving / restoring, playback, step sizes, folder

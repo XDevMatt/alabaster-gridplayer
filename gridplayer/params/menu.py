@@ -762,6 +762,7 @@ SECTIONS = MappingProxyType(
             "---",
             "Settings",
             "Shortcuts",
+            "Quick Bar",
             "About",
             "---",
             "Fullscreen",

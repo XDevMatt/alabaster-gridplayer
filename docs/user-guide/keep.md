@@ -5,8 +5,8 @@ keeper, and Alabaster copies it aside and plays the next one.
 
 ## Use it
 
-1. Double-click a cell to enter **Single Mode** (the grid needs at least two
-   cells or places for Single Mode to be offered).
+1. Double-click a cell's title strip to enter **Single Mode** (the grid needs
+   at least two cells or places for Single Mode to be offered).
 2. While a local file you want plays, press `E` (or right-click, **File > Keep**).
 
 Alabaster then:

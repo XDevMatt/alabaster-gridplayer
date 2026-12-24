@@ -87,7 +87,7 @@ Audio. See [New cells](user-guide/new-cells.md).
 
 ## `E` (Keep) does nothing
 
-Keep only works in **Single Mode** (double-click a cell first) and only on a
+Keep only works in **Single Mode** (double-click a cell's title strip first) and only on a
 local file, not a link. See [Keep](user-guide/keep.md).
 
 ## YouTube says "Sign in to confirm you're not a bot"

@@ -233,6 +233,25 @@
       "notes": ""
     },
     {
+      "key": "player/show_quick_bar",
+      "section": "Player",
+      "group": "General",
+      "heading": "General",
+      "label": "Show the Quick Bar",
+      "tooltip": "A slim bar of grid, Fit / Fill, rotate and Defaults controls. Hidden in fullscreen. F7 shows or hides it.",
+      "type": "bool",
+      "default": false,
+      "min": null,
+      "max": null,
+      "step": null,
+      "unit": null,
+      "choices": [],
+      "depends_on": null,
+      "platforms": [],
+      "since": null,
+      "notes": ""
+    },
+    {
       "key": "player/auto_rotate",
       "section": "Player",
       "group": "General",

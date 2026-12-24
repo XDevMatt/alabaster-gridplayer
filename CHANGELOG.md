@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Add a toggleable **Quick Bar** (`F7`) with discrete grid, Fit / Fill, rotate, and This Playlist / Defaults controls.
+- Double-click the picture to switch Fit / Fill; double-click the title strip for Single Mode.
 - Add **Where settings come from**: a playlist can use the player's settings instead of the settings stored in the `.gpls` file. Opening a playlist never writes the file; with **Player**, stored settings are left unused and removed on the next save ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
 - Add **Ask before quitting with unsaved changes** (off by default). When it is on and goes unanswered for 5 seconds, the playlist is saved as a new copy beside the original and the player closes ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
 - Mark a dirty playlist with a trailing `*` in the window title ([9c8bf4c](https://github.com/XDevMatt/alabaster-gridplayer/commit/9c8bf4c7dc12e7d9c88b933cb01b8cc7a83efb28))
@@ -20,6 +22,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- Keep a pause asked for while a cell is loading, reloading, or moving to the next file, including background cells paused by Single Mode.
+- Hold a cell's next file, reload, and stop while the context menu is open, so the menu is not closed under the pointer.
+- Undo the Play / Pause from the first click of a double-click, and ignore the release that follows it.
 - Publish the single-instance Unix socket name only after the socket is listening, so a connect in the bind-to-listen gap is not refused ([f745e73](https://github.com/XDevMatt/alabaster-gridplayer/commit/f745e731aec3d023010941051454bacb54686355))
 
 ## [0.2beta_rc2] - 2026-12-06
