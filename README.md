@@ -95,6 +95,7 @@ The full documentation is in [`docs/`](docs/index.md) on `main`:
 | [Known limitations](docs/KNOWN-LIMITATIONS.md) | What does not work or is rough. |
 | [Build log](docs/build-log.md) | Dated notes of recent work, newest first. |
 | [Future features](docs/FUTURE.md) | What is planned but not built. |
+| [Grok Bot usage](docs/grok-bot-usage.md) | Usage meters made during Alabaster's development. |
 
 ## What Alabaster changes
 
