@@ -291,26 +291,6 @@ def _send_payload(payload: dict) -> None:
         client.close()
 
 
-def _send_data(output_data):
-    """Back-compat for tests that still call the old name with a list or ping."""
-
-    if output_data is None:
-        _send_payload({"v": PROTOCOL_VERSION, "cmd": CMD_SHUTDOWN})
-        return
-
-    if output_data == CMD_PING:
-        _send_payload({"v": PROTOCOL_VERSION, "cmd": CMD_PING})
-        return
-
-    _send_payload(
-        {
-            "v": PROTOCOL_VERSION,
-            "files": list(output_data),
-            "pid": os.getpid(),
-        }
-    )
-
-
 # held open for as long as this process is the first one; the lock goes
 # with the process, however it ends
 _PRIMARY_LOCK_FD = None
@@ -750,9 +730,6 @@ if env.IS_WINDOWS:
         sa.lpSecurityDescriptor = sd
         sa.bInheritHandle = False
         return sa, sd
-
-    def _pipe_open_mode() -> int:
-        return PIPE_ACCESS_DUPLEX | FILE_FLAG_FIRST_PIPE_INSTANCE
 
     def _pipe_mode() -> int:
         return (
