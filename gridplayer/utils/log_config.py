@@ -1,4 +1,5 @@
 import logging
+import re
 import sys
 from logging.config import dictConfig
 from logging.handlers import QueueHandler, QueueListener
@@ -9,6 +10,17 @@ from PyQt5 import QtCore
 from gridplayer.utils.qt import is_qt_log_ignored
 
 DISABLED = logging.CRITICAL + 1
+
+
+class PrivacyFormatter(logging.Formatter):
+    def __init__(self, fmt):
+        super().__init__(fmt)
+        home = Path.home()
+        paths = {str(home), home.as_posix(), str(home).replace("\\", "\\\\")}
+        self._home = re.compile("|".join(map(re.escape, paths)), re.IGNORECASE)
+
+    def format(self, record):
+        return self._home.sub("%USERPROFILE%", super().format(record))
 
 
 class QueueListenerRoot(QueueListener):
@@ -75,10 +87,10 @@ def config_log(
     config = {
         "version": 1,
         "formatters": {
-            # Modify log message format here or replace with your custom formatter class
             "my_formatter": {
-                "format": "%(asctime)s (%(process)d) | %(name)s |"
-                " %(levelname)s | %(message)s"
+                "()": PrivacyFormatter,
+                "fmt": "%(asctime)s (%(process)d) | %(name)s |"
+                " %(levelname)s | %(message)s",
             }
         },
         "handlers": {

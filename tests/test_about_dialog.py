@@ -6,6 +6,7 @@ from PyQt5.QtCore import QEvent
 from PyQt5.QtWidgets import QApplication
 
 from gridplayer.dialogs.about import AboutDialog
+from gridplayer.main.init_cli import init_cli_args
 from gridplayer.version import (
     __app_bugtracker_url__,
     __app_license_url__,
@@ -43,6 +44,17 @@ def test_it_shows_the_app(dialog):
     assert build["version"] in dialog.version.text()
     assert "0.2beta_rc1" not in dialog.version.text()
     assert not dialog.logo.pixmap().isNull()
+
+
+def test_cli_and_about_match_the_release(dialog, monkeypatch, capsys):
+    monkeypatch.setattr("sys.argv", ["gridplayer", "--version"])
+    with pytest.raises(SystemExit) as result:
+        init_cli_args()
+
+    release = _checked_in_build()["version"]
+    assert result.value.code == 0
+    assert capsys.readouterr().out.strip() == f"{__display_name__} {release}"
+    assert dialog.version.text() == f"version {release}"
 
 
 def test_about_reads_whatever_build_json_says(tmp_path, monkeypatch):
