@@ -3,30 +3,28 @@ description: Report a bug in GridPlayer Alabaster
 title: "[Bug]: "
 labels: "bug"
 body:
+- type: markdown
+  attributes:
+    value: |
+      Check [Known limitations](https://github.com/XDevMatt/alabaster-gridplayer/blob/main/docs/KNOWN-LIMITATIONS.md) and the [FAQ](https://github.com/XDevMatt/alabaster-gridplayer/blob/main/docs/faq.md) first. Report Alabaster problems here, not on upstream GridPlayer.
 - type: input
+  id: version
   attributes:
     label: Alabaster version
-    description: What version are you using? Open About [F1], or check version.txt next to the portable exe if you have one.
+    description: The version shown in About (F1). A source build can give the commit instead. A portable zip also has version.txt next to Alabaster.exe.
     placeholder: "e.g. 0.2beta_rc2, or a commit"
   validations:
     required: true
-- type: dropdown
-  attributes:
-    label: What OS are you using?
-    options:
-      - Windows 10
-      - Windows 11
-      - Other (a source or port build; Alabaster is tested on Windows only)
-  validations:
-    required: true
 - type: input
+  id: windows-version
   attributes:
-    label: OS version
-    description: The exact Windows version, or the OS you are porting on.
+    label: Windows version
+    description: Windows 10 or 11, and the version if you know it. Alabaster is tested on Windows 10 and 11 (64-bit) only.
     placeholder: "e.g. Windows 11 24H2"
   validations:
     required: true
 - type: dropdown
+  id: how-running
   attributes:
     label: How are you running Alabaster?
     options:
@@ -35,14 +33,42 @@ body:
       - Other
   validations:
     required: true
-- type: textarea
+- type: input
+  id: file-type
   attributes:
-    label: Bug description
-    description: What happened, what you expected, and the steps to reproduce it. Check [Known limitations](https://github.com/XDevMatt/alabaster-gridplayer/blob/main/docs/KNOWN-LIMITATIONS.md) first.
+    label: File type of the video involved
+    description: The container or extension of the video, for example .mp4 or .mkv. A stream URL is fine. Write none if the bug is not about a particular file.
+    placeholder: "e.g. .mkv"
   validations:
     required: true
 - type: textarea
+  id: what-happened
+  attributes:
+    label: What happened
+    description: What Alabaster did.
+  validations:
+    required: true
+- type: textarea
+  id: expected
+  attributes:
+    label: What was expected
+    description: What you expected it to do instead.
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: Steps to reproduce
+    description: The steps that show the problem, in order.
+    placeholder: |
+      1.
+      2.
+      3.
+  validations:
+    required: true
+- type: textarea
+  id: logs
   attributes:
     label: Log excerpt
-    description: If you can, paste a log excerpt with the log level set to debug. In the portable zip the logs are under portable_data, next to the exe. In a normal install they are in the GridPlayer-Alabaster folder under the Windows roaming application-data directory.
+    description: If you can, paste a log excerpt with the log level set to debug. In the portable zip the log is under portable_data, next to Alabaster.exe. Otherwise it is gridplayer.log in %APPDATA%\vzhd1701\GridPlayer-Alabaster\.
     render: shell

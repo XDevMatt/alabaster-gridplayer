@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Known limitations
+    url: https://github.com/XDevMatt/alabaster-gridplayer/blob/main/docs/KNOWN-LIMITATIONS.md
+    about: Read this before reporting a problem.
+  - name: FAQ and troubleshooting
+    url: https://github.com/XDevMatt/alabaster-gridplayer/blob/main/docs/faq.md
+    about: Common questions and fixes.
