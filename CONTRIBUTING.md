@@ -42,6 +42,11 @@ uv run pytest
 
 The default run skips `real_app` tests (those drive the real player with VLC).
 
+`tests/test_repo_guardrails.py` is part of that run. It fails if a change
+bundles ffmpeg, ffprobe, the yt-dlp program or Deno, commits a personal
+home path, or adds `pytest.mark.skip` / `skipif` / `xfail` without an
+entry on the audited allowlist in that file.
+
 ## Local Windows package
 
 The starting point is `just build-win-package`. A tested, step-by-step
