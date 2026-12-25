@@ -315,13 +315,6 @@ class ActionsManager(ManagerBase):
 
         return self.trigger(action_id)
 
-    def is_mouse_event_bound(self, event) -> bool:
-        try:
-            seq = MouseButtonSequence.from_event(event)
-        except ValueError:
-            return False
-        return seq.sequence in self._mouse_index
-
     def _make_actions(self) -> dict[str, QDynamicAction]:
         actions: dict[str, QDynamicAction] = {}
 

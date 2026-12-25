@@ -141,7 +141,7 @@ def _jar(*lines):
     )
     jar = MozillaCookieJar()
     jar._really_load(__import__("io").StringIO(text), "<text>", True, True)
-    jar.dump = lambda: text
+    jar.dump = lambda: __import__("io").StringIO(text)
     return jar
 
 
@@ -265,7 +265,6 @@ class TestCookies:
 
         assert YouTubeCheckup(jar=jar).check_cookies().status is CheckStatus.SKIPPED
 
-    @pytest.mark.skip(reason="stored cookie jar removed")
     def test_the_jar_it_was_given_is_left_alone(self):
         """Asking a jar what it would send throws out what has lapsed.
 
@@ -396,7 +395,6 @@ class TestResolve:
         assert check_result.status is CheckStatus.FAILED
         assert "says nothing about your own links" in check_result.hint
 
-    @pytest.mark.skip(reason="stored cookie jar removed")
     def test_the_stored_cookies_are_handed_to_yt_dlp(self, monkeypatch):
         used = _resolving(monkeypatch, info=_resolved("http://host/media"))
 

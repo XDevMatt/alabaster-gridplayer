@@ -88,9 +88,6 @@ class QuickBarManager(ManagerBase):
         Settings().set("player/show_quick_bar", False)
         self._apply_visibility()
 
-    def on_fullscreen_changed(self):
-        self._apply_visibility()
-
     def refresh(self, *_):
         if not self._ctx.is_quick_bar_shown:
             return
