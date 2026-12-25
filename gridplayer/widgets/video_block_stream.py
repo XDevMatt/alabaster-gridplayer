@@ -1,7 +1,6 @@
 """What a video block plays of a link with several streams: which rung of
 the quality ladder, fitted to the pane or picked by hand, in which of the
-languages it is dubbed into, and handed to the stream proxy with what it
-needs to fetch it again; and reloading a live one every so often.
+languages it is dubbed into, and reloading a live one every so often.
 
 The tracks of whatever was loaded are the audio part's (see AudioControl);
 a dub served as a ladder of its own is here, as it takes a reload.

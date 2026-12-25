@@ -931,9 +931,6 @@ class VideoBlock(QWidget):
 
         self.manual_seek("seek", time_ms)
 
-    def is_under_cursor(self):
-        return self.rect().contains(self.mapFromGlobal(QCursor.pos()))
-
     @property
     def is_active(self):
         return self._is_active
