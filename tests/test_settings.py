@@ -290,7 +290,7 @@ def test_migrate_aspect_noop_without_legacy_keys(tmp_path):
     assert not settings.settings.contains("player/keymap")
 
 
-def test_fresh_defaults_keep_debug_logs_and_rotation():
+def test_fresh_defaults_keep_info_logs_and_rotation():
     """A portable with no settings file starts at these log defaults.
 
     hang.log and crash-native.log are always on in main/run.py and are
@@ -299,7 +299,7 @@ def test_fresh_defaults_keep_debug_logs_and_rotation():
 
     from gridplayer.settings import _default_settings
 
-    assert _default_settings["logging/log_level"] == logging.DEBUG
+    assert _default_settings["logging/log_level"] == logging.INFO
     assert _default_settings["logging/log_level_vlc"] == logging.WARNING
     assert _default_settings["logging/log_limit"] is True
     assert _default_settings["logging/log_limit_size"] == 20

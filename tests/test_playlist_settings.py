@@ -38,6 +38,17 @@ def _set_grid_mode(form, mode):
     combo.setCurrentIndex(combo.findData(mode))
 
 
+def test_legacy_wheel_seek_does_not_disable_volume(tmp_path):
+    path = tmp_path / "old.gpls"
+    original = b'#GRIDPLAYER\n#P:{"disable_wheel_seek":true}\n'
+    path.write_bytes(original)
+
+    overrides = overrides_from_playlist(Playlist.read(path))
+
+    assert "playlist/disable_mouse_wheel_events" not in overrides
+    assert path.read_bytes() == original
+
+
 def test_get_uses_playlist_override():
     PlaylistSettings().set("video_defaults/cell_view_mode", VideoCellViewMode.FIT)
     assert (

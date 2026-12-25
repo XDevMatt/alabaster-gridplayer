@@ -212,10 +212,7 @@ _default_settings = {
     "misc/mouse_hide": True,
     "misc/mouse_hide_timeout": 5,
     "misc/vlc_options": "",
-    # baked in so a fresh portable leaves a useful trail without
-    # anyone having to change Settings; hang.log and crash-native.log
-    # are always on and do not go through these keys
-    "logging/log_level": logging.DEBUG,
+    "logging/log_level": logging.INFO,
     "logging/log_level_vlc": logging.WARNING,
     "logging/log_limit": True,
     "logging/log_limit_size": 20,

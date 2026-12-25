@@ -190,10 +190,8 @@ class Playlist(BaseModel):
         else:
             data.pop("disable_click_pause", None)
 
-        if "disable_wheel_seek" in data and "disable_mouse_wheel_events" not in data:
-            data["disable_mouse_wheel_events"] = data.pop("disable_wheel_seek")
-        else:
-            data.pop("disable_wheel_seek", None)
+        # Disabling wheel seeking never meant disabling volume changes.
+        data.pop("disable_wheel_seek", None)
 
         return data
 
