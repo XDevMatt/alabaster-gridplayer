@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - Add a toggleable **Quick Bar** (`F7`) with discrete grid, Fit / Fill, rotate, and This Playlist / Defaults controls.
+- Add automated repo guardrails for unbundled third-party tools, personal home paths, skip/xfail markers, and Quick Bar / fork identity invariants.
 - Double-click the picture to switch Fit / Fill; double-click the title strip for Single Mode.
 - Add **Where settings come from**: a playlist can use the player's settings instead of the settings stored in the `.gpls` file. Opening a playlist never writes the file; with **Player**, stored settings are left unused and removed on the next save ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
 - Add **Ask before quitting with unsaved changes** (off by default). When it is on and goes unanswered for 5 seconds, the playlist is saved as a new copy beside the original and the player closes ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
