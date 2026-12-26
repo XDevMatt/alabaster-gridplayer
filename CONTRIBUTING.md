@@ -34,6 +34,20 @@ uv run gridplayer
 On Windows you can also start `.\.venv\Scripts\gridplayer.exe`. See
 [Building from source](docs/building.md).
 
+## Lint
+
+CI runs these checks (see `.github/workflows/test.yml`). Run them locally
+after `uv sync`:
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run rumdl check .
+```
+
+`.pre-commit-config.yaml` runs the same tools on commit: `ruff format`,
+`ruff check`, and `rumdl fmt`.
+
 ## Tests
 
 ```bash
@@ -41,11 +55,32 @@ uv run pytest
 ```
 
 The default run skips `real_app` tests (those drive the real player with VLC).
+`pyproject.toml` sets that with `addopts = "-m 'not real_app'"`. A later
+`-m` on the command line selects those tests instead:
+
+```bash
+uv run pytest -m real_app
+```
+
+CI runs `uv run --locked pytest` and `uv run --locked pytest -m real_app`.
 
 `tests/test_repo_guardrails.py` is part of that run. It fails if a change
 bundles ffmpeg, ffprobe, the yt-dlp program or Deno, commits a personal
 home path, or adds `pytest.mark.skip` / `skipif` / `xfail` without an
 entry on the audited allowlist in that file.
+
+## Branches and pull requests
+
+Work on a branch. Open a pull request against `main`. Keep the pull
+request small and focused.
+
+Do not merge, tag, or release without the maintainer's explicit OK.
+
+## No regressions
+
+A change must not break existing behavior. Lint and the full test suite
+must pass. Do not add skips, `xfail`, retries, or loosened checks to make
+a run pass.
 
 ## Local Windows package
 
