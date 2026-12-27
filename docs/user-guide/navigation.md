@@ -1,6 +1,6 @@
 # Moving between files: folders, subfolders, lists and Aspect Filter
 
-[![How folder stepping works](../images/folder-navigation-small.jpg)](../images/folder-navigation.jpg)
+[![Diagram of folder stepping: with Include Subfolders off, Next and Previous stay in the playing file's folder; with it on, the cell walks the root folder and its subfolders](../images/folder-navigation-small.jpg)](../images/folder-navigation.jpg)
 
 Each cell moves on by itself. Next and Previous (N / B, PgDn / PgUp), Random (Shift+N) and Back to Previous Random (Shift+B) work on the cell under the cursor; Shift versions in the menu work on all cells.
 

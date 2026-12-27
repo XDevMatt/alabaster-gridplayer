@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/alabaster-gridplayer.png" alt="GridPlayer Alabaster" width="240">
+  <img src="docs/images/alabaster-gridplayer.png" alt="GridPlayer Alabaster logo: a white cat on a marble pedestal in front of a wall of play buttons" width="240">
 </p>
 
 # GridPlayer Alabaster
@@ -131,15 +131,30 @@ includes), Alabaster adds or changes:
 
 ## Screenshots
 
+These pictures are in `docs/images/`. Each file is in the repository.
+
+| Picture | File | Alt text |
+| --- | --- | --- |
+| Grid capture | `alabaster-grid-hero.png` | GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams |
+| Folder stepping diagram | `folder-navigation-small.jpg` (full size: `folder-navigation.jpg`) | Diagram of folder stepping: with Include Subfolders off, Next and Previous stay in the playing file's folder; with it on, the cell walks the root folder and its subfolders |
+| Project logo | `alabaster-gridplayer.png` | GridPlayer Alabaster logo: a white cat on a marble pedestal in front of a wall of play buttons |
+
 Three videos playing side by side in the grid:
 
 <p align="center">
   <img src="docs/images/alabaster-grid-hero.png" alt="GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams" width="960">
 </p>
 
-The [user guide](docs/USER-GUIDE.md) describes the features, and
-[Folder navigation](docs/user-guide/navigation.md) has a diagram of how
-Next/Previous walk a folder tree.
+How Next and Previous walk a folder tree. The
+[user guide](docs/USER-GUIDE.md#6-moving-between-files-in-a-cell) and
+[Folder navigation](docs/user-guide/navigation.md) show the same diagram;
+click it for the full-size image.
+
+<p align="center">
+  <a href="docs/images/folder-navigation.jpg"><img src="docs/images/folder-navigation-small.jpg" alt="Diagram of folder stepping: with Include Subfolders off, Next and Previous stay in the playing file's folder; with it on, the cell walks the root folder and its subfolders" width="960"></a>
+</p>
+
+The [user guide](docs/USER-GUIDE.md) describes the features.
 
 ## Getting it
 
