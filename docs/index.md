@@ -17,6 +17,8 @@ Alabaster supports Windows 10 and 11 only. It keeps its own settings folder
 (`GridPlayer-Alabaster`), so it can be installed next to upstream GridPlayer
 without sharing settings.
 
+![GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams](images/alabaster-grid-hero.png)
+
 ## Where to go
 
 | If you want to... | Read |

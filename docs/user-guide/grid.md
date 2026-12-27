@@ -3,6 +3,8 @@
 The grid is the main window. Each cell plays its own video or playlist,
 independently of the others.
 
+![GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams](../images/alabaster-grid-hero.png)
+
 ## Add videos to the grid
 
 Drag files or folders onto the window:

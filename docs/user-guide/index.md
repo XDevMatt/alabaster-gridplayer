@@ -3,6 +3,11 @@
 One page per feature. Keys act on the cell under the mouse pointer; menu
 items are on the right-click menu.
 
+![GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams](../images/alabaster-grid-hero.png)
+
+The folder stepping diagram is on
+[Moving between files](navigation.md).
+
 ## The grid and cells
 
 - [The grid](grid.md): adding videos, layout, Single Mode.

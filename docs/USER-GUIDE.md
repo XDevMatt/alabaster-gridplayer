@@ -26,6 +26,21 @@ Related pages:
 - [Known limitations](KNOWN-LIMITATIONS.md).
 - [Future features](FUTURE.md).
 
+Guide screenshots (files in `images/`):
+
+- Grid capture, shown in [section 2](#2-how-the-window-works):
+  `alabaster-grid-hero.png`. Alt text: GridPlayer Alabaster playing three
+  videos side by side: an F-22, a rocket launch, and an M1 Abrams.
+- Folder stepping diagram, shown in
+  [section 6](#6-moving-between-files-in-a-cell):
+  `folder-navigation-small.jpg`, with the full-size
+  `folder-navigation.jpg`. Alt text: Diagram of folder stepping: with
+  Include Subfolders off, Next and Previous stay in the playing file's
+  folder; with it on, the cell walks the root folder and its subfolders.
+
+[Section 17](#17-screenshots) is the player feature that saves frames, not
+these pictures.
+
 ## Contents
 
 1. [Install and start](#1-install-and-start)
@@ -121,6 +136,8 @@ other's files.
 ---
 
 ## 2. How the window works
+
+![GridPlayer Alabaster playing three videos side by side: an F-22, a rocket launch, and an M1 Abrams](images/alabaster-grid-hero.png)
 
 - The main window is the **grid**. Each **cell** plays one video, one picture,
   one audio file, one stream, or one list of items.
@@ -313,6 +330,8 @@ useful after a network error.
 ---
 
 ## 6. Moving between files in a cell
+
+[![Diagram of folder stepping: with Include Subfolders off, Next and Previous stay in the playing file's folder; with it on, the cell walks the root folder and its subfolders](images/folder-navigation-small.jpg)](images/folder-navigation.jpg)
 
 A cell that plays a single local file can step through the other files of its
 folder.
