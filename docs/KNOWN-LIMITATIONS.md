@@ -35,6 +35,11 @@ known to be rough. Read it before reporting a problem.
   GPU (for example Alabaster next to another player, or very many hardware
   cells), they compete for it. Cells may stutter or turn grey. Try **Videos
   per process** = 1, Hardware SP, or Software decoding for one of them.
+- **HEVC green blocks on some GPUs.** On some Windows GPUs and drivers
+  (notably an Intel integrated GPU on one test machine), HEVC can render as
+  large, mostly green, pixelated blocks, and multiple HEVC windows at once
+  can fail. This is a driver or platform issue, not a regression in this
+  fork.
 - **Grey panes on Next.** In a grid, pressing Next now repaints only the cell
   that moves on. On Windows a pane may still go grey for a moment, because the
   old player is released on the interface thread and can take up to 5 seconds.
