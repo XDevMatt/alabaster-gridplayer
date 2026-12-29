@@ -76,6 +76,10 @@ request small and focused.
 
 Do not merge, tag, or release without the maintainer's explicit OK.
 
+The steps from a `gridplayer/BUILD.json` version bump to the tag,
+including the hand-test gate, are in
+[the release checklist](docs/dev/release-checklist.md).
+
 ## No regressions
 
 A change must not break existing behavior. Lint and the full test suite
