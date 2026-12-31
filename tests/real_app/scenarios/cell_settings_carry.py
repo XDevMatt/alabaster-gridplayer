@@ -1,12 +1,19 @@
 """View mode and the other cell settings stay when a cell goes on to the
 next file, including when that happens by itself at the end of the file.
 A saved playlist restores those values, and a new cell still starts from
-the defaults."""
+the defaults. N is Play Next File. Replacing a file into the cell keeps
+the cell's view mode."""
 
 from pathlib import Path
 
+from PyQt5.QtCore import Qt
+from PyQt5.QtTest import QTest
+
 from gridplayer.models.playlist import Playlist
+from gridplayer.models.video import Video
+from gridplayer.params.actions import ACTIONS
 from gridplayer.params.static import VideoCellViewMode, VideoEndAction
+from gridplayer.utils.drop_zone import DropZone
 
 
 def _mode(cell):
@@ -52,8 +59,12 @@ def scenario(d):
         cell.video_driver._view.cell_view_mode == VideoCellViewMode.FIT,
     )
 
-    d.act(cell, "Play Next File")
-    d.wait_until(lambda: Path(cell.video_params.uri).name == "b.mp4", "next is b")
+    d.check("N is Play Next File", "N" in ACTIONS["Play Next File"]["keys"])
+    d.ctx.active_block = cell
+    d.player.setFocus()
+    QTest.keyClick(d.player, Qt.Key_N)
+    d.pump(0.3)
+    d.wait_until(lambda: Path(cell.video_params.uri).name == "b.mp4", "N goes to b")
     d.wait_until(lambda: cell.is_playable, "b plays")
     after_next = _mode(cell)
     d.check(
@@ -69,6 +80,38 @@ def scenario(d):
     d.check("zoom survives Next", cell.video_params.scale == 1.3, after_next)
     d.check("aspect survives Next", cell.video_params.aspect_ratio == "4:3", after_next)
     d.check("unmute survives Next", cell.video_params.is_muted is False, after_next)
+
+    d.ctx.commands.layout_drop(
+        [Video(uri=d.media.clips[0])],
+        None,
+        cell,
+        DropZone.CENTER,
+        True,
+    )
+    d.wait_until(
+        lambda: Path(cell.video_params.uri).name == "a.mp4" and cell.is_playable,
+        "the replaced file plays",
+    )
+    after_replace = _mode(cell)
+    d.check(
+        "Fit survives a file opened into the cell",
+        after_replace["params"] == VideoCellViewMode.FIT,
+        after_replace,
+    )
+    d.check(
+        "Fit stays on the picture after the replace",
+        after_replace["frame"] == VideoCellViewMode.FIT,
+        after_replace,
+    )
+    d.check("the cell id stays after the replace", cell.video_params.id == cell_id)
+    d.check("speed survives the replace", cell.video_params.rate == 1.25, after_replace)
+
+    # back onto the folder list so the rest of the run can go on from c
+    d.act(cell, "Play Next File")
+    d.wait_until(
+        lambda: Path(cell.video_params.uri).name == "b.mp4", "next after replace"
+    )
+    d.wait_until(lambda: cell.is_playable, "b plays again")
 
     length = cell.video_driver.length
     cell.seek(max(0, length - 700))

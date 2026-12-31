@@ -10,7 +10,7 @@ from unittest.mock import Mock
 import pytest
 from PyQt5.QtWidgets import QApplication
 
-from gridplayer.models.audio_selection import AudioLanguage
+from gridplayer.models.audio_selection import AudioLanguage, AudioTrackId
 from gridplayer.models.cell_profile import CellProfile
 from gridplayer.models.playlist import Playlist
 from gridplayer.models.video import Video
@@ -179,3 +179,55 @@ def test_playlist_keeps_cell_settings_and_profiles(tmp_path):
     assert block.video_params.cell_view_mode is VideoCellViewMode.FIT
     assert block.video_params.rate == 1.5
     assert block.video_params.uri == second
+
+
+def test_a_file_put_in_the_cell_keeps_the_cell_settings(tmp_path):
+    first, second = _files(tmp_path, "a.mp4", "b.mp4")
+    cell = _tuned(first)
+    incoming = Video(uri=second)
+
+    kept = incoming.with_cell_settings(cell)
+
+    assert kept.id == cell.id
+    assert kept.uri == second
+    assert kept.cell_view_mode is VideoCellViewMode.FIT
+    assert kept.aspect_ratio == "4:3"
+    assert kept.scale == 1.4
+    assert kept.rate == 1.5
+    assert kept.transform is VideoTransform.ROTATE_90
+    assert kept.is_muted is False
+    assert kept.audio_selection == AudioLanguage(tag="es")
+    assert kept.current_position == 0
+    assert kept.loop_start is None
+    assert incoming.cell_view_mode is VideoCellViewMode.FILL
+
+
+def test_a_track_picked_for_the_old_file_is_not_kept(tmp_path):
+    first, second = _files(tmp_path, "a.mp4", "b.mp4")
+    cell = _tuned(first)
+    cell.audio_selection = AudioTrackId(id=3)
+    incoming = Video(uri=second)
+
+    kept = incoming.with_cell_settings(cell)
+
+    assert kept.audio_selection == incoming.audio_selection
+    assert kept.cell_view_mode is VideoCellViewMode.FIT
+
+
+def test_a_list_put_in_the_cell_still_goes_along_the_list(tmp_path):
+    first, second = _files(tmp_path, "a.mp4", "b.mp4")
+    cell = _tuned(first)
+    cell.end_action = VideoEndAction.LOOP_FILE
+    incoming = Video(
+        uri=second,
+        list_id=cell.id,
+        list_index=0,
+        end_action=VideoEndAction.NEXT_FILE,
+    )
+
+    kept = incoming.with_cell_settings(cell)
+
+    assert kept.list_id == cell.id
+    assert kept.end_action is VideoEndAction.NEXT_FILE
+    assert kept.cell_view_mode is VideoCellViewMode.FIT
+    assert kept.id == cell.id
