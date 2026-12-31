@@ -45,6 +45,10 @@ dependencies = [
     # takes MSVC, and no marker can tell 32-bit Python from 64-bit on
     # Windows, so the 32-bit build strips it out in build_win.sh
     "yt-dlp[default,curl-cffi] (>=2026.07.04,<2027.0.0)",
+    # yt-dlp's default extra pulls Brotli with no floor; 1.2.1 / 1.2.1.0
+    # fix CVE-2026-111497 (GHSA-9v8h-qqgm-4m35)
+    "brotli (>=1.2.1) ; implementation_name == 'cpython'",
+    "brotlicffi (>=1.2.1.0) ; implementation_name != 'cpython'",
     "pyobjc-core ; sys_platform == 'darwin'",
     "pyobjc-framework-Cocoa ; sys_platform == 'darwin'",
     # media keys in the background
@@ -73,6 +77,15 @@ dev = [
     "pytest-mock",
     "ruff",
     "rumdl",
+]
+
+[tool.uv]
+# pre-commit pulls virtualenv, which pulls filelock. The patched
+# releases need Python 3.11 (filelock 4.3.0). Python 3.10 stays on the
+# last 3.10-compatible wheels; see the dependency-hygiene PR notes.
+constraint-dependencies = [
+    "filelock>=4.3.0 ; python_version >= '3.11'",
+    "virtualenv>=21.14.10",
 ]
 
 [tool.uv.build-backend]
