@@ -5,6 +5,7 @@ from gridplayer.dialogs.about import AboutDialog
 from gridplayer.dialogs.add_choice import show_failed
 from gridplayer.dialogs.cell_settings import CellSettingsDialog
 from gridplayer.dialogs.messagebox import QCustomMessageBox
+from gridplayer.dialogs.missing_files import show_missing_files
 from gridplayer.player.managers.base import ManagerBase
 from gridplayer.utils.qt import translate
 
@@ -63,6 +64,10 @@ class DialogsManager(ManagerBase):
     @pyqtSlot(object, bool)
     def failed(self, failed, is_nothing_added):
         show_failed(failed, is_nothing_added, self.parent())
+
+    @pyqtSlot(list)
+    def missing_files(self, paths):
+        show_missing_files(paths, self.parent())
 
 
 def _is_gone(block) -> bool:

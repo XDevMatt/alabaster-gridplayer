@@ -41,6 +41,7 @@ from gridplayer.utils.network import (
 )
 from gridplayer.utils.percent_re import untangle_percent_re
 from gridplayer.utils.qt import translate
+from gridplayer.utils.ytdl_cache import ytdl_cache_opts
 
 # yt-dlp patches urllib3 as it is imported; see utils/percent_re.py
 untangle_percent_re()
@@ -308,6 +309,7 @@ class YouTubeCheckup(Checkup):
                     "logger": _QuietLogger(),
                     "quiet": True,
                     "js_runtimes": ytdl_js_runtimes(self._js_runtime_path),
+                    **ytdl_cache_opts(),
                 }
             ) as ydl:
                 director = initialize_jsc_director(ydl.get_info_extractor("Youtube"))
@@ -555,6 +557,7 @@ class YouTubeCheckup(Checkup):
             "no_color": True,
             **ytdl_network_opts(self._net_opts),
             **browser_cookie_opts(self._browser, self._browser_profile),
+            **ytdl_cache_opts(),
         }
 
         jar = self._jar_in_use

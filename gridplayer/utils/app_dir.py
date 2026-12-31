@@ -5,8 +5,12 @@ from pathlib import Path
 from PyQt5.QtCore import QStandardPaths
 
 from gridplayer.params import env
+from gridplayer.version import __settings_name__
 
 PORTABLE_APP_DIR = "portable_data"
+
+# upstream GridPlayer's folder name; Alabaster never reads or writes it
+_UPSTREAM_SETTINGS_DIR = "GridPlayer"
 
 # the cache in the data folder, where that is the one used
 CACHE_DIR_NAME = "cache"
@@ -49,6 +53,7 @@ def get_app_data_dir() -> Path:
         return Path(sys.executable).parent / PORTABLE_APP_DIR
 
     app_dir = Path(QStandardPaths.writableLocation(QStandardPaths.AppDataLocation))
+    app_dir = _alabaster_data_dir(app_dir)
 
     if not app_dir.is_dir():
         app_dir.mkdir(parents=True)
@@ -70,4 +75,18 @@ def get_app_cache_dir() -> Path:
     if not cache_dir:
         return get_app_data_dir() / CACHE_DIR_NAME
 
-    return Path(cache_dir)
+    return _alabaster_data_dir(Path(cache_dir))
+
+
+def _alabaster_data_dir(path: Path) -> Path:
+    """Alabaster's own folder, never upstream GridPlayer's.
+
+    Qt builds AppDataLocation from the application name. If that name
+    were ever upstream's, the path would land in GridPlayer's folder;
+    the last component is then put back to Alabaster's settings name.
+    """
+
+    if path.name == _UPSTREAM_SETTINGS_DIR:
+        return path.with_name(__settings_name__)
+
+    return path

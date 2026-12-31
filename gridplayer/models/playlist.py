@@ -15,6 +15,7 @@ from gridplayer.models.media_list import ListItem, MediaList
 from gridplayer.models.subtitle_selection import SubtitleExternal
 from gridplayer.models.video import Video, migrate_aspect, migrate_end_action
 from gridplayer.models.video_uri import parse_uri, relativize_uri
+from gridplayer.params.extensions import SUPPORTED_MEDIA_EXT
 from gridplayer.params.settings_bindings import GRID_STATE_ATTR
 from gridplayer.params.static import (
     AddMode,
@@ -380,7 +381,7 @@ class Playlist(BaseModel):
                 _resolve_file_selection(video_args, "audio_selection", base_dir)
                 _resolve_external_files(video_args, "external_subtitles", base_dir)
                 _resolve_file_selection(video_args, "subtitle_selection", base_dir)
-                videos.append(_video_on_its_list(video_args, lists or {}))
+                videos.append(_video_from_saved(video_args, lists or {}))
             except (TypeError, ValidationError, ValueError) as e:
                 logger.error(f"Failed to add video '{uri}'")  # noqa: TRY400
                 logger.debug(e)
@@ -425,8 +426,8 @@ class Playlist(BaseModel):
             _resolve_file_selection(video_args, "subtitle_selection", base_dir)
 
             try:
-                videos.append(Video(**video_args))
-            except ValidationError as e:
+                videos.append(_video_from_saved(video_args, {}))
+            except (TypeError, ValidationError, ValueError) as e:
                 logger.error(f"Failed to add video '{uri}'")  # noqa: TRY400
                 logger.debug(e)
 
@@ -571,15 +572,14 @@ def _parsed_video_uri(video_args: dict, base_dir: Path | None):
     return uri
 
 
-def _video_on_its_list(video_args: dict, lists: dict) -> Video:
-    """The video; for a cell that plays a list, even where the file it was
-    on is gone, for the cell to go on along the list from there.
+def _video_from_saved(video_args: dict, lists: dict) -> Video:
+    """The video, even where its file is gone.
 
     A file is gone for the day more often than for good, its drive not
-    plugged in, and a cell playing a list has the rest of the list to go
-    on with; one playing a file of its own has nothing else, and goes.
-    Which item is next is the cell's to find: a linked list has only the
-    items cells play until it is read again.
+    plugged in. The cell stays, so the playlist can name the missing path
+    and the files that were found still play. A cell on a list can go on
+    along the rest of that list. Which item is next is the cell's to find:
+    a linked list has only the items cells play until it is read again.
     """
 
     try:
@@ -587,10 +587,20 @@ def _video_on_its_list(video_args: dict, lists: dict) -> Video:
     except ValidationError:
         uri = video_args.get("uri")
 
-        if not isinstance(uri, Path) or str(video_args.get("list_id")) not in lists:
+        if not isinstance(uri, Path) or uri.is_file():
             raise
 
-        logger.warning(f"Not found, going on along its list: {uri}")
+        # A missing media file stays, so the playlist can report it. A
+        # line that is not a media path, such as JSON read as legacy
+        # text, is still left out.
+        suffix = uri.suffix.lower().lstrip(".")
+        if suffix not in SUPPORTED_MEDIA_EXT:
+            raise
+
+        if str(video_args.get("list_id")) in lists:
+            logger.warning(f"Not found, going on along its list: {uri}")
+        else:
+            logger.warning(f"Not found: {uri}")
 
     # checked as any other but for being there
     video = Video(**{**video_args, "uri": str(uri)})

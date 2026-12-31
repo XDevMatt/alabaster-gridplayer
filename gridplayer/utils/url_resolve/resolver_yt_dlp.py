@@ -48,6 +48,7 @@ from gridplayer.utils.web_lists import (
     counted_entries,
     item_details,
 )
+from gridplayer.utils.ytdl_cache import ytdl_cache_opts
 from gridplayer.utils.ytdlp_provenance import (
     ExternalYtdlp,
     ExternalYtdlpError,
@@ -177,7 +178,7 @@ class YoutubeDLResolver(ResolverBase):
     @staticmethod
     def is_able_to_handle(url: str) -> bool:
         logger = logging.getLogger("YoutubeDLResolver")
-        with YoutubeDL({"logger": logger}) as ydl:
+        with YoutubeDL({"logger": logger, **ytdl_cache_opts()}) as ydl:
             ies = ydl._ies
             return any(ie.suitable(url) for ie in ies.values())
 
@@ -208,6 +209,7 @@ class YoutubeDLResolver(ResolverBase):
                 "playlistend": MAX_WEB_LIST_ITEMS,
                 **cookie_opts,
                 **network_opts,
+                **ytdl_cache_opts(),
             }
 
             binary = external_binary()

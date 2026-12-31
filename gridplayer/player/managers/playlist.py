@@ -34,6 +34,7 @@ from gridplayer.playlist_settings import (
 )
 from gridplayer.settings import Settings
 from gridplayer.utils.files import get_playlist_path
+from gridplayer.utils.missing_files import missing_media_paths
 from gridplayer.utils.qt import is_modal_open, translate
 from gridplayer.utils.unsaved_playlist import unsaved_copy_path
 from gridplayer.utils.volume import clamp_volume
@@ -76,6 +77,7 @@ class PlaylistManager(ManagerBase):
 
     alert = pyqtSignal()
     error = pyqtSignal(str)
+    missing_files = pyqtSignal(list)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -389,6 +391,10 @@ class PlaylistManager(ManagerBase):
         self._set_saved_playlist(playlist_file)
 
         self.playlist_file_loaded.emit(playlist_file)
+
+        missing = missing_media_paths(playlist)
+        if missing:
+            self.missing_files.emit(missing)
 
     def load_playlist(self, playlist: Playlist):
         if not self.cmd_close_playlist():

@@ -258,20 +258,22 @@ class TestACellWhoseFileIsGone:
         assert video.uri == files[1]
         assert video.list_index == 1
 
-    def test_one_whose_list_is_not_there_goes(self, tmp_path):
+    def test_one_whose_list_is_not_there_is_kept_to_report(self, tmp_path):
         files = _touch(tmp_path, "a.mp4")
         path = tmp_path / "p.gpls"
         Playlist(videos=[Video(uri=files[0], list_id=uuid4())]).save(path)
         files[0].unlink()
 
-        assert Playlist.read(path).videos == []
+        (video,) = Playlist.read(path).videos
+        assert video.uri == files[0]
 
-    def test_one_without_a_list_goes_as_it_always_did(self, tmp_path):
-        _files, loaded = self._saved_with_gone(
+    def test_one_without_a_list_is_kept_to_report(self, tmp_path):
+        files, loaded = self._saved_with_gone(
             tmp_path, ("a.mp4", "b.mp4"), playing=0, gone=(0,), list_id=False
         )
 
-        assert loaded.videos == []
+        (video,) = loaded.videos
+        assert video.uri == files[0]
 
 
 class TestACellWaitingForItsList:
