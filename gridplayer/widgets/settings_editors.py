@@ -20,7 +20,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gridplayer.dialogs.crop import QCompactCropPicker
-from gridplayer.params.languages import LANGUAGES, get_system_language
+from gridplayer.params.languages import LANGUAGES
 from gridplayer.params.settings_fields.kinds import (
     CheckboxField,
     ColorField,
@@ -451,7 +451,7 @@ class _LanguageEditor(Editor):
         # one dropped in a later version, as a combo shows its first choice
         if any(language.code == value for language in LANGUAGES):
             return value
-        return get_system_language()
+        return "en_US"
 
 
 class _KeymapEditor(Editor):
