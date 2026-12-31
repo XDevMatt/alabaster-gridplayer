@@ -50,7 +50,8 @@ hanging the app. See [Folders](folders.md#scan-limit).
 ## Drop onto a cell, or between cells
 
 - **File drop** (Settings, Drag-n-Drop): **Add** (default) adds new cells;
-  **Replace** puts the dropped item in the cell you drop on.
+  **Replace** puts the dropped item in the cell you drop on. The cell keeps
+  its view mode and its other settings.
 - Hold `Shift` while dropping to do the other one.
 - Dropping **subtitle files** on a cell adds them to that cell instead. See
   [Subtitles](subtitles.md).

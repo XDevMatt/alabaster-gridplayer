@@ -9,6 +9,7 @@ from gridplayer.models.audio_device import AudioDevice
 from gridplayer.models.audio_selection import (
     AudioDefault,
     AudioDisabled,
+    AudioLanguage,
     AudioPreferred,
     AudioSelection,
 )
@@ -17,6 +18,7 @@ from gridplayer.models.media_list import HttpHeaders
 from gridplayer.models.subtitle_selection import (
     SubtitleDefault,
     SubtitleDisabled,
+    SubtitleLanguage,
     SubtitlePreferred,
     SubtitleSelection,
 )
@@ -434,6 +436,100 @@ class Video(BaseModel):
     @property
     def is_http_url(self):
         return isinstance(self.uri, str) and self.uri.startswith(("http", "https"))
+
+    def with_cell_settings(self, cell: "Video") -> "Video":
+        """This file in the cell's place, with the cell's own settings.
+
+        Opening or dropping a file into a cell builds a new Video from the
+        New Videos defaults. The cell keeps how it shows and plays: view
+        mode, aspect, zoom, crop, transform, speed, mute, and the rest of
+        its own choices. The cell id stays, so a saved playlist still finds
+        the same cell. The new file keeps its uri, title, list and the
+        tracks and delays that belong to that file.
+        """
+
+        update = {name: getattr(cell, name) for name in _CELL_SETTINGS}
+        update["id"] = cell.id
+        update["playback_state"] = cell.playback_state
+        update["audio_selection"] = _kept_audio(
+            cell.audio_selection, self.audio_selection
+        )
+        update["subtitle_selection"] = _kept_subtitle(
+            cell.subtitle_selection, self.subtitle_selection
+        )
+
+        # a list is played along, whatever the cell was doing with one file
+        if self.list_id is not None:
+            update["end_action"] = self.end_action
+            update["end_action_before_loop"] = self.end_action_before_loop
+
+        return self.model_copy(update=update)
+
+
+# Settings that belong to the cell, not to the file it is playing. A new
+# file put in the cell's place keeps these; see Video.with_cell_settings.
+_CELL_SETTINGS = (
+    "color",
+    "end_action",
+    "end_action_before_loop",
+    "is_dir_recursive",
+    "dir_root",
+    "aspect_filter",
+    "media_kind",
+    "slide_duration_sec",
+    "list_end_action",
+    "list_fail_action",
+    "list_fail_wait_sec",
+    "is_start_random",
+    "rate",
+    "cell_view_mode",
+    "aspect_ratio",
+    "is_muted",
+    "scale",
+    "is_zoom_to_cursor",
+    "crop",
+    "crop_ratio",
+    "anchor",
+    "shift",
+    "is_shift_past_edges",
+    "volume",
+    "transform",
+    "deinterlace",
+    "deinterlace_mode",
+    "stream_quality",
+    "quality_adapt_delay_sec",
+    "network_retry_mode",
+    "network_retry_times",
+    "auto_reload_timer_min",
+    "audio_channel_mode",
+    "audio_languages",
+    "audio_device",
+    "is_external_audio_autodiscover",
+    "subtitle_languages",
+    "subtitle_encoding",
+    "is_external_subtitle_autodiscover",
+)
+
+_CELL_AUDIO = (AudioDefault, AudioPreferred, AudioDisabled, AudioLanguage)
+_CELL_SUBTITLE = (
+    SubtitleDefault,
+    SubtitlePreferred,
+    SubtitleDisabled,
+    SubtitleLanguage,
+)
+
+
+def _kept_audio(cell: AudioSelection, incoming: AudioSelection) -> AudioSelection:
+    """A language or preference still means something on the next file. A
+    track id or a file picked for the one before does not."""
+
+    return cell if isinstance(cell, _CELL_AUDIO) else incoming
+
+
+def _kept_subtitle(
+    cell: SubtitleSelection, incoming: SubtitleSelection
+) -> SubtitleSelection:
+    return cell if isinstance(cell, _CELL_SUBTITLE) else incoming
 
 
 class VideoBlockMime(BaseModel):
