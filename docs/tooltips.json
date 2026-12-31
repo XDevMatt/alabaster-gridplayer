@@ -942,86 +942,14 @@
       "unit": null,
       "choices": [
         {
-          "value": "ar_SA",
-          "label": "ar_SA"
-        },
-        {
-          "value": "cs_CZ",
-          "label": "cs_CZ"
-        },
-        {
-          "value": "de_DE",
-          "label": "de_DE"
-        },
-        {
           "value": "en_US",
           "label": "en_US"
-        },
-        {
-          "value": "es_ES",
-          "label": "es_ES"
-        },
-        {
-          "value": "fr_FR",
-          "label": "fr_FR"
-        },
-        {
-          "value": "hu_HU",
-          "label": "hu_HU"
-        },
-        {
-          "value": "it_IT",
-          "label": "it_IT"
-        },
-        {
-          "value": "ja_JP",
-          "label": "ja_JP"
-        },
-        {
-          "value": "ko_KR",
-          "label": "ko_KR"
-        },
-        {
-          "value": "nl_NL",
-          "label": "nl_NL"
-        },
-        {
-          "value": "no_NO",
-          "label": "no_NO"
-        },
-        {
-          "value": "pl_PL",
-          "label": "pl_PL"
-        },
-        {
-          "value": "pt_BR",
-          "label": "pt_BR"
-        },
-        {
-          "value": "ru_RU",
-          "label": "ru_RU"
-        },
-        {
-          "value": "sv_SE",
-          "label": "sv_SE"
-        },
-        {
-          "value": "vi_VN",
-          "label": "vi_VN"
-        },
-        {
-          "value": "zh_CN",
-          "label": "zh_CN"
-        },
-        {
-          "value": "zh_TW",
-          "label": "zh_TW"
         }
       ],
       "depends_on": null,
       "platforms": [],
       "since": null,
-      "notes": "The default is the system language when there is a translation for it, otherwise en_US. Takes effect after a restart."
+      "notes": "English is the only choice. Takes effect after a restart."
     },
     {
       "key": "playlist/save_all_settings",

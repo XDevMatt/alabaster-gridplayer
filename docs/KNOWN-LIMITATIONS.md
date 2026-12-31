@@ -21,9 +21,8 @@ known to be rough. Read it before reporting a problem.
   Start menu folder and file-type registrations, so a build made from it
   installs and uninstalls without touching an installed upstream GridPlayer.
   No installer has been built or published from it yet.
-- **Languages.** The Language page and the translations come from upstream.
-  Text added by Alabaster is English only, and Alabaster does not maintain
-  translations.
+- **Languages.** Alabaster is English only. The Language page offers English
+  as the only choice.
 - Some names still say "GridPlayer": the log file `gridplayer.log`, the tray
   name and notifications, the Windows
   taskbar app id, and the file-association ids. The About window shows the

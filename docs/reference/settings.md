@@ -69,7 +69,7 @@ Applies to text subtitles. ASS and SSA subtitles keep their own style, except th
 
 | Setting | Default | Range or choices | Tooltip | Key |
 | --- | --- | --- | --- | --- |
-| Language | System language | 19 choices | *The default is the system language when there is a translation for it, otherwise en_US. Takes effect after a restart.* | `player/language` |
+| Language | English | en_US | *English is the only choice. Takes effect after a restart.* | `player/language` |
 
 ## Defaults: Playlist
 
