@@ -635,7 +635,13 @@ class GridManager(ManagerBase):
 
     def _replace_cell_video(self, dst, videos):
         old_id = dst.video_id
-        dst.set_video(videos[0])
+        incoming = videos[0]
+        # a new Video is built from the New Videos defaults; the cell keeps
+        # the view mode and the other settings it already has
+        old = getattr(dst, "video_params", None)
+        if old is not None:
+            incoming = incoming.with_cell_settings(old)
+        dst.set_video(incoming)
         self._ctx.video_blocks.reindex(dst)
         self._layout.replace_id(old_id, dst.video_id)
         return videos[1:]

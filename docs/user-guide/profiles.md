@@ -11,6 +11,9 @@ stream quality and network-error handling.
 - A **new cell** starts from Settings, Defaults, **New Videos**. See [New cells](new-cells.md).
 - Anything you change on a cell's menu changes that cell only.
 - `[ALL]` on the menu changes every cell at once.
+- When a cell goes on to the next or previous file, or a file is opened or
+  dropped into that cell, those settings stay with the cell. Only a new cell
+  starts from the defaults.
 
 ## Saving them
 
