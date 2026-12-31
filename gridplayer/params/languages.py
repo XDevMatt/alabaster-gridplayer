@@ -39,13 +39,7 @@ class Language(NamedTuple):
 
 
 def get_system_language() -> str:
-    local_language_code = QLocale().system().name()
-
-    language_codes = {lang.code for lang in LANGUAGES}
-
-    if local_language_code in language_codes:
-        return local_language_code
-
+    # Alabaster ships English only.
     return "en_US"
 
 

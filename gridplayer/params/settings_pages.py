@@ -302,7 +302,7 @@ PAGES = (
             Note(
                 translate(
                     "SettingsDialog",
-                    '<p>If you have a handful of free time and a desire to support this project, please <a href="https://crowdin.com/project/gridplayer">help with the translation</a>. No coding skills or special software is required!</p><p><a href="https://github.com/vzhd1701/gridplayer#translations">Full list of translators</a></p>',
+                    "Alabaster is English only.",
                 )
             ),
             scroll=False,

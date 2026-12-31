@@ -125,7 +125,7 @@ Applies to text subtitles. VLC sets this per process, so it is global only.
 | Label | Key | Default | Where | Note |
 |---|---|---|---|---|
 | Shortcuts page | player/keymap | no overrides | Global | Only the changed shortcuts are saved. |
-| Language page | player/language | System language | Global | For example en_US. |
+| Language page | player/language | en_US | Global | English is the only choice. |
 
 ### Defaults > Playlist
 

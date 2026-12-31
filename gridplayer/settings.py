@@ -20,7 +20,6 @@ from gridplayer.params.gestures import (
     GESTURE_PAN,
     GESTURE_ZOOM_SELECT,
 )
-from gridplayer.params.languages import get_system_language
 from gridplayer.params.static import (
     DEFAULT_SLIDE_DURATION_SEC,
     LEGACY_VIEW_MODES,
@@ -84,7 +83,7 @@ _default_settings = {
     # the note that the player is still running, shown the first time it
     # is closed to the tray
     "player/tray_note_shown": False,
-    "player/language": get_system_language(),
+    "player/language": "en_US",
     "player/color_scheme": ColorScheme.SYSTEM,
     "player/keymap": KeymapOverrides({}),
     "player/recent_list_enabled": True,
