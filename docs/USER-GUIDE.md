@@ -1013,9 +1013,7 @@ Settings on the New Videos page are defaults for **new** cells. A cell copies
 them when it is created and keeps its own values after that. Changing a
 default does not change cells that already exist.
 
-The **Language** page is inherited from upstream. Alabaster adds new text in
-English only and does not maintain translations; strings added by Alabaster
-appear in English whatever language you pick.
+The **Language** page offers English only.
 
 Every setting, with its default and range, is in
 [Settings](reference/settings.md).

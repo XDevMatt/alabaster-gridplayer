@@ -14,7 +14,6 @@ from PyQt5.QtWidgets import (
 )
 
 from gridplayer.params import env
-from gridplayer.params.languages import LANGUAGES
 from gridplayer.version import (
     __app_bugtracker_url__,
     __app_license_url__,
@@ -262,8 +261,6 @@ class AboutDialog(QDialog):
             self.generate_attributions(attributions["gui"]),
             "<h3>" + self.tr("Data") + "</h3>",
             self.generate_attributions(attributions["data"]),
-            "<h3>" + self.tr("Translations") + "</h3>",
-            self.generate_attributions_translations(),
         ]
 
         self.attributions_box.setText("\n".join(attributions_txt))
@@ -312,25 +309,6 @@ class AboutDialog(QDialog):
             attribution_txt = attribution_txt.replace("{APP_URL}", app_url)
             attribution_txt = attribution_txt.replace("{APP_LICENSE}", a.license)
 
-            attributions_txt.append(attribution_txt)
-
-        return "\n".join(attributions_txt)
-
-    def generate_attributions_translations(self):
-        attributions_txt = []
-
-        for language in LANGUAGES:
-            if not language.authors:
-                continue
-
-            attribution_txt = (
-                '<p style="line-height: 130%">'
-                "<b>{language}<br>({country})</b><br>{authors}</p>".format(
-                    language=language.title_native,
-                    country=language.country_native,
-                    authors="<br/>".join(language.author_links),
-                )
-            )
             attributions_txt.append(attribution_txt)
 
         return "\n".join(attributions_txt)

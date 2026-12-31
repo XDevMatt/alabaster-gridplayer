@@ -43,8 +43,7 @@ NOTES = {
     " has no tray.",
     "player/hide_taskbar": "Greyed out on Wayland, and on GNOME, where it stops"
     " the window from minimizing.",
-    "player/language": "The default is the system language when there is a"
-    " translation for it, otherwise en_US. Takes effect after a restart.",
+    "player/language": "English is the only choice. Takes effect after a restart.",
     "player/keymap": "Stored as the changes from the default keymap. The"
     " defaults are listed in the Hotkeys reference.",
     "player/video_driver": "On macOS the default is Hardware SP and Hardware is"
@@ -408,7 +407,7 @@ def _default_txt(setting):
     default = setting["default"]
 
     if setting["key"] == "player/language":
-        return "System language"
+        return "English"
     if setting["type"] == "bool":
         return "On" if default else "Off"
     for choice in setting["choices"]:

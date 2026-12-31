@@ -80,3 +80,13 @@ def test_it_lists_what_it_was_built_with(dialog):
 
     for title in ("Python", "Qt", "VLC", "streamlink", "yt-dlp", "SponsorBlock"):
         assert title in attributions
+    assert "Translations" not in attributions
+    assert "crowdin.com" not in attributions.lower()
+    assert "GridPlayer" in attributions
+
+
+def test_it_keeps_upstream_credit_and_gpl(dialog):
+    info = dialog.info.text()
+    assert "GridPlayer" in info
+    assert "vzhd1701" in info
+    assert "GNU GPL" in info
