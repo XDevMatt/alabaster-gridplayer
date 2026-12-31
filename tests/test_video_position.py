@@ -267,7 +267,7 @@ class TestTheMenu:
         submenus = [i[0] for i in video if isinstance(i, tuple)]
 
         at = submenus.index("Position")
-        assert submenus[at - 1 : at + 2] == ["Crop", "Position", "Transform"]
+        assert submenus[at - 1 : at + 1] == ["Crop", "Position"]
         assert SUBMENUS["Position"]["icon"] == "anchor"
 
     def test_the_alignments_come_first_middle_then_sides_then_corners(self):

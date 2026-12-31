@@ -78,7 +78,11 @@ the second half are generated from `gridplayer/params/actions.py` and
 | `K` | Audio Delay Later (unchanged). `K` is **not** Keep. |
 | `F4` | In-app title Rename (upstream). Does not rename the file on disk. Marked for removal unless a use is found. |
 | `F2` | Unbound. Reserved for a future rename on disk. |
-| `V`, `Shift+V`, `Shift+M` | Unbound by default. Free to assign. |
+| `V` | Rotate the cell under the pointer 90° clockwise. |
+| `Shift+V` | Rotate every cell 90° clockwise. |
+| `W` | Fit / Fill the cell under the pointer. |
+| `Shift+W` | Fit / Fill every cell. |
+| `Shift+M` | Unbound by default. Free to assign. |
 | `M` | Mute / unmute all cells. |
 
 ### Suggested transform keys (not defaults)
@@ -88,10 +92,8 @@ layout the maintainer uses, open the Shortcuts editor and assign:
 
 | Key | Command in the editor |
 | --- | --- |
-| `V` | Single video > Video > Transform > **Rotate 90** |
-| `M` | Single video > Video > Transform > **Rotate 270** (the editor asks to take `M` from Mute / Unmute all cells) |
-| `Shift+V` | Single video > Video > Transform > **No Transform** |
-| `Shift+M` | Single video > Video > Transform > **Rotate Videos to Fit Cells** (app-wide on/off) |
+| `M` | Single video > Transform > **Rotate 270** (the editor asks to take `M` from Mute / Unmute all cells) |
+| `Shift+M` | Single video > Transform > **Rotate Videos to Fit Cells** (app-wide on/off) |
 
 ## Mouse
 
@@ -127,7 +129,7 @@ internal name, useful when searching the Shortcuts editor or reading
 | --- | --- | --- | --- |
 | Play / Pause | `Ctrl+Space`, `Click` | Cell menu | `Play / Pause` |
 | Enter Single Mode / Leave Single Mode | Title-strip double-click | Cell menu | `Single Mode ON / OFF` |
-| Fit / Fill | `Double Click` | Cell menu > Video > View Mode | `View Mode Fit / Fill` |
+| Fit / Fill | `Double Click`, `W` | Cell menu > View Mode | `View Mode Fit / Fill` |
 | Previous Video | `Media Previous` | Cell menu | `Previous Video` |
 | Next Video | `Media Next` | Cell menu | `Next Video` |
 | Play Previous File | `PgUp`, `B`, `Back-Click` | Cell menu > Playback | `Play Previous File` |
@@ -358,21 +360,22 @@ These commands are on the menus but have no key until you give them one in the S
 | Align Top Right | Cell menu > Video > Position | `Align Top Right` |
 | Align Bottom Left | Cell menu > Video > Position | `Align Bottom Left` |
 | Align Bottom Right | Cell menu > Video > Position | `Align Bottom Right` |
-| Fill | Cell menu > Video > View Mode | `View Mode Fill` |
-| Fit | Cell menu > Video > View Mode | `View Mode Fit` |
-| Stretch | Cell menu > Video > View Mode | `View Mode Stretch` |
+| Fill | Cell menu > View Mode | `View Mode Fill` |
+| Fit | Cell menu > View Mode | `View Mode Fit` |
+| Stretch | Cell menu > View Mode | `View Mode Stretch` |
 | The list's | Cell menu > Video > Aspect Ratio | `Aspect Ratio List` |
 | Default | Cell menu > Video > Aspect Ratio | `Aspect Ratio Default` |
 | (each choice) | Cell menu > Video > Aspect Ratio | — |
-| Rotate 90 | Cell menu > Video > Transform | `Rotate 90` |
-| Rotate 180 | Cell menu > Video > Transform | `Rotate 180` |
-| Rotate 270 | Cell menu > Video > Transform | `Rotate 270` |
-| Flip Horizontally | Cell menu > Video > Transform | `Flip Horizontally` |
-| Flip Vertically | Cell menu > Video > Transform | `Flip Vertically` |
-| Transpose | Cell menu > Video > Transform | `Transpose` |
-| Anti-transpose | Cell menu > Video > Transform | `Anti-transpose` |
-| No Transform | Cell menu > Video > Transform | `No Transform` |
-| Rotate Videos to Fit Cells | Cell menu > Video > Transform | `Rotate to Fit` |
+| Rotate (`V`) | Cell menu | `Rotate` |
+| Rotate 90 | Cell menu > Transform | `Rotate 90` |
+| Rotate 180 | Cell menu > Transform | `Rotate 180` |
+| Rotate 270 | Cell menu > Transform | `Rotate 270` |
+| Flip Horizontally | Cell menu > Transform | `Flip Horizontally` |
+| Flip Vertically | Cell menu > Transform | `Flip Vertically` |
+| Transpose | Cell menu > Transform | `Transpose` |
+| Anti-transpose | Cell menu > Transform | `Anti-transpose` |
+| No Transform | Cell menu > Transform | `No Transform` |
+| Rotate Videos to Fit Cells | Cell menu > Transform | `Rotate to Fit` |
 | Automatic | Cell menu > Video > Deinterlace | `Deinterlace Auto` |
 | On | Cell menu > Video > Deinterlace | `Deinterlace On` |
 | Off | Cell menu > Video > Deinterlace | `Deinterlace Off` |
@@ -458,19 +461,21 @@ These commands are on the menus but have no key until you give them one in the S
 | Align Top Right (all cells) | [ALL] > Video > Position | `Align Top Right [ALL]` |
 | Align Bottom Left (all cells) | [ALL] > Video > Position | `Align Bottom Left [ALL]` |
 | Align Bottom Right (all cells) | [ALL] > Video > Position | `Align Bottom Right [ALL]` |
-| Fill (all cells) | [ALL] > Video > View Mode | `View Mode Fill [ALL]` |
-| Fit (all cells) | [ALL] > Video > View Mode | `View Mode Fit [ALL]` |
-| Stretch (all cells) | [ALL] > Video > View Mode | `View Mode Stretch [ALL]` |
+| Fit / Fill (all cells, `Shift+W`) | [ALL] | `View Mode Fit / Fill [ALL]` |
+| Fill (all cells) | [ALL] > View Mode | `View Mode Fill [ALL]` |
+| Fit (all cells) | [ALL] > View Mode | `View Mode Fit [ALL]` |
+| Stretch (all cells) | [ALL] > View Mode | `View Mode Stretch [ALL]` |
 | Default (all cells) | [ALL] > Video > Aspect Ratio | `Aspect Ratio Default [ALL]` |
 | (each choice) | [ALL] > Video > Aspect Ratio | — |
-| Rotate 90 (all cells) | [ALL] > Video > Transform | `Rotate 90 [ALL]` |
-| Rotate 180 (all cells) | [ALL] > Video > Transform | `Rotate 180 [ALL]` |
-| Rotate 270 (all cells) | [ALL] > Video > Transform | `Rotate 270 [ALL]` |
-| Flip Horizontally (all cells) | [ALL] > Video > Transform | `Flip Horizontally [ALL]` |
-| Flip Vertically (all cells) | [ALL] > Video > Transform | `Flip Vertically [ALL]` |
-| Transpose (all cells) | [ALL] > Video > Transform | `Transpose [ALL]` |
-| Anti-transpose (all cells) | [ALL] > Video > Transform | `Anti-transpose [ALL]` |
-| No Transform (all cells) | [ALL] > Video > Transform | `No Transform [ALL]` |
+| Rotate (all cells, `Shift+V`) | [ALL] | `Rotate [ALL]` |
+| Rotate 90 (all cells) | [ALL] > Transform | `Rotate 90 [ALL]` |
+| Rotate 180 (all cells) | [ALL] > Transform | `Rotate 180 [ALL]` |
+| Rotate 270 (all cells) | [ALL] > Transform | `Rotate 270 [ALL]` |
+| Flip Horizontally (all cells) | [ALL] > Transform | `Flip Horizontally [ALL]` |
+| Flip Vertically (all cells) | [ALL] > Transform | `Flip Vertically [ALL]` |
+| Transpose (all cells) | [ALL] > Transform | `Transpose [ALL]` |
+| Anti-transpose (all cells) | [ALL] > Transform | `Anti-transpose [ALL]` |
+| No Transform (all cells) | [ALL] > Transform | `No Transform [ALL]` |
 | (each choice) | [ALL] > Audio > Audio Mode | — |
 | Set Delay (all cells) | [ALL] > Audio > Audio Delay | `Audio Delay Set [ALL]` |
 | Reset (all cells) | [ALL] > Audio > Audio Delay | `Audio Delay Reset [ALL]` |

@@ -936,7 +936,7 @@ ACTIONS = MappingProxyType(
                 translate("View Mode", "Fit"),
                 translate("View Mode", "Fill"),
             ),
-            "keys": ["Double Click"],
+            "keys": ["Double Click", "W"],
             "icon": ("view-mode-fit", "view-mode-fill"),
             "toggle": (
                 "is_active_param_set_to",
@@ -1015,6 +1015,7 @@ ACTIONS = MappingProxyType(
         },
         "Rotate": {
             "title": translate("Transform", "Rotate"),
+            "key": "V",
             "icon": "rotate",
             "func": ("active", "rotate_step"),
             "show_if": "is_active_has_video",
@@ -2358,6 +2359,7 @@ ACTIONS = MappingProxyType(
         },
         "View Mode Fit / Fill [ALL]": {
             "title": translate("View Mode", "Fit / Fill"),
+            "key": "Shift+W",
             "icon": "view-mode",
             "func": "all_toggle_fit_fill",
             "show_if": "is_any_videos_have_video",
@@ -2397,6 +2399,7 @@ ACTIONS = MappingProxyType(
         },
         "Rotate [ALL]": {
             "title": translate("Transform", "Rotate"),
+            "key": "Shift+V",
             "icon": "rotate",
             "func": "all_rotate_step",
             "show_if": "is_any_videos_have_video",

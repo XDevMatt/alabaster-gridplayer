@@ -64,7 +64,7 @@ def _block(mocker, *, is_on_title):
 
 def test_default_double_click_is_fit_fill_not_single_mode():
     defaults = default_keymap()
-    assert defaults["View Mode Fit / Fill"] == ["Double Click"]
+    assert defaults["View Mode Fit / Fill"] == ["Double Click", "W"]
     assert "Double Click" not in defaults["Single Mode ON / OFF"]
 
 

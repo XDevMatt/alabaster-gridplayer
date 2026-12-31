@@ -614,6 +614,9 @@ All of these are under **Video** on the cell menu and under **[ALL] > Video**.
 
 ### View mode
 
+**View Mode** is on the cell menu, and under **[ALL]**. `W` switches the cell
+under the pointer between Fit and Fill; `Shift+W` does every cell.
+
 - **Fill** (default): covers the cell and cuts off the edges.
 - **Fit**: shows the whole picture with bars.
 - **Stretch**: covers the cell and changes the picture's shape.
@@ -648,17 +651,17 @@ another mode it supports.
 
 ### Transform menu
 
-**Video > Transform** on a cell: **Rotate 90**, **Rotate 180**, **Rotate
-270**, **Flip Horizontally**, **Flip Vertically**, **Transpose**,
-**Anti-transpose**, **No Transform**. The same items for every cell are
-under **[ALL] > Video > Transform**. The default for new cells is Settings,
+**Rotate** (`V`) on a cell turns the picture 90°. **Transform** on the cell
+menu: **Rotate 90**, **Rotate 180**, **Rotate 270**, **Flip Horizontally**,
+**Flip Vertically**, **Transpose**, **Anti-transpose**, **No Transform**.
+The same items for every cell are under **[ALL]**. The default for new cells is Settings,
 New Videos, Video, **Transform** (default none). A transform reopens the
 video, because VLC applies it only when opening a file.
 
 ### Rotate to fit
 
 **Rotate videos to fit their cells** (Settings, General, Player, Video and
-sound; also **Video > Transform > Rotate Videos to Fit Cells** on the cell
+sound; also **Transform > Rotate Videos to Fit Cells** on the cell
 menu) is an app-wide switch, **off by default**.
 
 When it is on:
