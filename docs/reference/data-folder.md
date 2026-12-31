@@ -39,7 +39,8 @@ cleared on exit; switching deletes the disk cache).
 ## Portable mode
 
 - Settings, logs, screenshots and cache all stay inside `portable_data`.
-  Nothing is written to `AppData`.
+  Nothing is written to `AppData`, and nothing is read from upstream
+  GridPlayer's `%APPDATA%\vzhd1701\GridPlayer` folder.
 - Move or copy the whole `GridPlayer-Alabaster-portable` folder and your settings go with it.
 - Delete `portable_data` (or run the installed app) to use the normal place.
 

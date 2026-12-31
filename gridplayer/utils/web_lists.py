@@ -195,6 +195,7 @@ def ytdl(log: logging.Logger, opts: dict):
     from gridplayer.utils.js_runtime import ytdl_js_runtimes
     from gridplayer.utils.network import ytdl_network_opts
     from gridplayer.utils.percent_re import untangle_percent_re
+    from gridplayer.utils.ytdl_cache import ytdl_cache_opts
 
     # yt-dlp patches urllib3 as it is imported; see utils/percent_re.py
     untangle_percent_re()
@@ -208,6 +209,7 @@ def ytdl(log: logging.Logger, opts: dict):
                 **opts,
                 **cookie_opts,
                 **ytdl_network_opts(),
+                **ytdl_cache_opts(),
             }
         ) as ydl,
     ):

@@ -22,6 +22,10 @@ A saved playlist is a `.gpls` file. It holds:
 Alabaster writes `.gpls` files as JSON. You can still open older GridPlayer
 playlists saved in the legacy text format.
 
+If some of the media files a playlist names are gone, Alabaster shows one
+summary of those paths, with a count and Copy, and plays the files that
+were found. Paths stay as the playlist saved them.
+
 For where these files live, see [Data folder and portable mode](../reference/data-folder.md).
 For single-cell lists (`L`), see [Lists](lists.md); for what each cell
 saves, see [Per-cell settings](profiles.md).

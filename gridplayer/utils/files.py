@@ -17,7 +17,7 @@ from gridplayer.utils.misc import is_remote_share, is_url
 VIDEO_MIME = "application/x-gridplayer-video"
 
 # files dropped or pasted that are taken: anything else is left out
-_KNOWN_FILE_EXT = frozenset(SUPPORTED_MEDIA_EXT | SUPPORTED_LIST_EXT | {"gpls"})
+_KNOWN_FILE_EXT = frozenset(SUPPORTED_MEDIA_EXT | SUPPORTED_LIST_EXT | {"gpls", "gpl"})
 
 # the list a dragged cell plays from, for another player to play it from too
 LIST_MIME = "application/x-gridplayer-list"
@@ -249,7 +249,7 @@ def _is_known_file_name(name: str) -> bool:
 def get_playlist_path(uris: list[str | Path]) -> Path | None:
     for uri in uris:
         uri_path = Path(uri)
-        if uri_path.suffix.lower() == ".gpls" and uri_path.is_file():
+        if uri_path.suffix.lower() in {".gpls", ".gpl"} and uri_path.is_file():
             return uri_path
 
     return None
