@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Add weekly Dependabot updates for GitHub Actions and Python packages, grouped, with a small open-PR limit and no major bumps of PyQt5 or VLC-related packages.
 - Add a toggleable **Quick Bar** (`F7`) with discrete grid, Fit / Fill, rotate, and This Playlist / Defaults controls.
 - Add automated repo guardrails for unbundled third-party tools, personal home paths, skip/xfail markers, and Quick Bar / fork identity invariants.
 - Double-click the picture to switch Fit / Fill; double-click the title strip for Single Mode.
@@ -29,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Open a playlist or restored session with one summary of missing media files (count, scrollable list, Copy) and keep playing the files that were found. Paths stay absolute.
 - Keep portable mode inside `portable_data`: no fallback to upstream GridPlayer's settings folder or another non-portable location. Installed mode still uses Alabaster's own folders.
+- Pin GitHub Actions to commit SHAs, raise Brotli, filelock, and virtualenv to the releases that close their 2026 advisories, and refresh the stale yt-dlp, Streamlink, and certifi pins.
 - Keep a pause asked for while a cell is loading, reloading, or moving to the next file, including background cells paused by Single Mode.
 - Hold a cell's next file, reload, and stop while the context menu is open, so the menu is not closed under the pointer.
 - Undo the Play / Pause from the first click of a double-click, and ignore the release that follows it.
