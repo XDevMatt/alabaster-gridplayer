@@ -52,7 +52,8 @@ single mode**, on by default). They play again when you leave Single Mode.
 - To turn it on, double-click the cell's title strip, or right-click it and
   choose **Enter Single Mode**.
 - To go back to the grid, double-click the title strip again.
-- Double-click the picture to switch that cell between **Fit** and **Fill**.
+- Double-click the picture, or press `W`, to switch that cell between **Fit**
+and **Fill**. `V` turns it 90°.
 
 Single Mode is only offered when the grid has more than one cell or place.
 

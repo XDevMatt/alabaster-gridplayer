@@ -50,7 +50,7 @@ class TestTheMenu:
         submenus = [i[0] for i in video if isinstance(i, tuple)]
 
         at = submenus.index("Aspect Ratio")
-        assert submenus[at - 1] == "View Mode"
+        assert submenus[at - 1] == "Zoom"
         assert "Aspect Ratio" in SUBMENUS
 
     def test_the_list_s_and_default_first_then_vlc_s_ratios(self):

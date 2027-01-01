@@ -64,7 +64,8 @@ These are the default shortcuts. They can be changed in Settings, on the Shortcu
 | Move Right | `Move Right` | `Alt+Right` |
 | Move Up | `Move Up` | `Alt+Up` |
 | Move Down | `Move Down` | `Alt+Down` |
-| View Mode Fit / Fill | `View Mode Fit / Fill` | `Double Click` |
+| View Mode Fit / Fill | `View Mode Fit / Fill` | `Double Click`, `W` |
+| Rotate | `Rotate` | `V` |
 | Take Screenshot | `Take Screenshot` | `Alt+S` |
 | Later | `Audio Delay Later` | `K` |
 | Earlier | `Audio Delay Earlier` | `J` |

@@ -1,13 +1,16 @@
 # Zoom, crop and picture
 
-Everything here is on the right-click menu under **Video**, per cell, and
-under **[ALL] > Video** for every cell. Keys act on the cell under the pointer;
-add `Shift` for every cell.
+Zoom, aspect, crop, position and deinterlace are on the right-click menu
+under **Video**, per cell, and under **[ALL] > Video** for every cell.
+**View Mode**, **Rotate** and **Transform** are on the cell menu itself, and
+under **[ALL]**. Keys act on the cell under the pointer; add `Shift` for
+every cell.
 
 ## View mode
 
-**Video > View Mode**:
+**View Mode** on the cell menu:
 
+- `W` switches that cell between Fit and Fill. `Shift+W` does every cell.
 - **Fill** (default): covers the cell, cutting off the edges.
 - **Fit**: the whole picture, with bars.
 - **Stretch**: covers the cell, changing the picture's shape.
@@ -52,7 +55,8 @@ Double-click the picture to switch that cell between Fit and Fill.
 
 ## Transform
 
-**Video > Transform**: Rotate 90 / 180 / 270, Flip Horizontally / Vertically,
+**Rotate** (`V`) turns the picture 90° clockwise. `Shift+V` does every cell.
+**Transform** has Rotate 90 / 180 / 270, Flip Horizontally / Vertically,
 Transpose, Anti-transpose, No Transform. **Rotate Videos to Fit Cells** is at
 the bottom; see [Rotate to fit](rotate-to-fit.md).
 

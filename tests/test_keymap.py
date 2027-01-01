@@ -327,7 +327,10 @@ def test_default_mouse_bindings():
     assert "Click" in defaults["Play / Pause"]
     assert "Ctrl+Space" in defaults["Play / Pause"]
     assert defaults["Single Mode ON / OFF"] == []
-    assert defaults["View Mode Fit / Fill"] == ["Double Click"]
+    assert defaults["View Mode Fit / Fill"] == ["Double Click", "W"]
+    assert defaults["Rotate"] == ["V"]
+    assert defaults["View Mode Fit / Fill [ALL]"] == ["Shift+W"]
+    assert defaults["Rotate [ALL]"] == ["Shift+V"]
     assert defaults["Play Previous File"] == ["PgUp", "B", "Back-Click"]
     assert defaults["Play Next File"] == ["PgDown", "N", "Forward-Click"]
     # the wheel is a cell's volume, not a seek

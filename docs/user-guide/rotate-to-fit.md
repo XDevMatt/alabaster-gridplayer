@@ -9,7 +9,7 @@ cells.
 
 - Settings, General, Player, Video and sound: **Rotate videos to fit their
   cells** (off by default).
-- Or right-click, **Video > Transform > Rotate Videos to Fit Cells**.
+- Or right-click, **Transform > Rotate Videos to Fit Cells**.
 
 It's one switch for every cell. **Turn direction** picks **Rotate 90
 (clockwise)** (default) or **Rotate 270 (counter-clockwise)**.
@@ -17,7 +17,7 @@ It's one switch for every cell. **Turn direction** picks **Rotate 90
 ## Rules
 
 - A video that's square, or a cell that's square (within 5%), isn't turned.
-- A transform you pick by hand from **Video > Transform** wins for that file.
+- A transform you pick by hand from **Transform** wins for that file.
   The next file in the cell is fitted again.
 - A video shown at a fixed **Aspect Ratio** or **Crop** shape you picked isn't
   turned (turning couldn't make it fit), and one turned before is turned back.
