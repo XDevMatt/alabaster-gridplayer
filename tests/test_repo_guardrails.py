@@ -631,6 +631,26 @@ def test_quick_bar_stays_discrete_buttons_on_f7():
     assert '"func": "toggle_quick_bar"' in block
 
 
+def test_portable_mode_never_falls_back_to_upstream_appdata():
+    app_dir = _read_text("gridplayer/utils/app_dir.py")
+    init_env = _read_text("gridplayer/main/init_app_env.py")
+    settings = _read_text("gridplayer/settings.py")
+    assert app_dir is not None
+    assert init_env is not None
+    assert settings is not None
+
+    assert "if is_portable():" in app_dir
+    portable_block = app_dir.split("if is_portable():", 1)[1].split(
+        "app_dir = Path(QStandardPaths", 1
+    )[0]
+    assert "QStandardPaths" not in portable_block
+    assert "PORTABLE_APP_DIR" in portable_block
+    assert '_UPSTREAM_SETTINGS_DIR = "GridPlayer"' in app_dir
+    assert "setApplicationName(__settings_name__)" in init_env
+    assert 'get_app_data_dir() / "settings.ini"' in settings
+    assert "GridPlayer-Alabaster" in (_read_text("gridplayer/version.py") or "")
+
+
 def test_fork_identity_is_not_reverted_to_upstream():
     version = _read_text("gridplayer/version.py")
     init_env = _read_text("gridplayer/main/init_app_env.py")
@@ -685,6 +705,7 @@ def main() -> int:
         test_skip_and_xfail_markers_match_the_audited_allowlist,
         test_unconditional_skip_markers_are_not_allowlisted,
         test_quick_bar_stays_discrete_buttons_on_f7,
+        test_portable_mode_never_falls_back_to_upstream_appdata,
         test_fork_identity_is_not_reverted_to_upstream,
         test_plugins_stay_off_until_enabled,
         test_ci_still_runs_lint_and_pytest,

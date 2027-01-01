@@ -19,6 +19,7 @@ from gridplayer.utils.cookies import ytdl_cookies
 from gridplayer.utils.js_runtime import ytdl_js_runtimes
 from gridplayer.utils.network import ytdl_network_opts
 from gridplayer.utils.percent_re import untangle_percent_re
+from gridplayer.utils.ytdl_cache import ytdl_cache_opts
 
 if TYPE_CHECKING:
     from gridplayer.vlc_player.static import MediaCallbackSpec
@@ -123,6 +124,7 @@ class YtdlpByteSource:
             "hls_use_mpegts": True,
             "js_runtimes": ytdl_js_runtimes(),
             **ytdl_network_opts(),
+            **ytdl_cache_opts(),
         }
 
         if self.spec.format_id:

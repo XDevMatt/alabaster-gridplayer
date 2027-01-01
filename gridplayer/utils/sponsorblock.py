@@ -96,6 +96,7 @@ def fetch_segments(video_id: str, duration_ms: int) -> tuple[SponsorSegment, ...
 
     from gridplayer.utils.network import ytdl_network_opts
     from gridplayer.utils.percent_re import untangle_percent_re
+    from gridplayer.utils.ytdl_cache import ytdl_cache_opts
 
     untangle_percent_re()
 
@@ -104,6 +105,7 @@ def fetch_segments(video_id: str, duration_ms: int) -> tuple[SponsorSegment, ...
             "logger": _log,
             "extractor_retries": LOOKUP_RETRIES,
             **ytdl_network_opts(),
+            **ytdl_cache_opts(),
         }
     ) as ydl:
         lookup = SponsorBlockPP(ydl, categories=tuple(CATEGORY_COLORS))

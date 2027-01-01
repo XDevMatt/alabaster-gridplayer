@@ -227,6 +227,7 @@ class Player(QWidget, ManagersManager):
                 ("videos_loaded", "video_blocks.add_videos"),
                 ("alert", "window_state.activate_window"),
                 ("error", "dialogs.error"),
+                ("missing_files", "dialogs.missing_files"),
             ],
             "snapshots": [
                 ("grid_state_loaded", "grid.set_grid_state"),

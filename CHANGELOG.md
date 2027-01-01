@@ -15,20 +15,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Add **Where settings come from**: a playlist can use the player's settings instead of the settings stored in the `.gpls` file. Opening a playlist never writes the file; with **Player**, stored settings are left unused and removed on the next save ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
 - Add **Ask before quitting with unsaved changes** (off by default). When it is on and goes unanswered for 5 seconds, the playlist is saved as a new copy beside the original and the player closes ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
 - Mark a dirty playlist with a trailing `*` in the window title ([9c8bf4c](https://github.com/XDevMatt/alabaster-gridplayer/commit/9c8bf4c7dc12e7d9c88b933cb01b8cc7a83efb28))
+- Add `SECURITY.md`: security fixes are considered for the latest 0.2beta release line, and reports go privately through GitHub Security Advisories.
+- Document upgrading from upstream GridPlayer: Alabaster keeps its own settings folder, runs as `Alabaster.exe`, and can open a GridPlayer playlist without importing GridPlayer's settings.
 
 ### Changed
 
 - Quitting never waits. With the save-on-quit question off and auto-save off, unsaved changes are discarded and the player closes at once. An auto-save choice still saves a named playlist in place ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b)), ([9c8bf4c](https://github.com/XDevMatt/alabaster-gridplayer/commit/9c8bf4c7dc12e7d9c88b933cb01b8cc7a83efb28))
 - Volume and mute no longer mark a playlist unsaved ([75d200e](https://github.com/XDevMatt/alabaster-gridplayer/commit/75d200e125421620dd203866ce59f764e45ece9b))
 - About, `--version`, and the startup log read the release label from `gridplayer/BUILD.json` (`0.2beta_rc2`) ([1556e37](https://github.com/XDevMatt/alabaster-gridplayer/commit/1556e3741969868a45657fbfa054d722680c8f5e))
+- Default app logs to INFO. Startup debug logs no longer record the process environment, command line, or executable paths. Formatted log lines replace the home folder with `%USERPROFILE%`.
+- Keep the interface in English only. The Language page offers English, a leftover language code in settings is ignored, and the non-English catalogs are no longer included.
 
 ### Fixed
 
+- Open a playlist or restored session with one summary of missing media files (count, scrollable list, Copy) and keep playing the files that were found. Paths stay absolute.
+- Keep portable mode inside `portable_data`: no fallback to upstream GridPlayer's settings folder or another non-portable location. Installed mode still uses Alabaster's own folders.
 - Pin GitHub Actions to commit SHAs, raise Brotli, filelock, and virtualenv to the releases that close their 2026 advisories, and refresh the stale yt-dlp, Streamlink, and certifi pins.
 - Keep a pause asked for while a cell is loading, reloading, or moving to the next file, including background cells paused by Single Mode.
 - Hold a cell's next file, reload, and stop while the context menu is open, so the menu is not closed under the pointer.
 - Undo the Play / Pause from the first click of a double-click, and ignore the release that follows it.
 - Publish the single-instance Unix socket name only after the socket is listening, so a connect in the bind-to-listen gap is not refused ([f745e73](https://github.com/XDevMatt/alabaster-gridplayer/commit/f745e731aec3d023010941051454bacb54686355))
+- Keep mouse-wheel volume on a playlist that still has the legacy `disable_wheel_seek` flag. Opening the playlist does not rewrite the file.
+- Keep a cell's view mode and other settings when a file is opened or dropped into that cell. `N` keeps those settings as it advances the cell. The cell keeps its id.
 
 ## [0.2beta_rc2] - 2026-12-06
 
